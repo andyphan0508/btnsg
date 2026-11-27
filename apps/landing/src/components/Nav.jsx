@@ -1,6 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
-import { motion, useMotionValueEvent, useScroll, useSpring } from "motion/react";
 import { PiArrowRight, PiMoon, PiSun } from "react-icons/pi";
 import { nav } from "../lib/nav.js";
 import { content } from "../lib/siteContent.js";
@@ -10,27 +9,42 @@ import logoImg from "../assets/logobtnsg.webp";
 import { t, getLang, setLang } from "../lib/i18n.js";
 /**
  * Thanh điều hướng dạng viên kính nổi: nền kính đặc dần khi cuộn, ẩn khi cuộn xuống,
- * hiện lại khi cuộn lên. Mục đang xem có "viên sáng" trượt theo (layoutId).
+ * hiện lại khi cuộn lên. Mục đang xem có viên sáng (CSS .nav-link.active); thanh tiến độ cuộn là CSS thuần.
  */
 export default function Nav() {
   const [theme, toggleTheme] = useTheme();
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
-  const { scrollY, scrollYProgress } = useScroll();
-  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 });
   const isEn = getLang() === "en";
   const { general, navItems } = content;
   const visibleNav =
     Array.isArray(navItems) && navItems.length > 0 ? navItems.filter((item) => item.visible !== false && item.to) : nav;
 
-  useMotionValueEvent(scrollY, "change", (y) => {
-    setScrolled(y > 24);
-    setHidden(y > 320 && y > (scrollY.getPrevious() ?? 0));
-  });
+  // Một listener thụ động, gộp theo khung hình; setState chỉ đổi khi cờ đổi giá trị.
+  useEffect(() => {
+    let prev = window.scrollY;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const y = window.scrollY;
+      setScrolled(y > 24);
+      if (y !== prev) setHidden(y > 320 && y > prev);
+      prev = y;
+    };
+    const onScroll = () => {
+      frame ||= requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
 
   return (
     <header className={`nav${scrolled ? " is-scrolled" : ""}${hidden ? " is-hidden" : ""}`}>
-      <motion.div className="nav-progress" style={{ scaleX: progress }} />
+      <div className="nav-progress" />
       <nav className="nav-pill glass" aria-label={t("Điều hướng chính")}>
         <Link className="nav-brand" to="/" aria-label={t("{name} — Trang chủ", { name: `${general.brand} ${general.brandCity}` })}>
           <img src={logoImg} alt="" />
@@ -44,19 +58,7 @@ export default function Nav() {
           {visibleNav.map((item) => (
             <li key={item.to}>
               <NavLink to={item.to} className="nav-link">
-                {({ isActive }) => (
-                  <>
-                    {isActive && (
-                      <motion.span
-                        layoutId="nav-active"
-                        className="nav-link-active"
-                        transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                      />
-                    )}
-                    {/* Giữ span để chữ nằm trên viên sáng đang chọn (z-index). */}
-                    <span>{t(item.label)}</span>
-                  </>
-                )}
+                {t(item.label)}
               </NavLink>
             </li>
           ))}

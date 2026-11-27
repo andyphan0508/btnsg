@@ -12,7 +12,7 @@ const CACHE_KEY = 'btnsg-gallery'
 // Ảnh Supabase có sẵn 2 cỡ (dashboard nén trước khi upload): xin ≤ 800px → dùng bản nhỏ.
 const THUMB_WIDTH = 800
 
-export const isGalleryConfigured = Boolean(GALLERY_URL)
+const isGalleryConfigured = Boolean(GALLERY_URL)
 
 /**
  * Link ảnh Drive theo bề rộng mong muốn (px), dạng WebP.
@@ -29,6 +29,23 @@ export function driveImage(id, width = 1200) {
 export function imageUrl(image, width = 1200) {
   if (image.src) return width <= THUMB_WIDTH ? image.thumb : image.src
   return driveImage(image.id, width)
+}
+
+/**
+ * Thuộc tính <img> kèm srcSet (bản nhỏ 800px + bản gốc / hai cỡ Drive) để trình duyệt tự chọn
+ * theo bề rộng thẻ (`sizes`) và mật độ điểm ảnh, thay vì luôn tải bản gốc khi width > 800.
+ */
+export function imageProps(image, width = 1200, sizes) {
+  const src = imageUrl(image, width)
+  if (!sizes || width <= THUMB_WIDTH) return { src }
+  if (image.src) {
+    const { w, h, thumb } = image
+    if (!thumb || thumb === image.src || !w || !h || Math.max(w, h) <= THUMB_WIDTH) return { src }
+    const tw = Math.round((w * THUMB_WIDTH) / Math.max(w, h))
+    return { src, srcSet: `${thumb} ${tw}w, ${image.src} ${w}w`, sizes }
+  }
+  if (!image.id) return { src }
+  return { src, srcSet: `${driveImage(image.id, THUMB_WIDTH)} ${THUMB_WIDTH}w, ${driveImage(image.id, 1600)} 1600w`, sizes }
 }
 
 /* ---------- API công khai ---------- */
@@ -73,7 +90,7 @@ function writeCache(images) {
 }
 
 /** Toàn bộ ảnh của thư viện (bản mới nhất từ máy chủ). */
-export async function fetchImages() {
+async function fetchImages() {
   // index.html đã bắt đầu tải danh sách từ lúc mở trang — dùng luôn kết quả đó (chỉ một lần).
   const early = window.__momentsFeed
   window.__momentsFeed = null
@@ -85,15 +102,6 @@ export async function fetchImages() {
   }
   writeCache(images)
   return images
-}
-
-/** Ảnh nổi bật cho slider trang chủ: vài ảnh rải đều trong thư viện. */
-export async function fetchFeatured(limit = 6) {
-  const images = await fetchImages()
-  if (images.length <= limit) return images
-  // Rải đều: lấy ảnh ở các vị trí cách đều nhau để slider đa dạng hơn.
-  const step = images.length / limit
-  return Array.from({ length: limit }, (_, i) => images[Math.floor(i * step)])
 }
 
 /* ---------- Cache dùng chung + chọn ảnh theo trang ---------- */

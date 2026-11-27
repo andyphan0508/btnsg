@@ -71,10 +71,8 @@ const ImageCropModal = ({
     measure();
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
     if (ro && stageRef.current) ro.observe(stageRef.current);
-    window.addEventListener('resize', measure);
     return () => {
       ro?.disconnect();
-      window.removeEventListener('resize', measure);
     };
   }, [isOpen, aspect]);
 

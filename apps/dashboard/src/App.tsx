@@ -1,36 +1,41 @@
+import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './auth/AuthContext';
 import { DialogProvider } from './ui/DialogProvider';
 import { FINANCE_ENABLED, INTERNAL_ENABLED } from './lib/features';
 import { RequireAdmin, RequireAuth } from './auth/guards';
 import DashboardLayout from './layout';
-import AccountsScreen from './screens/Accounts';
-import AnnouncementsScreen from './screens/Announcements';
-import AttendanceScreen from './screens/Attendance';
-import EmailScreen from './screens/Email';
-import FinanceScreen from './screens/Finance';
+import LoadingState from './ui/LoadingState';
 import LoginScreen from './screens/Login';
-import MembersScreen from './screens/Members';
-import MomentsScreen from './screens/Moments';
-import NewsScreen from './screens/News';
-import NotebookScreen from './screens/Notebook';
-import PushNotifyScreen from './screens/PushNotify';
-import OverviewScreen from './screens/Overview';
-import PlansScreen from './screens/Plans';
-import ProgramEditorScreen from './screens/ProgramEditor';
-import ProgramsScreen from './screens/Programs';
-import RequestsScreen from './screens/Requests';
-import ScheduleScreen from './screens/Schedule';
-import TasksScreen from './screens/Tasks';
-import WebsiteScreen from './screens/Website';
-import ShowcaseEditorScreen from './screens/ShowcaseEditor';
-import ThemeYearEditorScreen from './screens/ThemeYearEditor';
-import VideosScreen from './screens/Videos';
+
+// Mỗi màn hình tải riêng khi vào tới — bundle đầu nhẹ hơn.
+const AccountsScreen = lazy(() => import('./screens/Accounts'));
+const AnnouncementsScreen = lazy(() => import('./screens/Announcements'));
+const AttendanceScreen = lazy(() => import('./screens/Attendance'));
+const EmailScreen = lazy(() => import('./screens/Email'));
+const FinanceScreen = lazy(() => import('./screens/Finance'));
+const MembersScreen = lazy(() => import('./screens/Members'));
+const MomentsScreen = lazy(() => import('./screens/Moments'));
+const NewsScreen = lazy(() => import('./screens/News'));
+const NotebookScreen = lazy(() => import('./screens/Notebook'));
+const PushNotifyScreen = lazy(() => import('./screens/PushNotify'));
+const OverviewScreen = lazy(() => import('./screens/Overview'));
+const PlansScreen = lazy(() => import('./screens/Plans'));
+const ProgramEditorScreen = lazy(() => import('./screens/ProgramEditor'));
+const ProgramsScreen = lazy(() => import('./screens/Programs'));
+const RequestsScreen = lazy(() => import('./screens/Requests'));
+const ScheduleScreen = lazy(() => import('./screens/Schedule'));
+const TasksScreen = lazy(() => import('./screens/Tasks'));
+const WebsiteScreen = lazy(() => import('./screens/Website'));
+const ShowcaseEditorScreen = lazy(() => import('./screens/ShowcaseEditor'));
+const ThemeYearEditorScreen = lazy(() => import('./screens/ThemeYearEditor'));
+const VideosScreen = lazy(() => import('./screens/Videos'));
 
 export default function App() {
   return (
     <AuthProvider>
       <DialogProvider>
+        <Suspense fallback={<LoadingState />}>
         <Routes>
           <Route path="/dang-nhap" element={<LoginScreen />} />
           <Route element={<RequireAuth />}>
@@ -74,6 +79,7 @@ export default function App() {
             </Route>
           </Route>
         </Routes>
+        </Suspense>
       </DialogProvider>
     </AuthProvider>
   );

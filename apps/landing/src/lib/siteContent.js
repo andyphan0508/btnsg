@@ -4,8 +4,8 @@
 // Lỗi mạng / chạy dev không có API → bản cache lần trước → giá trị mặc định (@btnsg/shared).
 
 import { useSyncExternalStore } from "react";
-import { localizeSiteContent, mergeSiteContent, toSiteImageUrl, translateVi } from "@btnsg/shared";
-import { getLang, onLangChange } from "./i18n.js";
+import { localizeSiteContent, mergeSiteContent, toSiteImageUrl } from "@btnsg/shared";
+import { getLang, onLangChange, translateVi } from "./i18n.js";
 import groupPhoto from "../assets/background.webp";
 
 const CACHE_KEY = "btnsg-site-content";

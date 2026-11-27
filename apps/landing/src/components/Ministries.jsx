@@ -66,7 +66,7 @@ export default function Ministries() {
                 <>
                   <div className="ministry-photo-media">
                     {images[i] ? (
-                      <MediaTile image={images[i]} width={900} />
+                      <MediaTile image={images[i]} width={900} sizes="(max-width: 900px) 92vw, 33vw" />
                     ) : (
                       <div
                         className="media-tile media-demo"

@@ -24,6 +24,33 @@ export const isIos = () => {
   return navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1
 }
 
+/** WebView của Facebook/Messenger/Instagram/Zalo — không đăng ký Web Push được, phải mở bằng Safari/Chrome. */
+export const isInAppBrowser = () =>
+  typeof navigator !== 'undefined' && /FBAN|FBAV|FB_IAB|Messenger|Instagram|Zalo/i.test(navigator.userAgent)
+
+/** Sao chép link trang hiện tại; trả về true nếu thành công. */
+export async function copyPageLink() {
+  const text = window.location.href
+  try {
+    await navigator.clipboard.writeText(text)
+    return true
+  } catch {
+    // WebView thường chặn clipboard API → chọn tạm một ô văn bản rồi copy.
+    const box = document.createElement('textarea')
+    box.value = text
+    box.style.cssText = 'position:fixed;opacity:0'
+    document.body.appendChild(box)
+    box.select()
+    try {
+      return document.execCommand('copy')
+    } catch {
+      return false
+    } finally {
+      box.remove()
+    }
+  }
+}
+
 /** Web đang chạy ở chế độ đã "Thêm vào Màn hình chính" (PWA standalone). */
 export const isStandalone = () =>
   typeof window !== 'undefined' &&

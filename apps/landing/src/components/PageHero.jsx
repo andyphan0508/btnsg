@@ -52,7 +52,7 @@ export default function PageHero({ eyebrow, title, lead, image, theme = "split",
     <header className={`page-hero page-hero-clean page-hero--${preset}`}>
       {preset === "cover" && displayImage && (
         <div className="page-hero-bg" aria-hidden="true">
-          <MediaTile image={displayImage} width={1600} eager />
+          <MediaTile image={displayImage} width={1600} sizes="100vw" eager />
           <span className="page-hero-scrim" />
         </div>
       )}
@@ -71,7 +71,7 @@ export default function PageHero({ eyebrow, title, lead, image, theme = "split",
         {preset !== "cover" && preset !== "minimal" && (
           <div className="hero-visual" aria-hidden="true">
             <figure className="page-hero-photo">
-              {displayImage ? <MediaTile image={displayImage} width={1200} eager /> : <span className="frame-empty" />}
+              {displayImage ? <MediaTile image={displayImage} width={1200} sizes="(max-width: 900px) 92vw, 45vw" eager /> : <span className="frame-empty" />}
             </figure>
           </div>
         )}

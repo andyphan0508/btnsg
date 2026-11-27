@@ -22,7 +22,6 @@ self.addEventListener('push', (event) => {
   const options = {
     body: data.body || '',
     icon: data.icon || '/icon-192.png',
-    badge: '/icon-192.png',
     // Gom thông báo cùng nhóm để không spam màn hình khoá
     tag: data.tag || 'btnsg-notify',
     renotify: true,
@@ -37,15 +36,19 @@ self.addEventListener('notificationclick', (event) => {
   const targetUrl = (event.notification.data && event.notification.data.url) || '/';
 
   event.waitUntil(
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
-      // Đang mở tab của site rồi → chuyển tab đó tới đúng trang, không mở tab mới.
-      for (const client of clientList) {
-        if (client.url.includes(self.location.origin) && 'focus' in client) {
-          client.navigate(targetUrl);
-          return client.focus();
+    (async () => {
+      const clientList = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      // Đang mở tab của site (cùng origin) → chuyển tab đó tới đúng trang, không mở tab mới.
+      const client = clientList.find((c) => new URL(c.url).origin === self.location.origin && 'focus' in c);
+      if (client) {
+        try {
+          const navigated = await client.navigate(targetUrl);
+          return (navigated || client).focus();
+        } catch {
+          // navigate bị chặn (client chưa được điều khiển…) → mở tab mới
         }
       }
       return self.clients.openWindow(targetUrl);
-    }),
+    })(),
   );
 });

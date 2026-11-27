@@ -11,7 +11,7 @@ import {
   PiX,
   PiFacebookLogo,
 } from "react-icons/pi";
-import { motion, AnimatePresence } from "motion/react";
+import { m, AnimatePresence } from "motion/react";
 import { bottomNav, sheetNav } from "../lib/nav.js";
 import { content } from "../lib/siteContent.js";
 import { extProps } from "../lib/links.js";
@@ -77,7 +77,7 @@ export default function BottomNav() {
     <>
       <AnimatePresence>
         {sheetOpen && (
-          <motion.div
+          <m.div
             className="bnav-backdrop"
             onClick={() => setSheetOpen(false)}
             initial={{ opacity: 0 }}
@@ -90,7 +90,7 @@ export default function BottomNav() {
 
       <AnimatePresence>
         {sheetOpen && (
-          <motion.div
+          <m.div
             className="bnav-sheet glass is-solid"
             role="dialog"
             aria-modal="true"
@@ -171,7 +171,7 @@ export default function BottomNav() {
                 <span>{t("Fanpage")}</span>
               </a>
             </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
 

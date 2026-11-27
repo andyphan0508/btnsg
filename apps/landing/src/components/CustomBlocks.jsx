@@ -41,7 +41,7 @@ const CustomBlocks = ({ page }) => {
             <article className={`custom-block glass${photo ? " has-media" : ""}`} key={`${block.title}-${i}`}>
               {photo && (
                 <div className="custom-block-media">
-                  <MediaTile image={photo} width={1000} />
+                  <MediaTile image={photo} width={1000} sizes="(max-width: 900px) 92vw, 50vw" />
                 </div>
               )}
               <div className="custom-block-body">

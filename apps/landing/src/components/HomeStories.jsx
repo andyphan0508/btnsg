@@ -14,9 +14,8 @@ const excerptOf = (post) => {
 };
 
 export default function HomeStories() {
-  const cached = readNewsCache("list");
-  const [posts, setPosts] = useState(() => cached || []);
-  const [loading, setLoading] = useState(() => !cached);
+  const [posts, setPosts] = useState(() => readNewsCache("list") || []);
+  const [loading, setLoading] = useState(() => !readNewsCache("list"));
 
   useEffect(() => {
     let alive = true;

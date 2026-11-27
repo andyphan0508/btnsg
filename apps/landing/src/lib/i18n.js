@@ -3,7 +3,13 @@
 // Đổi ngôn ngữ không tải lại trang: siteContent.js vẽ lại nội dung, t() trả chữ theo ngôn ngữ mới.
 // Bài viết / bài giảng / video do người dùng đăng giữ nguyên tiếng Việt.
 
-import { translateVi } from "@btnsg/shared";
+// Bảng dịch (~37KB) chỉ tải khi chọn tiếng Anh → khách xem tiếng Việt không phải tải.
+let translate = () => undefined;
+const loadEn = () =>
+  import("@btnsg/shared/translations").then((module) => {
+    translate = module.translateVi;
+  });
+export const translateVi = (text) => translate(text);
 
 const STORAGE_KEY = "btnsg-lang";
 const listeners = new Set();
@@ -35,8 +41,9 @@ document.documentElement.lang = lang;
 
 export const getLang = () => lang;
 
-/** Locale cho Intl (ngày tháng, số). */
-export const locale = () => (lang === "en" ? "en-GB" : "vi-VN");
+/** main.jsx chờ bảng dịch (nếu mở bằng tiếng Anh) rồi mới vẽ lần đầu. */
+export const langReady =
+  lang === "en" ? loadEn().then(() => listeners.forEach((notify) => notify(lang))) : Promise.resolve();
 
 /**
  * Chữ giao diện theo ngôn ngữ đang chọn. Khoá là câu tiếng Việt; `{tên}` được điền từ vars.
@@ -47,8 +54,10 @@ export function t(vi, vars) {
   return vars ? text.replace(/\{(\w+)\}/g, (match, name) => (name in vars ? String(vars[name]) : match)) : text;
 }
 
-export function setLang(next) {
+export async function setLang(next) {
   if (next === lang || (next !== "vi" && next !== "en")) return;
+  if (next === "en") await loadEn();
+  if (next === lang) return;
   lang = next;
   if (window.parent === window) save(next);
   document.documentElement.lang = next;

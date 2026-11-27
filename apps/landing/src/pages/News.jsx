@@ -12,7 +12,7 @@ import { content } from '../lib/siteContent.js'
 
 export default function News() {
   // Vẽ ngay từ cache trình duyệt (nếu có), rồi fetch bản mới phía sau cập nhật đè.
-  const cachedPosts = readNewsCache('list')
+  const [cachedPosts] = useState(() => readNewsCache('list'))
   const [posts, setPosts] = useState(cachedPosts || [])
   const [isLoadingPosts, setIsLoadingPosts] = useState(!cachedPosts)
   const [postsError, setPostsError] = useState(null)

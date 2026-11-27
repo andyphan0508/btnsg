@@ -20,6 +20,10 @@ export const config = { maxDuration: 60 };
 /** Gửi mỗi lô này rồi mới sang lô kế — tránh mở hàng nghìn kết nối cùng lúc. */
 const BATCH_SIZE = 100;
 
+/** Số dòng đọc mỗi lượt và số endpoint mỗi lệnh DELETE/PATCH (giữ URL không quá dài). */
+const PAGE_SIZE = 1000;
+const CHUNK = 50;
+
 const jsonHeaders = {
   'Content-Type': 'application/json',
   'Access-Control-Allow-Origin': '*',
@@ -114,26 +118,34 @@ export default async function handler(req, res) {
       process.env.VAPID_PRIVATE_KEY,
     );
 
-    const subsRes = await supabaseFetch('push_subscriptions?select=endpoint,p256dh,auth');
-    const subsText = await subsRes.text();
-    if (!subsRes.ok) {
-      if (/PGRST125|Invalid path specified/i.test(subsText)) {
-        return send(res, 502, {
-          error: 'Đường dẫn tới Supabase không hợp lệ — thường do SUPABASE_URL có dấu "/" thừa ở cuối.',
-        });
+    // Đọc từng trang PAGE_SIZE dòng — PostgREST mặc định cắt ở 1000 dòng, không phân trang sẽ bỏ sót thiết bị.
+    const subscriptions = [];
+    for (let offset = 0; ; offset += PAGE_SIZE) {
+      const subsRes = await supabaseFetch(
+        `push_subscriptions?select=endpoint,p256dh,auth&order=created_at,id&limit=${PAGE_SIZE}&offset=${offset}`,
+      );
+      const subsText = await subsRes.text();
+      if (!subsRes.ok) {
+        if (/PGRST125|Invalid path specified/i.test(subsText)) {
+          return send(res, 502, {
+            error: 'Đường dẫn tới Supabase không hợp lệ — thường do SUPABASE_URL có dấu "/" thừa ở cuối.',
+          });
+        }
+        if (/PGRST205|does not exist/i.test(subsText)) {
+          return send(res, 502, {
+            error: 'Chưa có bảng push_subscriptions — hãy chạy migration 0003 trong SQL Editor.',
+          });
+        }
+        return send(res, 502, { error: `Không đọc được danh sách thiết bị: ${subsText.slice(0, 200)}` });
       }
-      if (/PGRST205|does not exist/i.test(subsText)) {
-        return send(res, 502, {
-          error: 'Chưa có bảng push_subscriptions — hãy chạy migration 0003 trong SQL Editor.',
-        });
+      let rows;
+      try {
+        rows = JSON.parse(subsText) || [];
+      } catch {
+        return send(res, 502, { error: 'Supabase trả về dữ liệu không hợp lệ — kiểm tra SUPABASE_URL.' });
       }
-      return send(res, 502, { error: `Không đọc được danh sách thiết bị: ${subsText.slice(0, 200)}` });
-    }
-    let subscriptions = [];
-    try {
-      subscriptions = JSON.parse(subsText) || [];
-    } catch {
-      return send(res, 502, { error: 'Supabase trả về dữ liệu không hợp lệ — kiểm tra SUPABASE_URL.' });
+      subscriptions.push(...rows);
+      if (rows.length < PAGE_SIZE) break;
     }
     if (subscriptions.length === 0) {
       return send(res, 200, { ok: true, sent: 0, failed: 0, note: 'Chưa có thiết bị nào đăng ký.' });
@@ -150,6 +162,7 @@ export default async function handler(req, res) {
     let sent = 0;
     let attempted = 0;
     const expired = [];
+    const succeeded = [];
 
     for (let start = 0; start < subscriptions.length; start += BATCH_SIZE) {
       const batch = subscriptions.slice(start, start + BATCH_SIZE);
@@ -158,6 +171,7 @@ export default async function handler(req, res) {
           webpush.sendNotification(
             { endpoint: row.endpoint, keys: { p256dh: row.p256dh, auth: row.auth } },
             payload,
+            { TTL: 86400, urgency: 'normal' },
           ),
         ),
       );
@@ -166,6 +180,7 @@ export default async function handler(req, res) {
         attempted += 1;
         if (result.status === 'fulfilled') {
           sent += 1;
+          succeeded.push(batch[index].endpoint);
           return;
         }
         const status = result.reason?.statusCode;
@@ -174,10 +189,21 @@ export default async function handler(req, res) {
       });
     }
 
-    if (expired.length > 0) {
-      const list = expired.map((endpoint) => `"${endpoint}"`).join(',');
-      await supabaseFetch(`push_subscriptions?endpoint=in.(${encodeURIComponent(list)})`, {
+    // Gom endpoint thành từng nhóm CHUNK để URL không vượt giới hạn độ dài.
+    const inList = (endpoints) => `endpoint=in.(${encodeURIComponent(endpoints.map((e) => `"${e}"`).join(','))})`;
+    for (let i = 0; i < expired.length; i += CHUNK) {
+      await supabaseFetch(`push_subscriptions?${inList(expired.slice(i, i + CHUNK))}`, {
         method: 'DELETE',
+      }).catch(() => {});
+    }
+
+    // Ghi lần gửi thành công gần nhất — best-effort, lỗi cũng không làm hỏng lượt gửi.
+    const now = new Date().toISOString();
+    for (let i = 0; i < succeeded.length; i += CHUNK) {
+      await supabaseFetch(`push_subscriptions?${inList(succeeded.slice(i, i + CHUNK))}`, {
+        method: 'PATCH',
+        headers: { Prefer: 'return=minimal' },
+        body: JSON.stringify({ last_success_at: now }),
       }).catch(() => {});
     }
 

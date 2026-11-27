@@ -1,5 +1,5 @@
 import { PiImage } from "react-icons/pi";
-import { imageUrl } from "../lib/gallery.js";
+import { imageProps } from "../lib/gallery.js";
 
 import { t } from "../lib/i18n.js";
 /**
@@ -7,7 +7,7 @@ import { t } from "../lib/i18n.js";
  * - Ảnh thật (Supabase hoặc Drive) → <img> lazy-load.
  * - Ảnh demo (chưa cấu hình Drive) → khối gradient nắng/chàm cùng tông giao diện.
  */
-export default function MediaTile({ image, width = 1000, className = "", eager = false, fit = "cover" }) {
+export default function MediaTile({ image, width = 1000, className = "", eager = false, sizes, fit = "cover" }) {
   if (!image) return null;
 
   if (image.demo) {
@@ -26,7 +26,7 @@ export default function MediaTile({ image, width = 1000, className = "", eager =
   return (
     <img
       className={`media-tile ${className}`}
-      src={imageUrl(image, width)}
+      {...imageProps(image, width, sizes)}
       width={image.w}
       height={image.h}
       alt={image.title || image.name || t("Ảnh hoạt động Ban Thanh Niên")}

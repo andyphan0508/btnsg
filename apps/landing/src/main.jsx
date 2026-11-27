@@ -2,6 +2,7 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import './lib/scroll.js'
+import { langReady } from './lib/i18n.js'
 import App from './App.jsx'
 import { hydrateCachedSiteContent, listenForPreview, loadSiteContent } from './lib/siteContent.js'
 import { installLoadingIndicator } from './lib/loading.js'
@@ -44,15 +45,18 @@ function hideSplash() {
 
 // Vẽ ngay bằng cache/mặc định (không chặn màn hình chờ theo độ trễ mạng),
 // rồi âm thầm cập nhật nội dung mới từ /api/site-content khi phản hồi về.
+// Tiếng Anh: chờ bảng dịch tải xong (song song với /api/site-content đã bắt đầu từ index.html).
 installLoadingIndicator()
-hydrateCachedSiteContent()
-listenForPreview()
-ReactDOM.createRoot(document.getElementById('root')).render(
-  <React.StrictMode>
-    <BrowserRouter>
-      <App />
-    </BrowserRouter>
-  </React.StrictMode>,
-)
-hideSplash()
-loadSiteContent().catch(() => {})
+langReady.then(() => {
+  hydrateCachedSiteContent()
+  listenForPreview()
+  ReactDOM.createRoot(document.getElementById('root')).render(
+    <React.StrictMode>
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>
+    </React.StrictMode>,
+  )
+  hideSplash()
+  loadSiteContent().catch(() => {})
+})

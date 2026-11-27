@@ -9,7 +9,7 @@ import {
   PiWarningCircle,
   PiX,
 } from "react-icons/pi";
-import { motion, AnimatePresence } from "motion/react";
+import { m, AnimatePresence } from "motion/react";
 import { content } from "../lib/siteContent.js";
 import { CONTACT_OPEN_EVENT, sendContactMessage } from "../lib/contact.js";
 import { useScrollLock } from "../lib/scroll.js";
@@ -67,7 +67,7 @@ export default function ContactFab() {
     <>
       <AnimatePresence>
         {open && (
-          <motion.div
+          <m.div
             className="fab-backdrop"
             onClick={() => setOpen(false)}
             initial={{ opacity: 0 }}
@@ -81,7 +81,7 @@ export default function ContactFab() {
       <div className="contact-fab">
         <AnimatePresence>
           {open && (
-            <motion.div
+            <m.div
               className="fab-panel glass is-solid"
               role="dialog"
               aria-label={t("Kết nối với Ban Thanh Niên")}
@@ -170,22 +170,22 @@ export default function ContactFab() {
                   </button>
 
                   {sent && (
-                    <motion.div className="alert is-ok" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
+                    <m.div className="alert is-ok" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
                       <PiCheckCircle aria-hidden="true" />
                       <span>
                         {t("Đã gửi thành công tới")} <strong>{general.email}</strong>{t("! Chúng mình sẽ sớm phản hồi cho bạn nhé.")}
                       </span>
-                    </motion.div>
+                    </m.div>
                   )}
                   {error && (
-                    <motion.div className="alert is-error" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
+                    <m.div className="alert is-error" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
                       <PiWarningCircle aria-hidden="true" />
                       <span>{error}</span>
-                    </motion.div>
+                    </m.div>
                   )}
                 </form>
               </div>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
 
@@ -196,14 +196,14 @@ export default function ContactFab() {
           aria-expanded={open}
           aria-label={open ? t("Đóng bảng kết nối") : t("Kết nối với Ban Thanh Niên")}
         >
-          <motion.span
+          <m.span
             key={open ? "close" : "open"}
             initial={{ rotate: -45, opacity: 0, scale: 0.8 }}
             animate={{ rotate: 0, opacity: 1, scale: 1 }}
             transition={{ duration: 0.2 }}
           >
             {open ? <PiX /> : <PiChatCircleDots />}
-          </motion.span>
+          </m.span>
         </button>
       </div>
     </>

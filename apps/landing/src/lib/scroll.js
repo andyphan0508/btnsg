@@ -4,10 +4,6 @@ export const prefersReducedMotion = window.matchMedia(
   "(prefers-reduced-motion: reduce)",
 ).matches;
 
-export const finePointer = window.matchMedia(
-  "(hover: hover) and (pointer: fine)",
-).matches;
-
 export function scrollToTop({ smooth = false } = {}) {
   window.scrollTo({ top: 0, behavior: smooth && !prefersReducedMotion ? "smooth" : "instant" });
 }

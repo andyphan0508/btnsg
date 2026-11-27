@@ -4,7 +4,9 @@ import {
   getPermission,
   hasActiveSubscription,
   isPushConfigured,
+  isInAppBrowser,
   isPushSupported,
+  copyPageLink,
   needsIosHomeScreenInstall,
   registerServiceWorker,
   subscribeToPush,
@@ -22,6 +24,7 @@ export default function PushToggle() {
   const [permission, setPermissionState] = useState("default");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(null);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (!isPushConfigured || !isPushSupported()) return;
@@ -30,6 +33,21 @@ export default function PushToggle() {
     registerServiceWorker().catch(() => {});
     hasActiveSubscription().then(setSubscribed);
   }, []);
+
+  if (isPushConfigured && isInAppBrowser()) {
+    return (
+      <div className="push-toggle">
+        <span className="push-toggle-msg">{t("Mở trang bằng Safari hoặc Chrome để nhận thông báo")}</span>
+        <button
+          type="button"
+          className="chip"
+          onClick={async () => setCopied(await copyPageLink())}
+        >
+          <span>{copied ? t("Đã sao chép") : t("Sao chép link")}</span>
+        </button>
+      </div>
+    );
+  }
 
   if (!supported) return null;
 

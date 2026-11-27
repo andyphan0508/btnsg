@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { PiBellRinging, PiCheckCircle, PiExport, PiX } from "react-icons/pi";
-import { motion, AnimatePresence } from "motion/react";
+import { m, AnimatePresence } from "motion/react";
 import {
   getPermission,
   hasActiveSubscription,
   isPushConfigured,
+  isInAppBrowser,
   isPushSupported,
+  copyPageLink,
   needsIosHomeScreenInstall,
   subscribeToPush,
 } from "../lib/push.js";
@@ -14,6 +16,18 @@ import { t } from "../lib/i18n.js";
 const STORAGE_KEY = "btnsg-push-prompt";
 const SNOOZE_DAYS = 7;
 const SHOW_DELAY_MS = 4000;
+const VISITS_KEY = "btnsg-visits";
+
+// Đếm lượt mở trang; chỉ hỏi từ lần thứ 2 để khách mới không bị làm phiền ngay.
+const countVisit = () => {
+  try {
+    const n = Number(localStorage.getItem(VISITS_KEY) || 0) + 1;
+    localStorage.setItem(VISITS_KEY, String(n));
+    return n;
+  } catch {
+    return 2;
+  }
+};
 
 const isSnoozed = () => {
   try {
@@ -37,11 +51,18 @@ export default function PushPrompt() {
   const [visible, setVisible] = useState(false);
   const [status, setStatus] = useState("idle");
   const [error, setError] = useState(null);
-  const [iosNeedsInstall] = useState(needsIosHomeScreenInstall);
+  const [inApp] = useState(isInAppBrowser);
+  const [iosNeedsInstall] = useState(() => !isInAppBrowser() && needsIosHomeScreenInstall());
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (!isPushConfigured) return undefined;
-    if (isSnoozed()) return undefined;
+    if (countVisit() < 2 || isSnoozed()) return undefined;
+
+    if (inApp) {
+      const timer = setTimeout(() => setVisible(true), SHOW_DELAY_MS);
+      return () => clearTimeout(timer);
+    }
 
     if (iosNeedsInstall) {
       const timer = setTimeout(() => setVisible(true), SHOW_DELAY_MS);
@@ -64,7 +85,7 @@ export default function PushPrompt() {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [iosNeedsInstall]);
+  }, [iosNeedsInstall, inApp]);
 
   const handleAccept = async () => {
     setStatus("working");
@@ -99,7 +120,7 @@ export default function PushPrompt() {
   return (
     <AnimatePresence>
       {visible && (
-        <motion.div
+        <m.div
           className="push-prompt glass is-solid"
           role="dialog"
           aria-label={t("Nhận thông báo từ Ban Thanh Niên")}
@@ -115,7 +136,24 @@ export default function PushPrompt() {
           <span className="icon-tile">{status === "done" ? <PiCheckCircle /> : <PiBellRinging />}</span>
 
           <div>
-            {iosNeedsInstall ? (
+            {inApp ? (
+              <>
+                <strong className="push-title">{t("Theo dõi Ban Thanh Niên?")}</strong>
+                <p className="push-text">{t("Mở trang bằng Safari hoặc Chrome để nhận thông báo")}</p>
+                <div className="push-actions">
+                  <button
+                    className="btn btn-sun btn-sm"
+                    onClick={async () => setCopied(await copyPageLink())}
+                    type="button"
+                  >
+                    {copied ? t("Đã sao chép") : t("Sao chép link")}
+                  </button>
+                  <button className="btn btn-glass btn-sm" onClick={handleDismiss} type="button">
+                    {t("Để sau")}
+                  </button>
+                </div>
+              </>
+            ) : iosNeedsInstall ? (
               <>
                 <strong className="push-title">{t("Theo dõi Ban Thanh Niên?")}</strong>
                 <p className="push-text">
@@ -157,7 +195,7 @@ export default function PushPrompt() {
               </>
             )}
           </div>
-        </motion.div>
+        </m.div>
       )}
     </AnimatePresence>
   );

@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { PiArrowSquareOut, PiCalendarBlank, PiCaretLeft, PiCaretRight, PiTag, PiX } from "react-icons/pi";
-import { motion, AnimatePresence } from "motion/react";
+import { m, AnimatePresence } from "motion/react";
 import MediaTile from "./MediaTile.jsx";
 import ShareBar from "./ShareBar.jsx";
 import { imageUrl } from "../lib/gallery.js";
@@ -40,7 +40,7 @@ export default function Lightbox({ images = [], index, onClose, onNavigate }) {
   return (
     <AnimatePresence>
       {isOpen && (
-        <motion.div
+        <m.div
           className="lightbox"
           onClick={onClose}
           role="dialog"
@@ -93,7 +93,7 @@ export default function Lightbox({ images = [], index, onClose, onNavigate }) {
             </div>
           </div>
 
-          <motion.div
+          <m.div
             className="lightbox-stage"
             onClick={(e) => e.stopPropagation()}
             key={image?.id || index}
@@ -103,7 +103,7 @@ export default function Lightbox({ images = [], index, onClose, onNavigate }) {
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
           >
             <MediaTile image={image} width={1920} eager fit="contain" />
-          </motion.div>
+          </m.div>
 
           <div className="lightbox-share-foot" onClick={(e) => e.stopPropagation()}>
             <ShareBar
@@ -120,7 +120,7 @@ export default function Lightbox({ images = [], index, onClose, onNavigate }) {
           <button className="lightbox-nav is-next" onClick={go(1)} aria-label={t("Ảnh kế tiếp")} type="button">
             <PiCaretRight />
           </button>
-        </motion.div>
+        </m.div>
       )}
     </AnimatePresence>
   );

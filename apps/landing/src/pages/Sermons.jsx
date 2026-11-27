@@ -20,6 +20,20 @@ async function getJson(url) {
   return data;
 }
 
+// Danh sách bài giảng dùng chung cho trang danh sách & chi tiết (mở lại/quay lại không gọi lại mạng trong 60 giây).
+let sermonsPromise = null;
+let sermonsAt = 0;
+const loadSermonList = () => {
+  if (!sermonsPromise || Date.now() - sermonsAt > 60_000) {
+    sermonsAt = Date.now();
+    sermonsPromise = getJson("/api/library?t=sermons").catch((err) => {
+      sermonsPromise = null; // lỗi → lần sau thử lại
+      throw err;
+    });
+  }
+  return sermonsPromise;
+};
+
 const YOUTUBE = /(?:youtube\.com\/(?:watch\?v=|live\/|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/;
 
 const PAGE_LINK = /^https:\/\/(?:[\w-]+\.)*(?:drive\.google|docs\.google|dropbox|facebook|fb\.watch|zalo|spotify|soundcloud|vimeo|tiktok)\./i;
@@ -133,7 +147,7 @@ function SermonList() {
   const loadSermons = () => {
     setLoading(true);
     setError(null);
-    getJson("/api/library?t=sermons")
+    loadSermonList()
       .then((data) => setSermons(Array.isArray(data?.sermons) ? data.sermons : []))
       .catch((err) => setError(err.message || t("Không tải được danh sách bài giảng.")))
       .finally(() => setLoading(false));
@@ -296,7 +310,7 @@ function SermonDetail({ id }) {
   const [all, setAll] = useState([]);
 
   useEffect(() => {
-    getJson("/api/library?t=sermons")
+    loadSermonList()
       .then((data) => setAll(Array.isArray(data?.sermons) ? data.sermons : []))
       .catch(() => {});
   }, []);

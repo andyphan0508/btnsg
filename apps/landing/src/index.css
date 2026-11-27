@@ -460,12 +460,12 @@ a.chip:hover {
   color: #a8390c;
 }
 
+/* Chấm tĩnh: vòng lan toả liên tục buộc vẽ lại mỗi khung hình (và bản ghi đè cuối file đã tắt nó). */
 .live-dot {
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 50%;
   background: var(--sun-2);
-  animation: pulse 2s infinite;
 }
 
 @keyframes pulse {
@@ -553,30 +553,6 @@ a.chip:hover {
       animation-timeline: view();
       animation-range: entry 0% cover 45%;
     }
-
-    .sfx-flip {
-      animation: sfx-flip linear both;
-      animation-timeline: view();
-      animation-range: entry calc(var(--i, 0) * 7%) cover calc(30% + var(--i, 0) * 7%);
-    }
-
-    .sfx-stand {
-      animation: sfx-stand linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 55%;
-    }
-
-    .sfx-draw {
-      animation: sfx-draw linear both;
-      animation-timeline: view();
-      animation-range: entry 30% cover 60%;
-    }
-
-    .sfx-sunrise {
-      animation: sfx-sunrise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 60%;
-    }
   }
 }
 
@@ -602,48 +578,6 @@ a.chip:hover {
   }
 }
 
-@keyframes sfx-flip {
-  from {
-    opacity: 0;
-    transform: perspective(1200px) translateX(3rem) rotateY(-50deg);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes sfx-stand {
-  from {
-    opacity: 0;
-    transform: perspective(900px) rotateX(75deg);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes sfx-draw {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
-@keyframes sfx-sunrise {
-  from {
-    opacity: 0.2;
-    transform: translateY(18%) scale(0.7);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 /* ---------- 6. Thanh điều hướng ---------- */
 
 .nav {
@@ -661,12 +595,31 @@ a.chip:hover {
   translate: 0 -140%;
 }
 
+/* Thanh tiến độ cuộn: CSS thuần; trình duyệt chưa hỗ trợ scroll() thì ẩn. */
 .nav-progress {
+  display: none;
   position: fixed;
   inset: 0 0 auto;
   height: 2px;
   background: var(--grad-sun);
   transform-origin: 0 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .nav-progress {
+      display: block;
+      transform: scaleX(0);
+      animation: nav-progress linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+
+@keyframes nav-progress {
+  to {
+    transform: scaleX(1);
+  }
 }
 
 .nav-pill {
@@ -728,7 +681,7 @@ a.chip:hover {
   font-weight: 500;
   color: var(--text-2);
   white-space: nowrap;
-  transition: color 0.3s;
+  transition: color 0.3s, background 0.25s;
 }
 
 .nav-link:hover,
@@ -736,23 +689,14 @@ a.chip:hover {
   color: var(--text);
 }
 
-.nav-link > *:not(.nav-link-active) {
-  position: relative;
-  z-index: 1;
-}
-
-.nav-link-active {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  border-radius: inherit;
+.nav-link.active {
   background: rgb(255 255 255 / 0.12);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.22),
     0 0 0 1px rgb(255 255 255 / 0.07);
 }
 
-:root[data-theme="light"] .nav-link-active {
+:root[data-theme="light"] .nav-link.active {
   background: rgb(255 255 255 / 0.95);
   box-shadow: 0 6px 16px -8px rgb(80 40 10 / 0.35);
 }
@@ -847,10 +791,6 @@ a.chip:hover {
   .hero-line {
     white-space: nowrap;
   }
-}
-
-.hero-word {
-  display: inline-block;
 }
 
 .hero-lead {
@@ -1012,13 +952,6 @@ a.chip:hover {
   letter-spacing: -0.02em;
   line-height: 1.25;
   text-wrap: pretty;
-}
-
-.scrub-w.is-hl {
-  background: var(--grad-text);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
 }
 
 .manifesto-link {
@@ -1287,212 +1220,6 @@ a.chip:hover {
   }
 }
 
-/* ---------- 11. Accordion ngang (Mục vụ) ---------- */
-
-.acc {
-  display: flex;
-  gap: 0.75rem;
-  height: clamp(28rem, 66vh, 38rem);
-}
-
-.acc-item {
-  position: relative;
-  isolation: isolate;
-  flex: 1 1 0;
-  min-width: 0;
-  overflow: hidden;
-  border-radius: var(--r-xl);
-  color: #fff;
-  cursor: pointer;
-  box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.7);
-  transition: flex-grow 0.9s var(--ease-out);
-}
-
-.acc-item.is-open {
-  flex-grow: 5.5;
-  cursor: default;
-}
-
-.acc-media {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  background: #1a1420;
-}
-
-.acc-media > * {
-  filter: grayscale(1) contrast(1.1) brightness(0.6);
-  scale: 1.1;
-  transition:
-    filter 0.9s var(--ease-out),
-    scale 1.4s var(--ease-out);
-}
-
-.acc-item.is-open .acc-media > * {
-  filter: none;
-  scale: 1;
-}
-
-.acc-item::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(180deg, rgb(8 6 12 / 0.15), var(--photo-shade));
-}
-
-.acc-item::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  border-radius: inherit;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
-  pointer-events: none;
-}
-
-.acc-trigger {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding: 1.4rem 0;
-  color: inherit;
-}
-
-.acc-icon {
-  display: grid;
-  place-items: center;
-  width: 3rem;
-  height: 3rem;
-  border-radius: 50%;
-  font-size: 1.35rem;
-  background: rgb(255 255 255 / 0.12);
-  border: 1px solid rgb(255 255 255 / 0.25);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  transition: background 0.5s;
-}
-
-.acc-item.is-open .acc-icon {
-  background: var(--grad-sun);
-  color: var(--ink-on-sun);
-  border-color: transparent;
-}
-
-.acc-label {
-  writing-mode: vertical-rl;
-  rotate: 180deg;
-  font-size: 1.12rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-  transition: opacity 0.4s;
-}
-
-.acc-item.is-open .acc-trigger {
-  align-items: flex-start;
-  padding-inline: 1.4rem;
-  pointer-events: none;
-}
-
-.acc-item.is-open .acc-label {
-  opacity: 0;
-}
-
-.acc-body {
-  position: absolute;
-  left: 1rem;
-  right: 1rem;
-  bottom: 1rem;
-  min-width: 19rem;
-  padding: 1.5rem 1.6rem;
-  border-radius: var(--r-lg);
-  background: rgb(18 14 24 / 0.32);
-  border: 1px solid rgb(255 255 255 / 0.2);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  backdrop-filter: blur(18px) saturate(160%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2);
-  opacity: 0;
-  translate: 0 1.5rem;
-  transition:
-    opacity 0.4s,
-    translate 0.8s var(--ease-out);
-  pointer-events: none;
-}
-
-.acc-item.is-open .acc-body {
-  opacity: 1;
-  translate: 0 0;
-  transition-delay: 0.25s;
-  pointer-events: auto;
-}
-
-.acc-kind {
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--sun-1);
-}
-
-.acc-body h3 {
-  margin-top: 0.3rem;
-  font-size: clamp(1.5rem, 2.4vw, 2.1rem);
-}
-
-.acc-body p {
-  max-width: 34rem;
-  margin-top: 0.6rem;
-  color: rgb(255 255 255 / 0.82);
-}
-
-@media (max-width: 767px) {
-  .acc {
-    flex-direction: column;
-    height: auto;
-  }
-
-  .acc-item {
-    flex: none;
-    height: 4.75rem;
-    transition: height 0.8s var(--ease-out);
-  }
-
-  .acc-item.is-open {
-    height: 26rem;
-  }
-
-  .acc-trigger,
-  .acc-item.is-open .acc-trigger {
-    inset: 0 0 auto;
-    height: 4.75rem;
-    flex-direction: row;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 1rem;
-    padding: 0 0.9rem;
-  }
-
-  .acc-label {
-    writing-mode: horizontal-tb;
-    rotate: 0deg;
-  }
-
-  .acc-item.is-open .acc-label {
-    opacity: 1;
-  }
-
-  .acc-body {
-    min-width: 0;
-  }
-
-  .acc-body h3 {
-    display: none;
-  }
-}
-
 /* ---------- 12. Chồng thẻ 3D (Lịch tuần) ---------- */
 
 .tone-sun {
@@ -1513,268 +1240,6 @@ a.chip:hover {
 
 .tone-amber {
   --tone: #ffc24a;
-}
-
-.stack {
-  --stack-top: clamp(5.5rem, 13vh, 8rem);
-  display: grid;
-  gap: 9vh;
-  padding-bottom: 4vh;
-}
-
-.stack-card {
-  position: sticky;
-  top: calc(var(--stack-top) + var(--i) * 1.4rem);
-  display: grid;
-  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-  align-items: end;
-  gap: 2rem;
-  min-height: min(62vh, 32rem);
-  padding: clamp(1.6rem, 3.6vw, 3.2rem);
-  overflow: hidden;
-  border-radius: var(--r-xl);
-  transform-origin: 50% 0;
-  /* Kính dày hơn: thẻ phía dưới chỉ còn là quầng màu, không thành chữ bóng ma. */
-  --blur: 44px;
-}
-
-.stack-card.is-main {
-  box-shadow:
-    var(--glass-shadow),
-    0 0 0 1px rgb(255 154 61 / 0.4),
-    0 40px 100px -40px rgb(240 88 43 / 0.6);
-}
-
-/* Ảnh của buổi (đặt ở dashboard: ảnh riêng hoặc tag) — mờ dần sang trái để chữ luôn đọc rõ. */
-.stack-photo {
-  position: absolute;
-  inset: 0 0 0 38%;
-  z-index: -1;
-  opacity: 0.5;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 55%);
-  mask-image: linear-gradient(90deg, transparent, #000 55%);
-  pointer-events: none;
-}
-
-.stack-photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-@media (max-width: 767px) {
-  .stack-photo {
-    inset: 0;
-    opacity: 0.22;
-    -webkit-mask-image: linear-gradient(180deg, #000, transparent 85%);
-    mask-image: linear-gradient(180deg, #000, transparent 85%);
-  }
-}
-
-.stack-day {
-  display: inline-flex;
-  padding: 0.4rem 0.9rem;
-  border-radius: var(--r-pill);
-  border: 1px solid var(--line-2);
-  font-weight: 600;
-  color: var(--text-2);
-}
-
-.stack-time {
-  display: block;
-  margin-top: 1rem;
-  font-size: clamp(3.4rem, 10vw, 8.5rem);
-  font-weight: 650;
-  letter-spacing: -0.02em;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  background: linear-gradient(180deg, var(--text) 35%, var(--tone));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  padding-bottom: 0.06em;
-}
-
-.stack-what .live-chip {
-  margin-bottom: 1rem;
-}
-
-.stack-what h3 {
-  font-size: clamp(1.6rem, 3vw, 2.6rem);
-  letter-spacing: -0.02em;
-}
-
-.stack-what p {
-  margin-top: 0.75rem;
-  font-size: 1.05rem;
-  color: var(--text-2);
-}
-
-.stack-icon {
-  position: absolute;
-  top: clamp(1.4rem, 3vw, 2.8rem);
-  right: clamp(1.4rem, 3vw, 2.8rem);
-  font-size: clamp(2.4rem, 5vw, 4rem);
-  color: var(--tone);
-}
-
-.stack-dim {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  border-radius: inherit;
-  background: var(--bg);
-  opacity: 0;
-  pointer-events: none;
-}
-
-@media (max-width: 767px) {
-  .stack-card {
-    grid-template-columns: 1fr;
-    align-content: space-between;
-    min-height: 25rem;
-  }
-}
-
-/* ---------- 13. Vòng ảnh 3D ---------- */
-
-.ring-section {
-  --card-w: clamp(9.5rem, min(18vw, 30vh), 16.5rem);
-  --card-h: calc(var(--card-w) * 1.3);
-  --r: calc(var(--card-w) * 1.8);
-  position: relative;
-  height: 240vh;
-  overflow-x: clip;
-}
-
-.ring-stage {
-  position: sticky;
-  top: 0;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  height: 100svh;
-  padding-block: clamp(5.5rem, 12vh, 7.5rem) clamp(1.5rem, 5vh, 3.5rem);
-}
-
-.ring-scene {
-  position: relative;
-  display: grid;
-  place-items: center;
-  perspective: 1200px;
-  perspective-origin: 50% 30%;
-}
-
-/* Quầng sáng dưới chân vòng ảnh */
-.ring-scene::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: 4%;
-  width: min(70vw, 56rem);
-  z-index: -1;
-  height: 18%;
-  translate: -50% 0;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(255 138 42 / 0.4), transparent);
-  pointer-events: none;
-}
-
-.ring-tilt {
-  position: relative;
-  width: var(--card-w);
-  height: var(--card-h);
-  transform-style: preserve-3d;
-  transform: translateZ(calc(var(--r) * -1)) rotateX(-9deg);
-}
-
-.ring {
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-}
-
-.ring-card {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  border-radius: 1.3rem;
-  border: 1px solid rgb(255 255 255 / 0.28);
-  background: #120e18;
-  box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.8);
-  transform: rotateY(calc(var(--i) * 36deg)) translateZ(var(--r));
-  opacity: calc(0.35 + (var(--facing, 1) + 1) * 0.325);
-}
-
-.ring-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(120deg, rgb(255 255 255 / 0.28), transparent 35%),
-    rgb(8 6 12 / calc((1 - var(--facing, 1)) * 0.3));
-  pointer-events: none;
-}
-
-.ring-placeholder {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(150deg, rgb(255 154 61 / 0.35), rgb(60 50 160 / 0.35));
-}
-
-.ring-title {
-  padding-inline: var(--pad-x);
-  text-align: center;
-  font-size: clamp(2.4rem, 6vw, 5.5rem);
-  letter-spacing: -0.02em;
-  line-height: 1.08;
-}
-
-.ring-foot {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.25rem;
-  padding-inline: var(--pad-x);
-  text-align: center;
-  color: var(--text-2);
-}
-
-/* ---------- 14. Lời mời cuối trang ---------- */
-
-.final-cta {
-  isolation: isolate;
-  overflow: clip;
-  padding-block: clamp(8rem, 16vw, 14rem);
-  text-align: center;
-}
-
-.final-title {
-  max-width: 13em;
-  margin-inline: auto;
-  font-size: clamp(2.6rem, 7vw, 6.8rem);
-  letter-spacing: -0.02em;
-  line-height: 1.08;
-}
-
-.final-meta {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem 1.75rem;
-  margin-top: 2rem;
-  color: var(--text-2);
-}
-
-.final-meta span {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-}
-
-.final-meta svg {
-  color: var(--accent);
-  font-size: 1.15em;
 }
 
 .final-actions {
@@ -2430,16 +1895,6 @@ a.chip:hover {
   }
 }
 
-/* ---------- 21. Thư viện ảnh + lightbox ---------- */
-
-.notice {
-  margin-bottom: 1.5rem;
-  padding: 1rem 1.25rem;
-  border-radius: var(--r-md);
-  font-size: 0.9rem;
-  color: var(--text-2);
-}
-
 .status {
   display: grid;
   justify-items: center;
@@ -2564,27 +2019,6 @@ a.chip:hover {
 
 .gallery-grid.is-list .gallery-item {
   aspect-ratio: 16 / 7;
-}
-
-.gallery-item-bar {
-  position: absolute;
-  left: 0.75rem;
-  right: 0.75rem;
-  bottom: 0.75rem;
-  z-index: 3;
-  display: flex;
-  justify-content: space-between;
-  opacity: 0;
-  translate: 0 0.5rem;
-  transition:
-    opacity 0.4s,
-    translate 0.5s var(--ease-out);
-}
-
-.gallery-item:hover .gallery-item-bar,
-.gallery-item:focus-visible .gallery-item-bar {
-  opacity: 1;
-  translate: 0 0;
 }
 
 .tag {
@@ -3563,10 +2997,6 @@ a.chip:hover {
   .footer-bottom {
     padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
   }
-
-  .ring-stage {
-    padding-bottom: calc(6rem + env(safe-area-inset-bottom));
-  }
 }
 
 /* ---------- 26. Giảm chuyển động ---------- */
@@ -3578,16 +3008,6 @@ a.chip:hover {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
-  }
-
-  .ring-section {
-    height: auto;
-  }
-
-  .ring-stage {
-    position: relative;
-    height: auto;
-    min-height: 100svh;
   }
 }
 
@@ -3606,22 +3026,13 @@ a.chip:hover {
   font-size: 0.8125rem;
   font-weight: 700;
   pointer-events: none;
-}
-
-/* ---------- Tải mượt: ảnh hiện dần, khung chờ "thở" nhẹ, trang mới hiện dần ----------
-   Chỉ hoạt ảnh opacity (GPU tự xử lý, không vẽ lại) để máy yếu vẫn mượt khi nhiều ảnh cùng tải.
-   main.jsx gắn data-loaded cho mọi <img> khi tải xong. */
-
-img.media-tile:not([data-loaded]),
-.frame-empty,
-.ring-placeholder {
+}img.media-tile:not([data-loaded]),
+.frame-empty {
   background: linear-gradient(135deg, rgb(255 154 61 / 0.16), rgb(108 111 247 / 0.14));
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  img.media-tile:not([data-loaded]),
-    .frame-empty,
-  .ring-placeholder {
+@media (prefers-reduced-motion: no-preference) {img.media-tile:not([data-loaded]),
+.frame-empty {
     animation: media-wait 1.6s ease-in-out infinite;
   }
 
@@ -3657,12 +3068,10 @@ img.media-tile:not([data-loaded]),
 /* backdrop-filter phải vẽ lại vùng phía sau mỗi khung hình khi cuộn — rất tốn GPU trên điện thoại.
    Nền phía sau chỉ là quầng màu mềm nên thay bằng kính đục gần như không khác về mắt.
    Nav, dock, modal (.is-solid) vẫn giữ blur. */
-@media (max-width: 900px), (hover: none) {
-  .glass:not(.is-solid),
-  .chip,
-  .marquee-tape.is-glass,
-  .acc-icon,
-  .tag {
+@media (max-width: 900px), (hover: none) {.glass:not(.is-solid),
+.chip,
+.marquee-tape.is-glass,
+.tag {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
@@ -3671,17 +3080,7 @@ img.media-tile:not([data-loaded]),
   .marquee-tape.is-glass {
     background: var(--glass-flat);
   }
-
-  /* Thẻ lịch tuần chồng lên nhau: nền đặc để chữ thẻ phía dưới không lộ qua. */
-  .glass.stack-card {
-    background: linear-gradient(150deg, #2a2234, #17131f);
-  }
-
-  :root[data-theme="light"] .glass.stack-card {
-    background: linear-gradient(150deg, #ffffff, #fbf6ef);
-  }
 }
-
 
 /* ---------- 28. Trạng thái trống (EmptyState) & khung chờ tải (Skeleton) ---------- */
 
@@ -3956,7 +3355,6 @@ img.media-tile:not([data-loaded]),
   }
 }
 
-
 /* ============================================================
    29. TỐI ƯU MINIMALIST — ĐƠN SẮC PHẲNG, KHÔNG GRADIENT,
        GIẢM SHADOW & CO GIÃN ĐA THIẾT BỊ
@@ -3964,12 +3362,8 @@ img.media-tile:not([data-loaded]),
 
 html {
   scrollbar-color: var(--line-2) transparent;
-}
-
-/* Bề mặt phẳng với viền mảnh 1px thay cho kính mờ & shadow dày */
-.glass,
-.glass.is-solid,
-.glass.stack-card {
+}.glass,
+.glass.is-solid {
   background: var(--surface) !important;
   border: 1px solid var(--line) !important;
   box-shadow: none !important;
@@ -3985,14 +3379,9 @@ html {
 .member:hover {
   border-color: var(--line-2) !important;
   box-shadow: 0 2px 10px rgb(0 0 0 / 0.04) !important;
-}
-
-/* Chữ nhấn dùng chữ nghiêng serif màu cam đất logo (đơn sắc phẳng, không gradient) */
-.text-sun,
+}.text-sun,
 .sec-head h2 em,
-.theme-title,
-.final-title em,
-.scrub-w.is-hl {
+.theme-title {
   background: none !important;
   -webkit-background-clip: border-box !important;
   background-clip: border-box !important;
@@ -4039,7 +3428,7 @@ html {
   background: var(--accent) !important;
 }
 
-.nav-link-active {
+.nav-link.active {
   background: var(--accent-soft) !important;
   box-shadow: none !important;
 }
@@ -4113,27 +3502,16 @@ html {
   background: var(--accent) !important;
   color: var(--ink-on-sun) !important;
   box-shadow: none !important;
-}
-
-.acc-item {
-  border: 1px solid var(--line) !important;
-  box-shadow: none !important;
-}
-
-.acc-icon,
-.icon-tile,
+}.icon-tile,
 .member-avatar,
 .empty-state-icon {
   background: var(--accent-soft) !important;
   color: var(--accent) !important;
   border: 1px solid var(--line) !important;
   box-shadow: none !important;
-}
-
-.media-demo,
+}.media-demo,
 .news-nocover,
 .frame-empty,
-.ring-placeholder,
 img.media-tile:not([data-loaded]) {
   background: var(--surface-2) !important;
 }
@@ -4164,12 +3542,9 @@ img.media-tile:not([data-loaded]) {
   background: var(--accent) !important;
   color: var(--ink-on-sun) !important;
   box-shadow: none !important;
-}
-
-.bento-fan-card,
+}.bento-fan-card,
 .photostrip-item,
-.gallery-item,
-.ring-card {
+.gallery-item {
   box-shadow: none !important;
   border: 1px solid var(--line);
 }
@@ -4223,7 +3598,6 @@ img.media-tile:not([data-loaded]) {
     --container: 84rem;
   }
 }
-
 
 /* ---------- 30. Khối thông tin bổ sung & nhóm ảnh theo tuần/chương trình ---------- */
 
@@ -4348,7 +3722,6 @@ img.media-tile:not([data-loaded]) {
   }
 }
 
-
 /* ---------- 31. Rich text WordPress layout & nút chia sẻ Facebook ---------- */
 
 .rich-content::after {
@@ -4406,13 +3779,6 @@ img.media-tile:not([data-loaded]) {
   gap: 0.75rem;
 }
 
-.article-share {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.55rem;
-}
-
 @media (max-width: 720px) {
   .rich-content figure.rte-figure.align-left,
   .rich-content figure.rte-figure.align-right {
@@ -4425,98 +3791,7 @@ img.media-tile:not([data-loaded]) {
     flex-direction: column;
     align-items: stretch;
   }
-
-  .article-share {
-    width: 100%;
-  }
-
-  .article-share .btn {
-    flex: 1;
-    justify-content: center;
-  }
 }
-
-
-/* ---------- 32. Thẻ Nhịp sinh hoạt mỗi tuần có hình nền đầy thẻ (phẳng, dễ đọc chữ) ---------- */
-
-.stack-time {
-  background: none !important;
-  -webkit-background-clip: border-box !important;
-  background-clip: border-box !important;
-  -webkit-text-fill-color: currentColor !important;
-  color: var(--text) !important;
-}
-
-.stack-card.has-photo {
-  isolation: isolate;
-  color: #f5efe8 !important;
-  border-color: var(--line) !important;
-}
-
-.stack-card.has-photo .stack-photo {
-  position: absolute;
-  inset: 0 !important;
-  z-index: 0 !important;
-  opacity: 1 !important;
-  -webkit-mask-image: none !important;
-  mask-image: none !important;
-}
-
-.stack-card.has-photo .stack-photo::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: rgb(18 14 11 / 0.62);
-}
-
-.stack-card.has-photo .stack-photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.65s var(--ease-out);
-}
-
-.stack-card.has-photo:hover .stack-photo img {
-  transform: scale(1.03);
-}
-
-.stack-card.has-photo .stack-when,
-.stack-card.has-photo .stack-what {
-  position: relative;
-  z-index: 2;
-}
-
-.stack-card.has-photo .stack-icon {
-  position: absolute;
-  z-index: 2;
-  color: var(--gold, #eab159) !important;
-}
-
-.stack-card.has-photo .stack-day {
-  background: rgb(18 14 11 / 0.55);
-  border-color: rgb(255 255 255 / 0.25);
-  color: #f5efe8;
-}
-
-.stack-card.has-photo .stack-time,
-.stack-card.has-photo .stack-what h3 {
-  color: #ffffff !important;
-}
-
-.stack-card.has-photo .stack-what p {
-  color: rgb(245 239 232 / 0.86) !important;
-}
-
-.stack-card.has-photo .live-chip {
-  background: var(--accent) !important;
-  color: #ffffff !important;
-  border-color: transparent !important;
-}
-
-.stack-card.has-photo .live-dot {
-  background: #ffffff !important;
-}
-
 
 /* ---------- 33. CBMC-inspired Editorial Human Design, Stories, Videos & Multi-platform Share ---------- */
 
@@ -4609,13 +3884,6 @@ img.media-tile:not([data-loaded]) {
   width: 100%;
   aspect-ratio: 4 / 3;
   object-fit: cover;
-}
-
-.hero-photo-caption {
-  padding: 0.75rem 1rem;
-  font-size: 0.85rem;
-  color: var(--text-2);
-  border-top: 1px solid var(--line);
 }
 
 .page-hero-clean .page-hero-grid {

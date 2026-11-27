@@ -6,8 +6,16 @@
  * - res: setHeader / status / json / send / end — đúng phần các handler đang dùng.
  * - process.env lấy từ biến môi trường + secret của project Pages.
  * - GET có `Cache-Control: s-maxage=N` → lưu vào cache của Cloudflare N giây (thay CDN của Vercel),
- *   nên Supabase / Apps Script không bị gọi lại mỗi lượt xem.
+ *   nên Supabase / Apps Script không bị gọi lại mỗi lượt xem. Trình duyệt thì luôn nhận max-age=0 (như Vercel),
+ *   không tự giữ bản cũ. stale-while-revalidate: Cache API không hỗ trợ → hết hạn thì gọi lại handler.
  */
+
+// ponytail: Cache API dùng max-age của bản lưu để tính hạn; bản trả cho trình duyệt thì ghi đè lại.
+const browserSafe = (response) => {
+  const out = new Response(response.body, response);
+  out.headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
+  return out;
+};
 
 const parseBody = async (request) => {
   const text = await request.text();
@@ -30,7 +38,7 @@ export function pagesHandler(handler) {
     const cacheable = request.method === 'GET';
     if (cacheable) {
       const hit = await caches.default.match(request);
-      if (hit) return hit;
+      if (hit) return browserSafe(hit);
     }
 
     const url = new URL(request.url);
@@ -78,6 +86,7 @@ export function pagesHandler(handler) {
       stored.headers.set('Cache-Control', `public, max-age=${sMaxAge}`);
       waitUntil(caches.default.put(request, stored));
     }
+    if (sMaxAge) headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
     return new Response(body, { status, headers });
   };
 }

@@ -83,7 +83,7 @@ export default function MomentsRing() {
                   onClick={() => setLightboxIndex(i)}
                   aria-label={t("Phóng to ảnh {name}", { name: title || i + 1 })}
                 >
-                  <MediaTile image={img} width={i === 0 ? 1200 : 720} />
+                  <MediaTile image={img} width={i === 0 ? 1200 : 720} sizes="(max-width: 900px) 92vw, 50vw" />
                   {(prog || title) && (
                     <span className="mosaic-tile-cap">
                       {prog && <span className="mosaic-tile-prog">{prog}</span>}

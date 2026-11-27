@@ -5,11 +5,6 @@ import { content, heroImage } from "../lib/siteContent.js";
 import { parseRich } from "../lib/rich.jsx";
 import logoImg from "../assets/logobtnsg.webp";
 
-/** Giữ tương thích import ở PageHero hoặc các trang con. */
-export function HeroWords({ text, className = "" }) {
-  return <span className={className}>{text}</span>;
-}
-
 /** Một dòng tiêu đề rõ ràng: chữ thường kết hợp cụm nhấn màu chủ đạo, bỏ token ảnh thừa giữa chữ. */
 function HeroLine({ text }) {
   const parts = parseRich(text).filter((part) => !part.token && (!part.text || part.text.trim()));

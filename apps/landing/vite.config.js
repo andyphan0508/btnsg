@@ -71,9 +71,8 @@ export default defineConfig({
         manualChunks: (id) => {
           if (!id.includes('node_modules')) return undefined
           if (id.includes('react-dom') || id.includes('react-router') || /\/react\//.test(id)) return 'vendor-react'
-          if (id.includes('gsap') || id.includes('@gsap') || id.includes('lenis')) return 'vendor-scroll'
           if (id.includes('motion') || id.includes('framer-motion')) return 'vendor-motion'
-          if (id.includes('react-icons')) return 'vendor-icons'
+          if (id.includes('react-icons')) return undefined // để Rollup tách theo trang dùng, không ép vào chunk khởi đầu
           return 'vendor'
         },
       },

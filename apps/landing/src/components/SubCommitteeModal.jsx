@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { PiX } from "react-icons/pi";
-import { motion, AnimatePresence } from "motion/react";
+import { m, AnimatePresence } from "motion/react";
 import { useScrollLock } from "../lib/scroll.js";
 import { iconFor } from "../lib/icons.js";
 
@@ -24,7 +24,7 @@ export default function SubCommitteeModal({ committee, onClose }) {
   return (
     <AnimatePresence>
       {isOpen && (
-        <motion.div
+        <m.div
           className="modal-backdrop"
           onClick={onClose}
           initial={{ opacity: 0 }}
@@ -32,7 +32,7 @@ export default function SubCommitteeModal({ committee, onClose }) {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
         >
-          <motion.div
+          <m.div
             className="modal glass is-solid"
             role="dialog"
             aria-modal="true"
@@ -51,8 +51,8 @@ export default function SubCommitteeModal({ committee, onClose }) {
             </span>
             <h3 id="committee-title">{committee.title}</h3>
             <p>{committee.desc}</p>
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
       )}
     </AnimatePresence>
   );

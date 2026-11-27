@@ -27,9 +27,13 @@ const getLibrary = (url, quiet) =>
 
 const CACHE_PREFIX = 'btnsg-news:'
 
+// Danh sách bài giữ ở localStorage; nội dung từng bài (nặng, tăng mãi) chỉ giữ trong phiên
+// để không làm đầy localStorage của cache nội dung/ảnh trang chủ.
+const storeFor = (key) => (key.startsWith('post:') ? sessionStorage : localStorage)
+
 export function readNewsCache(key) {
   try {
-    const raw = localStorage.getItem(CACHE_PREFIX + key)
+    const raw = storeFor(key).getItem(CACHE_PREFIX + key)
     return raw ? JSON.parse(raw) : null
   } catch {
     return null
@@ -38,9 +42,9 @@ export function readNewsCache(key) {
 
 function writeNewsCache(key, data) {
   try {
-    localStorage.setItem(CACHE_PREFIX + key, JSON.stringify(data))
+    storeFor(key).setItem(CACHE_PREFIX + key, JSON.stringify(data))
   } catch {
-    // localStorage đầy/bị chặn → bỏ qua, chỉ mất tối ưu chứ không lỗi.
+    // Bộ nhớ đầy/bị chặn → bỏ qua, chỉ mất tối ưu chứ không lỗi.
   }
 }
 

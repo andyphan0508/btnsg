@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { PiArrowRight, PiClock } from "react-icons/pi";
-import { cardImages, imageUrl, loadImages } from "../lib/gallery.js";
+import { cardImages, imageProps, loadImages } from "../lib/gallery.js";
 import { iconFor } from "../lib/icons.js";
 import { content, heroImage } from "../lib/siteContent.js";
 import { Rich } from "../lib/rich.jsx";
@@ -64,13 +64,13 @@ export default function Schedule() {
           <div className="schedule-human-grid">
             {schedule.map((s, i) => {
               const Icon = iconFor(s.icon);
-              const bgUrl = photos[i] ? imageUrl(photos[i], 1200) : heroImage();
+              const bg = photos[i] ? imageProps(photos[i], 1200, "(max-width: 900px) 92vw, 50vw") : { src: heroImage() };
               const { external: isExternal, href: target } = normLink(s.link || defaultScheduleLink(s.what, s.main));
               const inner = (
                 <>
-                  {bgUrl && (
+                  {bg.src && (
                     <span className="schedule-photo-bg" aria-hidden="true">
-                      <img src={bgUrl} alt="" loading="lazy" decoding="async" />
+                      <img {...bg} alt="" loading="lazy" decoding="async" />
                     </span>
                   )}
                   <div className="schedule-photo-scrim" aria-hidden="true" />
@@ -107,7 +107,7 @@ export default function Schedule() {
                     key={i}
                     href={target}
                     {...extProps(target)}
-                    className={`schedule-photo-card is-link${s.main ? " is-featured" : ""}${bgUrl ? "" : " no-photo"}`}
+                    className={`schedule-photo-card is-link${s.main ? " is-featured" : ""}${bg.src ? "" : " no-photo"}`}
                   >
                     {inner}
                   </a>
@@ -118,7 +118,7 @@ export default function Schedule() {
                 <Link
                   key={i}
                   to={target}
-                  className={`schedule-photo-card is-link${s.main ? " is-featured" : ""}${bgUrl ? "" : " no-photo"}`}
+                  className={`schedule-photo-card is-link${s.main ? " is-featured" : ""}${bg.src ? "" : " no-photo"}`}
                 >
                   {inner}
                 </Link>

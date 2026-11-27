@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useLayoutEffect } from "react";
+import { LazyMotion, domAnimation } from "motion/react";
 import { Route, Routes, useLocation } from "react-router-dom";
 import Nav from "./components/Nav.jsx";
 import BottomNav from "./components/BottomNav.jsx";
@@ -61,7 +62,8 @@ export default function App() {
   }, []);
 
   return (
-    <>
+    // domAnimation: chỉ animate/exit/hover/tap — không kéo thả, không layout.
+    <LazyMotion features={domAnimation}>
       <ScrollManager />
       <Nav />
       <div className="page" key={location.pathname}>
@@ -105,6 +107,6 @@ export default function App() {
       {!isPreview && <PushPrompt />}
       {isPreview && <div className="preview-badge">{t("Bản xem trước")}</div>}
       <BottomNav />
-    </>
+    </LazyMotion>
   );
 }

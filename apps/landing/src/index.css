@@ -3473,7 +3473,7 @@ a.chip:hover {
   font-weight: 500;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1240px) {
   .bottom-nav {
     position: fixed;
     left: 0.75rem;
@@ -5103,6 +5103,11 @@ img.media-tile:not([data-loaded]) {
   isolation: isolate;
 }
 
+/* Thẻ không có ảnh: nền đặc tối để chữ trắng đủ tương phản (>=4.5:1) */
+.schedule-photo-card.no-photo {
+  background: #1f2937;
+}
+
 .schedule-photo-card.is-featured {
   grid-column: 1 / -1;
   min-height: 290px;
@@ -6157,4 +6162,19 @@ img.media-tile:not([data-loaded]) {
   color: var(--text-muted, var(--text));
   opacity: 0.75;
   font-size: 0.78rem;
+}
+
+/* Thẻ lịch: chữ phụ (giờ, mũi tên, chip) dùng trắng trên scrim đậm hơn để đọc rõ trên mọi ảnh */
+.schedule-photo-scrim {
+  background: linear-gradient(to top, rgb(0 0 0 / 0.86) 0, rgb(0 0 0 / 0.6) 55%, rgb(0 0 0 / 0.3));
+}
+
+.schedule-day-pill {
+  background: rgb(0 0 0 / 0.55);
+}
+
+.schedule-time-line,
+.schedule-card-arrow,
+.schedule-photo-icon {
+  color: #ffffff;
 }

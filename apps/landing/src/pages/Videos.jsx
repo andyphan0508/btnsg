@@ -75,7 +75,7 @@ export default function Videos() {
                   className={`tag-pill${activeCategory === cat ? " is-active" : ""}`}
                   onClick={() => setActiveCategory(cat)}
                 >
-                  {cat === "Tất cả" ? t("Tất cả") : cat}
+                  {t(cat)}
                 </button>
               ))}
             </div>
@@ -140,7 +140,7 @@ export default function Videos() {
 
                   <div className="video-card-info">
                     <div className="video-card-meta">
-                      <span className="pill">{item.category}</span>
+                      <span className="pill">{t(item.category)}</span>
                       {dateLabel && <span>{dateLabel}</span>}
                     </div>
                     <h3>

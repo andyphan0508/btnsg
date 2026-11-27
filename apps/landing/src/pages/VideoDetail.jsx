@@ -108,7 +108,7 @@ export default function VideoDetail() {
 
       <article className="video-detail-card">
         <div className="video-detail-meta">
-          <span className="pill">{video.category}</span>
+          <span className="pill">{t(video.category)}</span>
           <span className="chip">
             <PiVideoCamera size={14} aria-hidden="true" />
             <span>{video.embed.platformLabel}</span>
@@ -168,7 +168,7 @@ export default function VideoDetail() {
                 </div>
                 <div className="video-card-info">
                   <div className="video-card-meta">
-                    <span className="pill">{item.category}</span>
+                    <span className="pill">{t(item.category)}</span>
                     {item.date && <span>{formatNewsDate(item.date) || item.date}</span>}
                   </div>
                   <h3>{item.title}</h3>

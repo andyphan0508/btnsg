@@ -107,7 +107,7 @@ export default function Schedule() {
                     key={i}
                     href={target}
                     {...extProps(target)}
-                    className={`schedule-photo-card is-link${s.main ? " is-featured" : ""}`}
+                    className={`schedule-photo-card is-link${s.main ? " is-featured" : ""}${bgUrl ? "" : " no-photo"}`}
                   >
                     {inner}
                   </a>
@@ -118,7 +118,7 @@ export default function Schedule() {
                 <Link
                   key={i}
                   to={target}
-                  className={`schedule-photo-card is-link${s.main ? " is-featured" : ""}`}
+                  className={`schedule-photo-card is-link${s.main ? " is-featured" : ""}${bgUrl ? "" : " no-photo"}`}
                 >
                   {inner}
                 </Link>

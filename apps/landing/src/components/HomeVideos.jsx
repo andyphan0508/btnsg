@@ -83,7 +83,7 @@ export default function HomeVideos() {
 
           <div className="video-card-info">
             <div className="video-card-meta">
-              <span className="pill">{lead.category}</span>
+              <span className="pill">{t(lead.category)}</span>
               {lead.date && <span>{formatNewsDate(lead.date) || lead.date}</span>}
             </div>
             <h3>
@@ -129,7 +129,7 @@ export default function HomeVideos() {
                     )}
                   </div>
                   <div className="video-side-body">
-                    <span className="video-side-cat">{item.category}</span>
+                    <span className="video-side-cat">{t(item.category)}</span>
                     <h4>{item.title}</h4>
                     {item.description && <p>{item.description}</p>}
                   </div>

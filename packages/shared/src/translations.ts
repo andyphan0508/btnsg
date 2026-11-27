@@ -224,6 +224,11 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   "Thư viện Video": "Video Library",
   "Những khoảnh khắc thờ phượng, lời chứng và sinh hoạt được ghi lại qua từng chương trình.": "Moments of worship, testimonies and activities captured at each event.",
   /* ---------- Chữ giao diện (UI) ---------- */
+  "Sinh hoạt & Thông công": "Activities & Fellowship",
+  "Thờ phượng & Ngợi khen": "Worship & Praise",
+  "Lời chứng & Chia sẻ": "Testimonies & Sharing",
+  "Bài giảng & Bồi linh": "Sermons & Spiritual Growth",
+  "Sự kiện & Dã ngoại": "Events & Outings",
   "! Chúng mình sẽ sớm phản hồi cho bạn nhé.": "! We'll get back to you soon.",
   "(lọc từ {count} ảnh)": "(filtered from {count} photos)",
   "Apps Script không trả về JSON — kiểm tra deploy Web app với \"Who has access: Anyone\" và dùng đúng URL /exec.": "Apps Script did not return JSON — check that the Web app is deployed with \"Who has access: Anyone\" and that you are using the correct /exec URL.",

@@ -6,7 +6,6 @@ import { nav } from "../lib/nav.js";
 import { content } from "../lib/siteContent.js";
 import { useTheme } from "../lib/theme.js";
 import logoImg from "../assets/logobtnsg.webp";
-import RollText from "./RollText.jsx";
 
 /**
  * Thanh điều hướng dạng viên kính nổi: nền kính đặc dần khi cuộn, ẩn khi cuộn xuống,
@@ -52,7 +51,8 @@ export default function Nav() {
                         transition={{ type: "spring", stiffness: 420, damping: 34 }}
                       />
                     )}
-                    <RollText text={item.label} />
+                    {/* Giữ span để chữ nằm trên viên sáng đang chọn (z-index). */}
+                    <span>{item.label}</span>
                   </>
                 )}
               </NavLink>
@@ -71,7 +71,7 @@ export default function Nav() {
             {theme === "light" ? <PiMoon /> : <PiSun />}
           </button>
           <Link className="btn btn-sun btn-sm nav-cta" to="/sinh-hoat">
-            <RollText text="Tham gia" />
+            Tham gia
             <PiArrowRight aria-hidden="true" />
           </Link>
         </div>

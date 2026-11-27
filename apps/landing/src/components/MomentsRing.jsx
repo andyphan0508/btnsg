@@ -44,7 +44,6 @@ export default function MomentsRing() {
       <div className="wrap">
         <div className="section-split-head">
           <div>
-            <span className="eyebrow">Thư viện khoảnh khắc</span>
             <h2>
               <Rich text={content.home.ringTitle} />
             </h2>

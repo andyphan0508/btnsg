@@ -41,7 +41,6 @@ export default function Schedule() {
       <div className="wrap">
         <div className="section-split-head">
           <div>
-            <span className="eyebrow">Lịch sinh hoạt hằng tuần</span>
             <h2>
               <Rich text={home.scheduleTitle} />
             </h2>

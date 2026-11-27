@@ -5,7 +5,6 @@ import { cardImages, loadImages } from "../lib/gallery.js";
 import { content } from "../lib/siteContent.js";
 import { Rich } from "../lib/rich.jsx";
 import MediaTile from "./MediaTile.jsx";
-import RollText from "./RollText.jsx";
 
 const isExternal = (url = "") => /^https?:\/\//i.test(url);
 
@@ -69,12 +68,12 @@ const CustomBlocks = ({ page }) => {
                       rel="noopener noreferrer"
                       className="btn btn-sun btn-sm"
                     >
-                      <RollText text={block.ctaLabel} />
+                      {block.ctaLabel}
                       <PiArrowUpRight aria-hidden="true" />
                     </a>
                   ) : (
                     <Link to={block.ctaUrl} className="btn btn-sun btn-sm">
-                      <RollText text={block.ctaLabel} />
+                      {block.ctaLabel}
                       <PiArrowRight aria-hidden="true" />
                     </Link>
                   ))}

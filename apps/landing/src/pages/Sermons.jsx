@@ -4,7 +4,6 @@ import { PiArrowLeft, PiArrowRight, PiBookOpenText, PiCalendarBlank, PiHeadphone
 import { getIsoWeekInfo, getWeekKey } from "@btnsg/shared";
 import Markdown from "../components/Markdown.jsx";
 import PageHero from "../components/PageHero.jsx";
-import RollText from "../components/RollText.jsx";
 import ShareBar from "../components/ShareBar.jsx";
 import EmptyState from "../components/EmptyState.jsx";
 import { ArticleSkeleton, SermonListSkeleton } from "../components/Skeleton.jsx";
@@ -256,7 +255,7 @@ function SermonList() {
                           </p>
                         )}
                         <span className="news-more">
-                          <RollText text="Đọc bài giảng" />
+                          Đọc bài giảng
                           <PiArrowRight aria-hidden="true" />
                         </span>
                       </div>

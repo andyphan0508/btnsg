@@ -2,7 +2,6 @@ import { Link } from "react-router-dom";
 import { PiArrowRight, PiCalendarBlank } from "react-icons/pi";
 import { driveImage } from "../lib/gallery.js";
 import { formatNewsDate, prefetchPost } from "../lib/news.js";
-import RollText from "./RollText.jsx";
 
 /** Ảnh bìa bài viết: ảnh Drive, gradient demo, hoặc nền trống khi bài chưa có bìa. */
 export function NewsCover({ post, width }) {
@@ -41,7 +40,7 @@ export default function NewsCard({ post, index = 0 }) {
         <h3 className="news-title">{post.title}</h3>
         {post.description && <p className="news-desc">{post.description}</p>}
         <span className="news-more">
-          <RollText text="Đọc bài viết" />
+          Đọc bài viết
           <PiArrowRight aria-hidden="true" />
         </span>
       </div>

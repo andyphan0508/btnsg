@@ -34,7 +34,6 @@ export default function Ministries() {
       <div className="wrap">
         <div className="section-split-head">
           <div>
-            <span className="eyebrow">Mục vụ &amp; Phục vụ</span>
             <h2>
               <Rich text={home.ministriesTitle} />
             </h2>

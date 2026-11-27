@@ -1,5 +1,4 @@
 import { PiArrowUpRight, PiChatCircleDots, PiGlobe, PiMapPin } from "react-icons/pi";
-import RollText from "./RollText.jsx";
 import { iconFor } from "../lib/icons.js";
 import { content } from "../lib/siteContent.js";
 import { mapLinks } from "../lib/map.js";
@@ -47,7 +46,7 @@ export default function Contact() {
                       <li key={i}>
                         <a href={l.href} target="_blank" rel="noopener noreferrer">
                           <Icon aria-hidden="true" />
-                          <RollText text={l.label} />
+                          {l.label}
                           <PiArrowUpRight className="contact-ext" aria-hidden="true" />
                         </a>
                       </li>
@@ -56,7 +55,7 @@ export default function Contact() {
                 </ul>
                 <button type="button" className="btn btn-sun btn-sm" onClick={openContactPanel}>
                   <PiChatCircleDots aria-hidden="true" />
-                  <RollText text="Gửi lời nhắn cho Ban" />
+                  Gửi lời nhắn cho Ban
                 </button>
               </div>
             </article>
@@ -78,7 +77,7 @@ export default function Contact() {
                 <span>{church.address}</span>
               </div>
               <a className="btn btn-sun" href={map.directions} target="_blank" rel="noopener noreferrer">
-                <RollText text="Chỉ đường" />
+                Chỉ đường
                 <span className="btn-icon">
                   <PiArrowUpRight />
                 </span>

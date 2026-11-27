@@ -14,7 +14,6 @@ export default function FinalCta() {
     <section className="section wrap">
       <div className="final-invite-card">
         <div className="final-invite-copy">
-          <span className="eyebrow">Hẹn gặp bạn Chúa Nhật này</span>
           <h2 className="final-invite-title">
             {titleParts.map((part, idx) => {
               const label = (part.hl ?? part.text ?? "").trim();

@@ -2,7 +2,6 @@ import { Link } from "react-router-dom";
 import { PiArrowRight, PiCalendarBlank } from "react-icons/pi";
 import { formatNewsDate, prefetchPost } from "../lib/news.js";
 import { NewsCover } from "./NewsCard.jsx";
-import RollText from "./RollText.jsx";
 
 /** Bài viết mới nhất: thẻ kính lớn chia đôi ảnh / chữ. */
 export default function NewsFeaturedCard({ post }) {
@@ -28,7 +27,7 @@ export default function NewsFeaturedCard({ post }) {
         <h2 className="news-title">{post.title}</h2>
         {post.description && <p className="news-desc">{post.description}</p>}
         <span className="btn btn-sun news-cta">
-          <RollText text="Đọc toàn bộ bài viết" />
+          Đọc toàn bộ bài viết
           <span className="btn-icon">
             <PiArrowRight />
           </span>

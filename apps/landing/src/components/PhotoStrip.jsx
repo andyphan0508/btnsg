@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { PiArrowRight } from "react-icons/pi";
 import MediaTile from "./MediaTile.jsx";
-import RollText from "./RollText.jsx";
 import { loadImages, pickImages, withTag } from "../lib/gallery.js";
 
 /** Dải ảnh cuối trang: bốn khung so le, nghiêng 3D khi cuộn tới, phóng nhẹ khi di chuột. */
@@ -35,7 +34,7 @@ export default function PhotoStrip({ title = "Khoảnh khắc của Ban", count 
         <header className="photostrip-head">
           <h2>{title}</h2>
           <Link to="/thu-vien" className="btn btn-glass">
-            <RollText text="Xem toàn bộ thư viện" />
+            Xem toàn bộ thư viện
             <span className="btn-icon">
               <PiArrowRight />
             </span>

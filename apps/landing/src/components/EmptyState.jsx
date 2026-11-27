@@ -11,7 +11,6 @@ import {
   PiSparkle,
   PiWarningCircle,
 } from "react-icons/pi";
-import RollText from "./RollText.jsx";
 
 const PRESET_ICONS = {
   gallery: PiImages,
@@ -58,7 +57,7 @@ const EmptyState = ({
     const inner = (
       <>
         {leadingIcon}
-        <RollText text={item.label} />
+        {item.label}
         {trailingIcon}
       </>
     );

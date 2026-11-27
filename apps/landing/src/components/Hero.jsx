@@ -36,6 +36,8 @@ export default function Hero() {
   const { hero, general, church } = content;
   const photo = heroImage();
   const theme = hero.heroTheme || "split";
+  // Chỉ dựng cột ảnh khi preset có ảnh và đường dẫn ảnh không rỗng.
+  const showVisual = Boolean(photo) && theme !== "cover" && theme !== "minimal";
 
   return (
     <header className={`hero hero-human hero-theme--${theme}`}>
@@ -46,7 +48,7 @@ export default function Hero() {
         </div>
       )}
 
-      <div className="wrap hero-grid">
+      <div className={`wrap hero-grid${showVisual ? " has-visual" : ""}`}>
         <div className="hero-copy">
           <p className="hero-org">
             <img src={logoImg} alt="" />
@@ -87,7 +89,7 @@ export default function Hero() {
           </div>
         </div>
 
-        {theme !== "cover" && theme !== "minimal" && (
+        {showVisual && (
           <div className="hero-visual">
             <figure className="hero-photo-card">
               <img src={photo} alt={hero.imageAlt || hero.org} fetchPriority="high" />

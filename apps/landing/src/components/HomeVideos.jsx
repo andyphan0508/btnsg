@@ -41,7 +41,6 @@ export default function HomeVideos() {
     <section className="section wrap editorial-section" aria-labelledby="home-videos-title">
       <div className="section-split-head">
         <div>
-          <span className="eyebrow">Video &amp; Chương trình</span>
           <h2 id="home-videos-title">Nhìn lại những khoảnh khắc sống động</h2>
           <p className="sub">
             Thờ phượng Chúa Nhật, các kỳ bồi linh, lời chứng thanh niên và hành trình phục vụ cộng đồng.

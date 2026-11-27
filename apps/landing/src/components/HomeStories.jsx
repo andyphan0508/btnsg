@@ -40,7 +40,6 @@ export default function HomeStories() {
     <section className="section wrap editorial-section" aria-labelledby="home-stories-title">
       <div className="section-split-head">
         <div>
-          <span className="eyebrow">Chia sẻ &amp; Lời chứng</span>
           <h2 id="home-stories-title">Câu chuyện đức tin giữa đời thường</h2>
           <p className="sub">
             Những bài viết suy ngẫm Lời Chúa, lời chứng bước đi cùng Ngài và tin tức sinh hoạt mới nhất từ các bạn trẻ.

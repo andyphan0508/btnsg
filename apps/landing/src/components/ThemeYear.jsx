@@ -38,8 +38,6 @@ export default function ThemeYear() {
             Xem lời &amp; sheet <PiArrowRight size={14} aria-hidden="true" />
           </span>
         </button>
-
-        <p className="theme-note">{themeYear.note}</p>
       </div>
 
       <SongModal isOpen={songOpen} onClose={() => setSongOpen(false)} themeYear={themeYear} />

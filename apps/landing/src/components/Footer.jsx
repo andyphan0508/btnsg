@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import { PiArrowUp, PiArrowUpRight, PiChatCircleDots } from "react-icons/pi";
 import PushToggle from "./PushToggle.jsx";
-import RollText from "./RollText.jsx";
 import { nav } from "../lib/nav.js";
 import { iconFor } from "../lib/icons.js";
 import { content } from "../lib/siteContent.js";
@@ -18,7 +17,12 @@ export default function Footer() {
     <footer className="footer">
       <div className="wrap footer-grid">
         <div className="footer-brand">
-          <img src={logoImg} alt="" className="footer-logo" />
+          <div className="footer-brand-head">
+            <img src={logoImg} alt="" className="footer-logo" />
+            <strong>
+              {general.brand} {general.brandCity}
+            </strong>
+          </div>
           <p>{general.footerAbout}</p>
           <p className="footer-mission">{general.mission}</p>
         </div>
@@ -28,9 +32,7 @@ export default function Footer() {
           <ul>
             {visibleNav.map((item) => (
               <li key={item.to}>
-                <Link to={item.to}>
-                  <RollText text={item.label} />
-                </Link>
+                <Link to={item.to}>{item.label}</Link>
               </li>
             ))}
           </ul>
@@ -45,7 +47,7 @@ export default function Footer() {
                 <li key={i}>
                   <a href={l.href} target="_blank" rel="noopener noreferrer" aria-label={l.label}>
                     <Icon aria-hidden="true" />
-                    <RollText text={l.short} />
+                    {l.short}
                     <PiArrowUpRight className="footer-ext" aria-hidden="true" />
                   </a>
                 </li>
@@ -54,7 +56,7 @@ export default function Footer() {
             <li>
               <button type="button" onClick={openContactPanel}>
                 <PiChatCircleDots aria-hidden="true" />
-                <RollText text="Nhắn tin cho Ban" />
+                Nhắn tin cho Ban
               </button>
             </li>
           </ul>
@@ -70,16 +72,12 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="footer-mark-wrap" aria-hidden="true">
-        <span className="footer-mark sfx-stand">{general.brand}</span>
-      </div>
-
       <div className="wrap footer-bottom">
         <p>
           © {new Date().getFullYear()} {general.brand} {general.brandCity}.
         </p>
         <button type="button" className="btn btn-glass btn-sm" onClick={() => scrollToTop({ smooth: true })}>
-          <RollText text="Lên đầu trang" />
+          Lên đầu trang
           <PiArrowUp aria-hidden="true" />
         </button>
       </div>

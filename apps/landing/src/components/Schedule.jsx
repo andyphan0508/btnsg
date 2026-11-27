@@ -8,13 +8,14 @@ import { Rich } from "../lib/rich.jsx";
 import { normLink, extProps } from "../lib/links.js";
 import EmptyState from "./EmptyState.jsx";
 
+import { t } from "../lib/i18n.js";
 const defaultScheduleLink = (what = "", main = false) => {
   const w = what.toLowerCase();
-  if (main || w.includes("thờ phượng")) return "/sinh-hoat";
-  if (w.includes("kinh thánh")) return "/bai-giang";
-  if (w.includes("thăm viếng")) return "/muc-vu";
-  if (w.includes("cầu nguyện") || w.includes("điều hành")) return "/gioi-thieu";
-  if (w.includes("tập hát") || w.includes("hát")) return "/video";
+  if (main || w.includes("thờ phượng") || w.includes("worship")) return "/sinh-hoat";
+  if (w.includes("kinh thánh") || w.includes("bible")) return "/bai-giang";
+  if (w.includes("thăm viếng") || w.includes("visit")) return "/muc-vu";
+  if (w.includes("cầu nguyện") || w.includes("điều hành") || w.includes("prayer") || w.includes("board")) return "/gioi-thieu";
+  if (w.includes("hát") || w.includes("sing") || w.includes("choir")) return "/video";
   return "/sinh-hoat";
 };
 
@@ -48,7 +49,7 @@ export default function Schedule() {
             <p className="sub">{home.scheduleLead}</p>
           </div>
           <Link className="btn ghost" to="/sinh-hoat">
-            Xem chi tiết sinh hoạt <PiArrowRight size={16} />
+            {t("Xem chi tiết sinh hoạt")} <PiArrowRight size={16} />
           </Link>
         </div>
 
@@ -56,8 +57,8 @@ export default function Schedule() {
           <EmptyState
             icon="default"
             compact
-            title="Chưa có lịch sinh hoạt"
-            description="Lịch sinh hoạt hằng tuần của Ban Thanh Niên sẽ sớm được cập nhật tại đây."
+            title={t("Chưa có lịch sinh hoạt")}
+            description={t("Lịch sinh hoạt hằng tuần của Ban Thanh Niên sẽ sớm được cập nhật tại đây.")}
           />
         ) : (
           <div className="schedule-human-grid">
@@ -78,7 +79,7 @@ export default function Schedule() {
                     <span className="schedule-day-pill">{s.day}</span>
                     {s.main && (
                       <span className="live-chip">
-                        <span className="live-dot" /> Nhóm chính hằng tuần
+                        <span className="live-dot" /> {t("Nhóm chính hằng tuần")}
                       </span>
                     )}
                     <span className="schedule-photo-icon" aria-hidden="true">
@@ -94,7 +95,7 @@ export default function Schedule() {
                     <h3>{s.what}</h3>
                     <p>{s.note}</p>
                     <span className="schedule-card-arrow">
-                      Xem chi tiết <PiArrowRight size={14} aria-hidden="true" />
+                      {t("Xem chi tiết")} <PiArrowRight size={14} aria-hidden="true" />
                     </span>
                   </div>
                 </>

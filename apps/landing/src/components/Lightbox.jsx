@@ -6,6 +6,7 @@ import ShareBar from "./ShareBar.jsx";
 import { imageUrl } from "../lib/gallery.js";
 import { useScrollLock } from "../lib/scroll.js";
 
+import { t } from "../lib/i18n.js";
 /** Lightbox: xem ảnh phóng to kèm thông tin chương trình, tags và thanh chia sẻ đa nền tảng. */
 export default function Lightbox({ images = [], index, onClose, onNavigate }) {
   const isOpen = index !== null && index >= 0 && Boolean(images[index]);
@@ -27,7 +28,7 @@ export default function Lightbox({ images = [], index, onClose, onNavigate }) {
   const cleanTitle =
     (image?.name || "")
       .replace(/^(Copy of |Sao chép của )/i, "")
-      .replace(/\.[^/.]+$/, "") || `Khoảnh khắc #${(index ?? 0) + 1}`;
+      .replace(/\.[^/.]+$/, "") || t("Khoảnh khắc #{n}", { n: (index ?? 0) + 1 });
   const origin = typeof window !== "undefined" ? window.location.origin : "https://btnsg-landing.pages.dev";
   const shareTarget = hasFile ? imageUrl(image, 1600) : `${origin}/thu-vien`;
 
@@ -80,13 +81,13 @@ export default function Lightbox({ images = [], index, onClose, onNavigate }) {
                   href={imageUrl(image, 1920)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  title="Mở ảnh gốc trong tab mới"
+                  title={t("Mở ảnh gốc trong tab mới")}
                 >
                   <PiArrowSquareOut aria-hidden="true" />
-                  <span>Ảnh gốc</span>
+                  <span>{t("Ảnh gốc")}</span>
                 </a>
               )}
-              <button className="icon-btn" onClick={onClose} aria-label="Đóng" type="button">
+              <button className="icon-btn" onClick={onClose} aria-label={t("Đóng")} type="button">
                 <PiX />
               </button>
             </div>
@@ -109,14 +110,14 @@ export default function Lightbox({ images = [], index, onClose, onNavigate }) {
               compact
               url={shareTarget}
               title={cleanTitle}
-              description={image?.program ? `${image.program} — Ban Thanh Niên HTTL Sài Gòn` : "Khoảnh khắc Ban Thanh Niên HTTL Sài Gòn"}
+              description={image?.program ? t("{program} — Ban Thanh Niên HTTL Sài Gòn", { program: image.program }) : t("Khoảnh khắc Ban Thanh Niên HTTL Sài Gòn")}
             />
           </div>
 
-          <button className="lightbox-nav is-prev" onClick={go(-1)} aria-label="Ảnh trước" type="button">
+          <button className="lightbox-nav is-prev" onClick={go(-1)} aria-label={t("Ảnh trước")} type="button">
             <PiCaretLeft />
           </button>
-          <button className="lightbox-nav is-next" onClick={go(1)} aria-label="Ảnh kế tiếp" type="button">
+          <button className="lightbox-nav is-next" onClick={go(1)} aria-label={t("Ảnh kế tiếp")} type="button">
             <PiCaretRight />
           </button>
         </motion.div>

@@ -1,3 +1,4 @@
+import { t } from "./i18n.js";
 // Helper gọi Google Apps Script Webhook để gửi lời nhắn tới banthanhniensaigon@gmail.com
 
 const CONTACT_URL = import.meta.env.VITE_CONTACT_SCRIPT_URL || ''
@@ -16,7 +17,7 @@ export async function sendContactMessage(payload) {
   if (!CONTACT_URL) {
     // Mô phỏng thành công khi chưa dán VITE_CONTACT_SCRIPT_URL
     await new Promise((resolve) => setTimeout(resolve, 800))
-    return { ok: true, demo: true, message: 'Đã nhận lời nhắn mẫu (Chưa dán VITE_CONTACT_SCRIPT_URL).' }
+    return { ok: true, demo: true, message: t('Đã nhận lời nhắn mẫu (Chưa dán VITE_CONTACT_SCRIPT_URL).') }
   }
 
   // Dùng Content-Type text/plain để tránh CORS preflight với Apps Script
@@ -28,7 +29,7 @@ export async function sendContactMessage(payload) {
   })
 
   if (!response.ok) {
-    throw new Error(`Không kết nối được với máy chủ (HTTP ${response.status}).`)
+    throw new Error(t('Không kết nối được với máy chủ (HTTP {status}).', { status: response.status }))
   }
 
   const text = await response.text()
@@ -36,11 +37,11 @@ export async function sendContactMessage(payload) {
   try {
     data = JSON.parse(text)
   } catch {
-    throw new Error('Máy chủ phản hồi không đúng định dạng JSON.')
+    throw new Error(t('Máy chủ phản hồi không đúng định dạng JSON.'))
   }
 
   if (data && !data.ok) {
-    throw new Error(data.error || 'Gửi tin nhắn không thành công.')
+    throw new Error(data.error || t('Gửi tin nhắn không thành công.'))
   }
 
   return data

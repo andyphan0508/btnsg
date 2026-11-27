@@ -12,6 +12,7 @@ import Home from "./pages/Home.jsx";
 import { scrollToTop } from "./lib/scroll.js";
 import { isPreview, useSiteContent } from "./lib/siteContent.js";
 
+import { t } from "./lib/i18n.js";
 // Trang chủ nằm trong bundle chính; các trang con tách chunk riêng và được tải trước
 // khi trình duyệt rảnh, nên lượt vào đầu nhẹ hơn mà chuyển trang vẫn tức thì.
 const pages = {
@@ -86,10 +87,10 @@ export default function App() {
                     <EmptyState
                       icon="notFound"
                       eyebrow="404"
-                      title="Không tìm thấy trang này"
-                      description="Đường dẫn bạn truy cập có thể đã thay đổi hoặc không còn tồn tại."
-                      action={{ label: "Về trang chủ", to: "/", icon: "back" }}
-                      secondaryAction={{ label: "Xem lịch sinh hoạt", to: "/sinh-hoat" }}
+                      title={t("Không tìm thấy trang này")}
+                      description={t("Đường dẫn bạn truy cập có thể đã thay đổi hoặc không còn tồn tại.")}
+                      action={{ label: t("Về trang chủ"), to: "/", icon: "back" }}
+                      secondaryAction={{ label: t("Xem lịch sinh hoạt"), to: "/sinh-hoat" }}
                     />
                   </main>
                 }
@@ -101,7 +102,7 @@ export default function App() {
       <Footer />
       <ContactFab />
       {!isPreview && <PushPrompt />}
-      {isPreview && <div className="preview-badge">Bản xem trước</div>}
+      {isPreview && <div className="preview-badge">{t("Bản xem trước")}</div>}
       <BottomNav />
     </>
   );

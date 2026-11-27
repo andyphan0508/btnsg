@@ -3,6 +3,7 @@ import { PiArrowRight, PiCalendarBlank } from "react-icons/pi";
 import { driveImage } from "../lib/gallery.js";
 import { formatNewsDate, prefetchPost } from "../lib/news.js";
 
+import { t } from "../lib/i18n.js";
 /** Ảnh bìa bài viết: ảnh Drive, gradient demo, hoặc nền trống khi bài chưa có bìa. */
 export function NewsCover({ post, width }) {
   if (post.demo) return <div className="media-tile media-demo" style={{ "--h": post.hue ?? 24 }} />;
@@ -39,7 +40,7 @@ export default function NewsCard({ post, index = 0 }) {
         <h3 className="news-title">{post.title}</h3>
         {post.description && <p className="news-desc">{post.description}</p>}
         <span className="news-more">
-          Đọc bài viết
+          {t("Đọc bài viết")}
           <PiArrowRight aria-hidden="true" />
         </span>
       </div>

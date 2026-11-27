@@ -25,7 +25,7 @@ export default function PageHero({ eyebrow, title, lead, image, theme = "split",
     return () => {
       document.title = siteTitle;
     };
-  }, [title]);
+  }, [title, content.general.seoTitle]);
 
   useEffect(() => {
     if (customUrl || preset === "minimal") {

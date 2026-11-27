@@ -37,7 +37,7 @@ export default function Activities() {
                       onClick={() => setActiveCommittee(c)}
                     >
                       <Icon aria-hidden="true" />
-                      {c.title.replace(/^Tiểu ban:\s*/, "")}
+                      {c.title.replace(/^(Tiểu ban|Sub-?committee):\s*/i, "")}
                     </button>
                   );
                 })}

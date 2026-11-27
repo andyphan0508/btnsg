@@ -6,6 +6,7 @@ import { formatNewsDate } from "../lib/news.js";
 import { useSiteContent } from "../lib/siteContent.js";
 import ShareBar from "./ShareBar.jsx";
 
+import { t } from "../lib/i18n.js";
 export default function HomeVideos() {
   const content = useSiteContent();
   const [playingId, setPlayingId] = useState(null);
@@ -41,13 +42,13 @@ export default function HomeVideos() {
     <section className="section wrap editorial-section" aria-labelledby="home-videos-title">
       <div className="section-split-head">
         <div>
-          <h2 id="home-videos-title">Nhìn lại những khoảnh khắc sống động</h2>
+          <h2 id="home-videos-title">{t("Nhìn lại những khoảnh khắc sống động")}</h2>
           <p className="sub">
-            Thờ phượng Chúa Nhật, các kỳ bồi linh, lời chứng thanh niên và hành trình phục vụ cộng đồng.
+            {t("Thờ phượng Chúa Nhật, các kỳ bồi linh, lời chứng thanh niên và hành trình phục vụ cộng đồng.")}
           </p>
         </div>
         <Link className="btn ghost" to="/video">
-          Xem thư viện Video <PiArrowRight size={16} />
+          {t("Xem thư viện Video")} <PiArrowRight size={16} />
         </Link>
       </div>
 
@@ -67,7 +68,7 @@ export default function HomeVideos() {
                 type="button"
                 className="video-poster-btn"
                 onClick={() => setPlayingId(lead.id)}
-                aria-label={`Phát video ${lead.title}`}
+                aria-label={t("Phát video {title}", { title: lead.title })}
               >
                 <img src={lead.embed.thumbnailUrl} alt={lead.title} loading="lazy" />
                 <span className="video-poster-play">
@@ -99,7 +100,7 @@ export default function HomeVideos() {
                 description={lead.description}
               />
               <Link to={leadPath} className="video-card-open">
-                Xem toàn trang &amp; mô tả <PiArrowRight size={15} />
+                {t("Xem toàn trang & mô tả")} <PiArrowRight size={15} />
               </Link>
             </div>
           </div>

@@ -1,3 +1,4 @@
+import { t } from "../lib/i18n.js";
 import { useEffect, useMemo, useState } from 'react'
 import { PiMagnifyingGlass } from 'react-icons/pi'
 import { stripHtmlToText } from '@btnsg/shared'
@@ -24,7 +25,7 @@ export default function News() {
       setPosts(data)
       setPostsError(null)
     } catch (error) {
-      if (!silent) setPostsError(error.message || 'Không tải được tin tức.')
+      if (!silent) setPostsError(error.message || t('Không tải được tin tức.'))
     } finally {
       setIsLoadingPosts(false)
     }
@@ -69,35 +70,37 @@ export default function News() {
             <EmptyState
               icon="error"
               variant="error"
-              eyebrow="Không thể kết nối"
-              title="Chưa tải được tin tức"
+              eyebrow={t('Không thể kết nối')}
+              title={t('Chưa tải được tin tức')}
               description={postsError}
-              action={{ label: 'Thử lại', onClick: onRetry, icon: 'retry' }}
-              secondaryAction={{ label: 'Về trang chủ', to: '/' }}
+              action={{ label: t('Thử lại'), onClick: onRetry, icon: 'retry' }}
+              secondaryAction={{ label: t('Về trang chủ'), to: '/' }}
             />
           )}
           {ready && posts.length === 0 && (
             <EmptyState
               icon="news"
-              eyebrow="Tin tức & bài viết"
-              title="Chưa có bài viết nào được đăng tải"
-              description="Các thông báo mới nhất và bài viết về hoạt động của Ban Thanh Niên sẽ sớm được chia sẻ tại đây."
-              action={{ label: 'Xem lịch sinh hoạt', to: '/sinh-hoat', icon: 'arrow' }}
-              secondaryAction={{ label: 'Về trang chủ', to: '/' }}
+              eyebrow={t('Tin tức & bài viết')}
+              title={t('Chưa có bài viết nào được đăng tải')}
+              description={t('Các thông báo mới nhất và bài viết về hoạt động của Ban Thanh Niên sẽ sớm được chia sẻ tại đây.')}
+              action={{ label: t('Xem lịch sinh hoạt'), to: '/sinh-hoat', icon: 'arrow' }}
+              secondaryAction={{ label: t('Về trang chủ'), to: '/' }}
             />
           )}
 
           {ready && posts.length > 0 && (
             <div className="video-filter-bar" style={{ marginBottom: '1.5rem' }}>
               <span className="cell-muted" style={{ fontSize: '0.9rem' }}>
-                {filteredPosts.length} bài viết{search.trim() ? ` cho "${search.trim()}"` : ''}
+                {search.trim()
+                  ? t('{count} bài viết cho "{query}"', { count: filteredPosts.length, query: search.trim() })
+                  : t('{count} bài viết', { count: filteredPosts.length })}
               </span>
               <label className="news-search-wrap">
                 <PiMagnifyingGlass size={16} aria-hidden="true" />
                 <input
                   type="search"
                   className="news-search-input"
-                  placeholder="Tìm kiếm bài chia sẻ…"
+                  placeholder={t('Tìm kiếm bài chia sẻ…')}
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                 />
@@ -108,10 +111,10 @@ export default function News() {
           {ready && posts.length > 0 && filteredPosts.length === 0 && (
             <EmptyState
               icon="news"
-              eyebrow="Tìm kiếm"
-              title="Không tìm thấy bài viết phù hợp"
-              description="Thử nhập từ khóa ngắn hơn hoặc xóa ô tìm kiếm để xem toàn bộ bài viết."
-              action={{ label: 'Xóa tìm kiếm', onClick: () => setSearch(''), icon: 'retry' }}
+              eyebrow={t('Tìm kiếm')}
+              title={t('Không tìm thấy bài viết phù hợp')}
+              description={t('Thử nhập từ khóa ngắn hơn hoặc xóa ô tìm kiếm để xem toàn bộ bài viết.')}
+              action={{ label: t('Xóa tìm kiếm'), onClick: () => setSearch(''), icon: 'retry' }}
             />
           )}
 

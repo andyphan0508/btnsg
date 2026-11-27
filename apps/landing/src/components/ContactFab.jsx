@@ -14,6 +14,7 @@ import { content } from "../lib/siteContent.js";
 import { CONTACT_OPEN_EVENT, sendContactMessage } from "../lib/contact.js";
 import { useScrollLock } from "../lib/scroll.js";
 
+import { t } from "../lib/i18n.js";
 /**
  * FAB (nút nổi) góc phải dưới — mở panel kính "Kết nối":
  * gửi tin nhắn đến banthanhniensaigon@gmail.com qua Apps Script webhook.
@@ -56,7 +57,7 @@ export default function ContactFab() {
       setFormData({ name: "", contact: "", message: "" });
       setTimeout(() => setSent(false), 6000);
     } catch (err) {
-      setError(err.message || "Gửi không thành công. Vui lòng thử lại sau.");
+      setError(err.message || t("Gửi không thành công. Vui lòng thử lại sau."));
     } finally {
       setLoading(false);
     }
@@ -83,7 +84,7 @@ export default function ContactFab() {
             <motion.div
               className="fab-panel glass is-solid"
               role="dialog"
-              aria-label="Kết nối với Ban Thanh Niên"
+              aria-label={t("Kết nối với Ban Thanh Niên")}
               initial={{ opacity: 0, scale: 0.92, y: 18 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.92, y: 18 }}
@@ -92,18 +93,18 @@ export default function ContactFab() {
               <div className="fab-head">
                 <div>
                   <p className="fab-status">
-                    <span className="live-dot" /> Hộp thư kết nối
+                    <span className="live-dot" /> {t("Hộp thư kết nối")}
                   </p>
                   <h3>{general.brand}</h3>
                   <p className="fab-sub">
-                    Lời nhắn sẽ chuyển thẳng về <strong>{general.email}</strong>
+                    {t("Lời nhắn sẽ chuyển thẳng về")} <strong>{general.email}</strong>
                   </p>
                 </div>
                 <button
                   className="icon-btn"
                   onClick={() => setOpen(false)}
                   type="button"
-                  aria-label="Đóng"
+                  aria-label={t("Đóng")}
                 >
                   <PiX />
                 </button>
@@ -115,54 +116,54 @@ export default function ContactFab() {
                     <PiFacebookLogo />
                   </span>
                   <span className="fab-fb-text">
-                    <strong>Nhắn tin Fanpage</strong>
-                    <small>Kênh phản hồi nhanh nhất</small>
+                    <strong>{t("Nhắn tin Fanpage")}</strong>
+                    <small>{t("Kênh phản hồi nhanh nhất")}</small>
                   </span>
                   <PiArrowRight aria-hidden="true" />
                 </a>
 
                 <div className="fab-divider">
-                  <span>hoặc gửi lời nhắn tại đây</span>
+                  <span>{t("hoặc gửi lời nhắn tại đây")}</span>
                 </div>
 
                 <form onSubmit={handleSubmit} className="fab-form">
                   <div className="field">
-                    <label htmlFor="fab-name">Họ và tên</label>
+                    <label htmlFor="fab-name">{t("Họ và tên")}</label>
                     <input
                       type="text"
                       id="fab-name"
                       required
                       autoComplete="name"
-                      placeholder="Nhập họ và tên..."
+                      placeholder={t("Nhập họ và tên...")}
                       value={formData.name}
                       onChange={update("name")}
                     />
                   </div>
                   <div className="field">
-                    <label htmlFor="fab-contact">Email hoặc Số điện thoại</label>
+                    <label htmlFor="fab-contact">{t("Email hoặc Số điện thoại")}</label>
                     <input
                       type="text"
                       id="fab-contact"
                       required
-                      placeholder="Email hoặc số điện thoại..."
+                      placeholder={t("Email hoặc số điện thoại...")}
                       value={formData.contact}
                       onChange={update("contact")}
                     />
                   </div>
                   <div className="field">
-                    <label htmlFor="fab-message">Lời nhắn / Câu hỏi</label>
+                    <label htmlFor="fab-message">{t("Lời nhắn / Câu hỏi")}</label>
                     <textarea
                       id="fab-message"
                       rows="3"
                       required
-                      placeholder="Nội dung bạn muốn nhắn gửi..."
+                      placeholder={t("Nội dung bạn muốn nhắn gửi...")}
                       value={formData.message}
                       onChange={update("message")}
                     />
                   </div>
 
                   <button type="submit" disabled={loading} className="btn btn-sun fab-submit">
-                    <span>{loading ? "Đang gửi đi…" : "Gửi về hộp thư Ban"}</span>
+                    <span>{loading ? t("Đang gửi đi…") : t("Gửi về hộp thư Ban")}</span>
                     <span className="btn-icon">
                       <PiPaperPlaneTilt />
                     </span>
@@ -172,7 +173,7 @@ export default function ContactFab() {
                     <motion.div className="alert is-ok" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
                       <PiCheckCircle aria-hidden="true" />
                       <span>
-                        Đã gửi thành công tới <strong>{general.email}</strong>! Chúng mình sẽ sớm phản hồi cho bạn nhé.
+                        {t("Đã gửi thành công tới")} <strong>{general.email}</strong>{t("! Chúng mình sẽ sớm phản hồi cho bạn nhé.")}
                       </span>
                     </motion.div>
                   )}
@@ -193,7 +194,7 @@ export default function ContactFab() {
           className={`fab-btn${open ? " is-open" : ""}`}
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
-          aria-label={open ? "Đóng bảng kết nối" : "Kết nối với Ban Thanh Niên"}
+          aria-label={open ? t("Đóng bảng kết nối") : t("Kết nối với Ban Thanh Niên")}
         >
           <motion.span
             key={open ? "close" : "open"}

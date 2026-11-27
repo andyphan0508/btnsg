@@ -3,6 +3,7 @@ import { PiArrowRight, PiCalendarBlank } from "react-icons/pi";
 import { formatNewsDate, prefetchPost } from "../lib/news.js";
 import { NewsCover } from "./NewsCard.jsx";
 
+import { t } from "../lib/i18n.js";
 /** Bài viết mới nhất: thẻ kính lớn chia đôi ảnh / chữ. */
 export default function NewsFeaturedCard({ post }) {
   return (
@@ -17,7 +18,7 @@ export default function NewsFeaturedCard({ post }) {
       </div>
       <div className="news-body">
         <div className="news-meta">
-          <span className="live-chip">Mới nhất</span>
+          <span className="live-chip">{t("Mới nhất")}</span>
           <time className="news-date" dateTime={post.date}>
             <PiCalendarBlank aria-hidden="true" />
             {formatNewsDate(post.date)}
@@ -26,7 +27,7 @@ export default function NewsFeaturedCard({ post }) {
         <h2 className="news-title">{post.title}</h2>
         {post.description && <p className="news-desc">{post.description}</p>}
         <span className="btn btn-sun news-cta">
-          Đọc toàn bộ bài viết
+          {t("Đọc toàn bộ bài viết")}
           <span className="btn-icon">
             <PiArrowRight />
           </span>

@@ -10,6 +10,7 @@ import {
   subscribeToPush,
 } from "../lib/push.js";
 
+import { t } from "../lib/i18n.js";
 const STORAGE_KEY = "btnsg-push-prompt";
 const SNOOZE_DAYS = 7;
 const SHOW_DELAY_MS = 4000;
@@ -77,16 +78,16 @@ export default function PushPrompt() {
         setStatus("error");
         setError(
           result.reason === "denied"
-            ? "Bạn đã chặn thông báo. Có thể bật lại trong cài đặt trình duyệt."
+            ? t("Bạn đã chặn thông báo. Có thể bật lại trong cài đặt trình duyệt.")
             : result.reason === "not-configured"
-              ? "Website chưa bật tính năng thông báo."
-              : result.reason || "Chưa đăng ký được, vui lòng thử lại sau.",
+              ? t("Website chưa bật tính năng thông báo.")
+              : result.reason || t("Chưa đăng ký được, vui lòng thử lại sau."),
         );
         if (result.reason === "denied") setTimeout(() => setVisible(false), 3200);
       }
     } catch (err) {
       setStatus("error");
-      setError(err.message || "Chưa đăng ký được, vui lòng thử lại sau.");
+      setError(err.message || t("Chưa đăng ký được, vui lòng thử lại sau."));
     }
   };
 
@@ -101,13 +102,13 @@ export default function PushPrompt() {
         <motion.div
           className="push-prompt glass is-solid"
           role="dialog"
-          aria-label="Nhận thông báo từ Ban Thanh Niên"
+          aria-label={t("Nhận thông báo từ Ban Thanh Niên")}
           initial={{ opacity: 0, y: 30, scale: 0.95 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 30, scale: 0.95 }}
           transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
         >
-          <button onClick={handleDismiss} type="button" aria-label="Đóng" className="push-close">
+          <button onClick={handleDismiss} type="button" aria-label={t("Đóng")} className="push-close">
             <PiX />
           </button>
 
@@ -116,28 +117,28 @@ export default function PushPrompt() {
           <div>
             {iosNeedsInstall ? (
               <>
-                <strong className="push-title">Theo dõi Ban Thanh Niên?</strong>
+                <strong className="push-title">{t("Theo dõi Ban Thanh Niên?")}</strong>
                 <p className="push-text">
-                  Trên iPhone/iPad, hãy <strong>thêm trang này vào Màn hình chính</strong> trước — bấm
-                  nút <PiExport aria-hidden="true" /> <strong>Chia sẻ</strong> → chọn{" "}
-                  <strong>"Thêm vào MH chính"</strong>.
+                  {t("Trên iPhone/iPad, hãy")} <strong>{t("thêm trang này vào Màn hình chính")}</strong>{" "}
+                  {t("trước — bấm nút")} <PiExport aria-hidden="true" /> <strong>{t("Chia sẻ")}</strong>{" "}
+                  {t("→ chọn")} <strong>"{t("Thêm vào MH chính")}"</strong>.
                 </p>
                 <div className="push-actions">
                   <button className="btn btn-sun btn-sm" onClick={handleDismiss} type="button">
-                    Đã hiểu
+                    {t("Đã hiểu")}
                   </button>
                 </div>
               </>
             ) : status === "done" ? (
               <>
-                <strong className="push-title">Đã bật thông báo</strong>
-                <p className="push-text">Bạn sẽ nhận được tin mới và nhắc lịch sinh hoạt.</p>
+                <strong className="push-title">{t("Đã bật thông báo")}</strong>
+                <p className="push-text">{t("Bạn sẽ nhận được tin mới và nhắc lịch sinh hoạt.")}</p>
               </>
             ) : (
               <>
-                <strong className="push-title">Theo dõi Ban Thanh Niên?</strong>
+                <strong className="push-title">{t("Theo dõi Ban Thanh Niên?")}</strong>
                 <p className="push-text">
-                  Nhận thông báo khi có tin tức mới và nhắc lịch sinh hoạt sắp tới.
+                  {t("Nhận thông báo khi có tin tức mới và nhắc lịch sinh hoạt sắp tới.")}
                 </p>
                 {error && <p className="push-error">{error}</p>}
                 <div className="push-actions">
@@ -147,10 +148,10 @@ export default function PushPrompt() {
                     disabled={status === "working"}
                     type="button"
                   >
-                    {status === "working" ? "Đang bật…" : "Nhận thông báo"}
+                    {status === "working" ? t("Đang bật…") : t("Nhận thông báo")}
                   </button>
                   <button className="btn btn-glass btn-sm" onClick={handleDismiss} type="button">
-                    Để sau
+                    {t("Để sau")}
                   </button>
                 </div>
               </>

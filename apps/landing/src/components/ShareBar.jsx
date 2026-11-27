@@ -10,12 +10,13 @@ import {
 } from "react-icons/pi";
 import { buildShareLinks, formatShareText } from "@btnsg/shared";
 
+import { t } from "../lib/i18n.js";
 export default function ShareBar({
   url,
   title = "",
   description = "",
   compact = false,
-  label = "Chia sẻ",
+  label = t("Chia sẻ"),
 }) {
   const [copied, setCopied] = useState(false);
   const [zaloHint, setZaloHint] = useState(false);
@@ -67,7 +68,7 @@ export default function ShareBar({
           href={links.facebook}
           target="_blank"
           rel="noopener noreferrer"
-          title="Chia sẻ lên Facebook"
+          title={t("Chia sẻ lên Facebook")}
         >
           <PiFacebookLogo size={16} />
           <span>Facebook</span>
@@ -77,10 +78,10 @@ export default function ShareBar({
           type="button"
           className="share-chip is-zalo"
           onClick={shareZalo}
-          title="Sao chép & mở Zalo để gửi"
+          title={t("Sao chép & mở Zalo để gửi")}
         >
           <PiChatCircleDots size={16} />
-          <span>{zaloHint ? "Đã chép — dán vào Zalo" : "Zalo"}</span>
+          <span>{zaloHint ? t("Đã chép — dán vào Zalo") : "Zalo"}</span>
         </button>
 
         <a
@@ -88,7 +89,7 @@ export default function ShareBar({
           href={links.telegram}
           target="_blank"
           rel="noopener noreferrer"
-          title="Chia sẻ qua Telegram"
+          title={t("Chia sẻ qua Telegram")}
         >
           <PiTelegramLogo size={16} />
           {!compact && <span>Telegram</span>}
@@ -98,7 +99,7 @@ export default function ShareBar({
           <a
             className="share-chip"
             href={links.email}
-            title="Gửi qua Email"
+            title={t("Gửi qua Email")}
           >
             <PiEnvelopeSimple size={16} />
             <span>Email</span>
@@ -109,10 +110,10 @@ export default function ShareBar({
           type="button"
           className={`share-chip${copied ? " is-done" : ""}`}
           onClick={copyLink}
-          title="Sao chép đường dẫn"
+          title={t("Sao chép đường dẫn")}
         >
           {copied ? <PiCheck size={16} /> : <PiLink size={16} />}
-          <span>{copied ? "Đã chép link" : "Chép link"}</span>
+          <span>{copied ? t("Đã chép link") : t("Chép link")}</span>
         </button>
 
         {hasNativeShare && (
@@ -120,10 +121,10 @@ export default function ShareBar({
             type="button"
             className="share-chip"
             onClick={triggerNative}
-            title="Chia sẻ qua ứng dụng khác"
+            title={t("Chia sẻ qua ứng dụng khác")}
           >
             <PiShareNetwork size={16} />
-            {!compact && <span>Khác</span>}
+            {!compact && <span>{t("Khác")}</span>}
           </button>
         )}
       </div>

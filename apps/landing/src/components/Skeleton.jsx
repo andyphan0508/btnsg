@@ -1,10 +1,11 @@
+import { t } from "../lib/i18n.js";
 /**
  * Khung chờ tải (Skeleton) đồng bộ với giao diện kính mờ — giúp chuyển trang và tải dữ liệu
  * mượt mà, không bị giật bố cục (CLS) hay màn hình trắng.
  */
 
 export const PageSkeleton = () => (
-  <div className="skeleton-page wrap" aria-busy="true" aria-label="Đang tải trang">
+  <div className="skeleton-page wrap" aria-busy="true" aria-label={t("Đang tải trang")}>
     <div className="skeleton-hero">
       <div className="skeleton-hero-copy">
         <span className="sk sk-pill" />
@@ -31,7 +32,7 @@ export const PageSkeleton = () => (
 );
 
 export const GallerySkeleton = ({ count = 6 }) => (
-  <div className="skeleton-gallery" aria-busy="true" aria-label="Đang tải thư viện ảnh">
+  <div className="skeleton-gallery" aria-busy="true" aria-label={t("Đang tải thư viện ảnh")}>
     <div className="skeleton-toolbar glass">
       <span className="sk sk-input" />
       <span className="sk sk-seg" />
@@ -46,7 +47,7 @@ export const GallerySkeleton = ({ count = 6 }) => (
 );
 
 export const NewsSkeleton = () => (
-  <div className="skeleton-news" aria-busy="true" aria-label="Đang tải tin tức">
+  <div className="skeleton-news" aria-busy="true" aria-label={t("Đang tải tin tức")}>
     <div className="news-featured glass skeleton-featured">
       <div className="sk sk-media" />
       <div className="skeleton-card-body">
@@ -76,7 +77,7 @@ export const NewsSkeleton = () => (
 );
 
 export const SermonListSkeleton = ({ count = 3 }) => (
-  <div className="skeleton-sermons" aria-busy="true" aria-label="Đang tải bài giảng">
+  <div className="skeleton-sermons" aria-busy="true" aria-label={t("Đang tải bài giảng")}>
     <div className="skeleton-toolbar glass">
       <span className="sk sk-input" />
     </div>
@@ -97,7 +98,7 @@ export const SermonListSkeleton = ({ count = 3 }) => (
 );
 
 export const ArticleSkeleton = () => (
-  <div className="article skeleton-article" aria-busy="true" aria-label="Đang tải nội dung">
+  <div className="article skeleton-article" aria-busy="true" aria-label={t("Đang tải nội dung")}>
     <span className="sk sk-pill" />
     <div className="skeleton-article-head">
       <span className="sk sk-pill" />

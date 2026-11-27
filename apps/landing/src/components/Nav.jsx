@@ -7,6 +7,7 @@ import { content } from "../lib/siteContent.js";
 import { useTheme } from "../lib/theme.js";
 import logoImg from "../assets/logobtnsg.webp";
 
+import { t, getLang, setLang } from "../lib/i18n.js";
 /**
  * Thanh điều hướng dạng viên kính nổi: nền kính đặc dần khi cuộn, ẩn khi cuộn xuống,
  * hiện lại khi cuộn lên. Mục đang xem có "viên sáng" trượt theo (layoutId).
@@ -17,6 +18,7 @@ export default function Nav() {
   const [hidden, setHidden] = useState(false);
   const { scrollY, scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 });
+  const isEn = getLang() === "en";
   const { general, navItems } = content;
   const visibleNav =
     Array.isArray(navItems) && navItems.length > 0 ? navItems.filter((item) => item.visible !== false && item.to) : nav;
@@ -29,8 +31,8 @@ export default function Nav() {
   return (
     <header className={`nav${scrolled ? " is-scrolled" : ""}${hidden ? " is-hidden" : ""}`}>
       <motion.div className="nav-progress" style={{ scaleX: progress }} />
-      <nav className="nav-pill glass" aria-label="Điều hướng chính">
-        <Link className="nav-brand" to="/" aria-label={`${general.brand} ${general.brandCity} — Trang chủ`}>
+      <nav className="nav-pill glass" aria-label={t("Điều hướng chính")}>
+        <Link className="nav-brand" to="/" aria-label={t("{name} — Trang chủ", { name: `${general.brand} ${general.brandCity}` })}>
           <img src={logoImg} alt="" />
           <span>
             {general.brand}
@@ -52,7 +54,7 @@ export default function Nav() {
                       />
                     )}
                     {/* Giữ span để chữ nằm trên viên sáng đang chọn (z-index). */}
-                    <span>{item.label}</span>
+                    <span>{t(item.label)}</span>
                   </>
                 )}
               </NavLink>
@@ -65,13 +67,22 @@ export default function Nav() {
             type="button"
             className="icon-btn"
             onClick={toggleTheme}
-            aria-label="Chuyển chế độ sáng/tối"
-            title="Chuyển chế độ sáng/tối"
+            aria-label={t("Chuyển chế độ sáng/tối")}
+            title={t("Chuyển chế độ sáng/tối")}
           >
             {theme === "light" ? <PiMoon /> : <PiSun />}
           </button>
+          <button
+            type="button"
+            className="icon-btn lang-btn"
+            onClick={() => setLang(isEn ? "vi" : "en")}
+            aria-label={isEn ? t("Chuyển sang tiếng Việt") : t("Chuyển sang tiếng Anh")}
+            title={isEn ? t("Chuyển sang tiếng Việt") : t("Chuyển sang tiếng Anh")}
+          >
+            {isEn ? "VI" : "EN"}
+          </button>
           <Link className="btn btn-sun btn-sm nav-cta" to="/sinh-hoat">
-            Tham gia
+            {t("Tham gia")}
             <PiArrowRight aria-hidden="true" />
           </Link>
         </div>

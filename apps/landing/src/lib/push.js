@@ -1,3 +1,4 @@
+import { t } from "./i18n.js";
 // Đăng ký nhận thông báo đẩy (Web Push) cho trang landing.
 // Luồng: đăng ký service worker → xin quyền → tạo subscription → gửi về server lưu lại.
 
@@ -95,7 +96,7 @@ export async function subscribeToPush() {
     return {
       ok: false,
       reason:
-        'Máy chủ không trả về dữ liệu hợp lệ. Chức năng thông báo chỉ hoạt động trên bản đã triển khai, không khả dụng khi chạy `npm run dev`.',
+        t('Máy chủ không trả về dữ liệu hợp lệ. Chức năng thông báo chỉ hoạt động trên bản đã triển khai, không khả dụng khi chạy `npm run dev`.'),
     }
   }
 

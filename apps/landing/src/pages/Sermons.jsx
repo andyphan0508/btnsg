@@ -8,13 +8,15 @@ import ShareBar from "../components/ShareBar.jsx";
 import EmptyState from "../components/EmptyState.jsx";
 import { ArticleSkeleton, SermonListSkeleton } from "../components/Skeleton.jsx";
 import { formatNewsDate } from "../lib/news.js";
+import { weekLabel } from "../lib/gallery.js";
 import { content } from "../lib/siteContent.js";
 
+import { t, getLang } from "../lib/i18n.js";
 // Bài giảng = mục "Bài giảng" trong Sổ ghi chép của dashboard đã bật "Công khai trên website".
 async function getJson(url) {
   const response = await fetch(url);
   const data = await response.json().catch(() => null);
-  if (!response.ok || !data) throw new Error(data?.error || "Không tải được bài giảng.");
+  if (!response.ok || !data) throw new Error(data?.error || t("Không tải được bài giảng."));
   return data;
 }
 
@@ -31,7 +33,7 @@ function SermonPlayer({ url, title }) {
       <div className="sermon-player glass">
         <iframe
           src={`https://www.youtube-nocookie.com/embed/${youtubeId}`}
-          title={`Video bài giảng: ${title}`}
+          title={t("Video bài giảng: {title}", { title })}
           loading="lazy"
           allow="encrypted-media; picture-in-picture"
           allowFullScreen
@@ -45,7 +47,7 @@ function SermonPlayer({ url, title }) {
     return (
       <p>
         <a className="btn btn-glass" href={url} target="_blank" rel="noopener noreferrer">
-          Mở link bài giảng
+          {t("Mở link bài giảng")}
         </a>
       </p>
     );
@@ -53,10 +55,10 @@ function SermonPlayer({ url, title }) {
   return (
     <div className="sermon-player glass">
       <p className="sermon-player-label">
-        <PiHeadphones aria-hidden="true" /> Nghe bài giảng
+        <PiHeadphones aria-hidden="true" /> {t("Nghe bài giảng")}
       </p>
       <audio controls preload="metadata" src={url}>
-        <a href={url}>Tải audio bài giảng</a>
+        <a href={url}>{t("Tải audio bài giảng")}</a>
       </audio>
     </div>
   );
@@ -79,7 +81,7 @@ function SermonCard({ sermon, index = 0 }) {
           </p>
         )}
         <span className="news-more">
-          Đọc bài giảng
+          {t("Đọc bài giảng")}
           <PiArrowRight aria-hidden="true" />
         </span>
       </div>
@@ -112,7 +114,7 @@ function SermonMeta({ sermon, className }) {
       {sermon.audio_url && (
         <span className="news-date">
           <PiHeadphones aria-hidden="true" />
-          Có audio
+          {t("Có audio")}
         </span>
       )}
     </div>
@@ -133,7 +135,7 @@ function SermonList() {
     setError(null);
     getJson("/api/library?t=sermons")
       .then((data) => setSermons(Array.isArray(data?.sermons) ? data.sermons : []))
-      .catch((err) => setError(err.message || "Không tải được danh sách bài giảng."))
+      .catch((err) => setError(err.message || t("Không tải được danh sách bài giảng.")))
       .finally(() => setLoading(false));
   };
 
@@ -145,10 +147,10 @@ function SermonList() {
     const map = new Map();
     for (const s of sermons) {
       const info = getIsoWeekInfo(s.date);
-      if (info && !map.has(info.key)) map.set(info.key, info.label);
+      if (info && !map.has(info.key)) map.set(info.key, weekLabel(info));
     }
     return [...map.entries()].sort((a, b) => b[0].localeCompare(a[0]));
-  }, [sermons]);
+  }, [sermons, getLang()]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -186,21 +188,21 @@ function SermonList() {
             <EmptyState
               icon="error"
               variant="error"
-              eyebrow="Không thể kết nối"
-              title="Chưa tải được bài giảng"
+              eyebrow={t("Không thể kết nối")}
+              title={t("Chưa tải được bài giảng")}
               description={error}
-              action={{ label: "Thử lại", onClick: loadSermons, icon: "retry" }}
-              secondaryAction={{ label: "Về trang chủ", to: "/" }}
+              action={{ label: t("Thử lại"), onClick: loadSermons, icon: "retry" }}
+              secondaryAction={{ label: t("Về trang chủ"), to: "/" }}
             />
           )}
           {!loading && !error && sermons.length === 0 && (
             <EmptyState
               icon="sermons"
-              eyebrow="Lưu trữ Lời Chúa"
-              title="Chưa có bài giảng nào được chia sẻ"
-              description="Các bài giảng và bản ghi âm trong các buổi nhóm Ban Thanh Niên sẽ sớm được cập nhật tại đây."
-              action={{ label: "Xem lịch sinh hoạt", to: "/sinh-hoat", icon: "arrow" }}
-              secondaryAction={{ label: "Xem chủ đề năm", to: "/chu-de" }}
+              eyebrow={t("Lưu trữ Lời Chúa")}
+              title={t("Chưa có bài giảng nào được chia sẻ")}
+              description={t("Các bài giảng và bản ghi âm trong các buổi nhóm Ban Thanh Niên sẽ sớm được cập nhật tại đây.")}
+              action={{ label: t("Xem lịch sinh hoạt"), to: "/sinh-hoat", icon: "arrow" }}
+              secondaryAction={{ label: t("Xem chủ đề năm"), to: "/chu-de" }}
             />
           )}
 
@@ -211,13 +213,13 @@ function SermonList() {
                   <PiMagnifyingGlass aria-hidden="true" />
                   <input
                     type="text"
-                    placeholder="Tìm theo tựa đề, người giảng, câu Kinh Thánh…"
-                    aria-label="Tìm bài giảng"
+                    placeholder={t("Tìm theo tựa đề, người giảng, câu Kinh Thánh…")}
+                    aria-label={t("Tìm bài giảng")}
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                   />
                   {query && (
-                    <button type="button" onClick={() => setQuery("")} aria-label="Xóa tìm kiếm">
+                    <button type="button" onClick={() => setQuery("")} aria-label={t("Xóa tìm kiếm")}>
                       <PiX />
                     </button>
                   )}
@@ -226,11 +228,11 @@ function SermonList() {
                 {weeks.length > 0 && (
                   <select
                     className="gallery-select"
-                    aria-label="Lọc bài giảng theo tuần"
+                    aria-label={t("Lọc bài giảng theo tuần")}
                     value={weekFilter}
                     onChange={(e) => setWeekFilter(e.target.value)}
                   >
-                    <option value="">Mọi tuần</option>
+                    <option value="">{t("Mọi tuần")}</option>
                     {weeks.map(([key, label]) => (
                       <option key={key} value={key}>
                         {label}
@@ -241,12 +243,12 @@ function SermonList() {
 
                 <select
                   className="gallery-select"
-                  aria-label="Sắp xếp bài giảng"
+                  aria-label={t("Sắp xếp bài giảng")}
                   value={sortMode}
                   onChange={(e) => setSortMode(e.target.value)}
                 >
-                  <option value="newest">Mới nhất</option>
-                  <option value="oldest">Cũ nhất</option>
+                  <option value="newest">{t("Mới nhất")}</option>
+                  <option value="oldest">{t("Cũ nhất")}</option>
                 </select>
 
                 <button
@@ -256,7 +258,7 @@ function SermonList() {
                   onClick={() => setOnlyAudio((v) => !v)}
                 >
                   <PiHeadphones aria-hidden="true" />
-                  <span>Có audio</span>
+                  <span>{t("Có audio")}</span>
                 </button>
               </div>
 
@@ -265,13 +267,13 @@ function SermonList() {
                   icon="search"
                   variant="search"
                   compact
-                  title="Không tìm thấy bài giảng phù hợp"
+                  title={t("Không tìm thấy bài giảng phù hợp")}
                   description={
                     query.trim()
-                      ? `Không có bài giảng nào khớp với từ khóa "${query.trim()}".`
-                      : "Không có bài giảng nào khớp với bộ lọc hiện tại."
+                      ? t('Không có bài giảng nào khớp với từ khóa "{query}".', { query: query.trim() })
+                      : t("Không có bài giảng nào khớp với bộ lọc hiện tại.")
                   }
-                  action={{ label: "Xóa bộ lọc", onClick: onResetFilters }}
+                  action={{ label: t("Xóa bộ lọc"), onClick: onResetFilters }}
                 />
               ) : (
                 <div className="news-grid">
@@ -302,8 +304,8 @@ function SermonDetail({ id }) {
   // 3 bài gần ngày nhất với bài đang xem.
   const nearby = useMemo(() => {
     if (!sermon) return [];
-    const t = Date.parse(sermon.date) || 0;
-    const dist = (s) => Math.abs((Date.parse(s.date) || 0) - t);
+    const base = Date.parse(sermon.date) || 0;
+    const dist = (s) => Math.abs((Date.parse(s.date) || 0) - base);
     return all
       .filter((s) => s.id !== sermon.id)
       .sort((a, b) => dist(a) - dist(b))
@@ -317,10 +319,10 @@ function SermonDetail({ id }) {
     setError(null);
     getJson(`/api/library?t=sermons&id=${encodeURIComponent(id)}`)
       .then((data) => {
-        if (!data?.sermon) throw new Error("Không tìm thấy bài giảng.");
+        if (!data?.sermon) throw new Error(t("Không tìm thấy bài giảng."));
         setSermon(data.sermon);
       })
-      .catch((err) => setError(err.message || "Không tải được bài giảng."));
+      .catch((err) => setError(err.message || t("Không tải được bài giảng.")));
   };
 
   useEffect(() => {
@@ -330,11 +332,11 @@ function SermonDetail({ id }) {
   useEffect(() => {
     if (!sermon) return undefined;
     const previous = document.title;
-    document.title = `${sermon.title} — Bài giảng`;
+    document.title = `${sermon.title} — ${t("Bài giảng")}`;
     return () => {
       document.title = previous;
     };
-  }, [sermon]);
+  }, [sermon, getLang()]);
 
   return (
     <main className="wrap article-page">
@@ -343,11 +345,11 @@ function SermonDetail({ id }) {
         <EmptyState
           icon="error"
           variant="error"
-          eyebrow="Không tìm thấy bài giảng"
-          title="Chưa thể mở bài giảng này"
+          eyebrow={t("Không tìm thấy bài giảng")}
+          title={t("Chưa thể mở bài giảng này")}
           description={error}
-          action={{ label: "Tất cả bài giảng", to: "/bai-giang", icon: "back" }}
-          secondaryAction={{ label: "Thử lại", onClick: loadSermon, icon: "retry" }}
+          action={{ label: t("Tất cả bài giảng"), to: "/bai-giang", icon: "back" }}
+          secondaryAction={{ label: t("Thử lại"), onClick: loadSermon, icon: "retry" }}
         />
       )}
 
@@ -355,11 +357,12 @@ function SermonDetail({ id }) {
         <article className="article">
           <Link to="/bai-giang" className="chip">
             <PiArrowLeft aria-hidden="true" />
-            <span>Tất cả bài giảng</span>
+            <span>{t("Tất cả bài giảng")}</span>
           </Link>
 
           <header className="article-head">
             <SermonMeta sermon={sermon} className="article-meta" />
+            {getLang() === "en" && <span className="lang-note">{t("Nội dung bằng tiếng Việt")}</span>}
             <h1 className="article-title">{sermon.title}</h1>
           </header>
 
@@ -370,19 +373,19 @@ function SermonDetail({ id }) {
           <footer className="article-foot">
             <Link to="/bai-giang" className="btn btn-glass">
               <PiArrowLeft aria-hidden="true" />
-              <span>Xem các bài giảng khác</span>
+              <span>{t("Xem các bài giảng khác")}</span>
             </Link>
             <ShareBar
               url={shareUrl}
               title={sermon.title}
               description={[sermon.speaker, sermon.scripture].filter(Boolean).join(" · ")}
-              label="Chia sẻ bài giảng"
+              label={t("Chia sẻ bài giảng")}
             />
           </footer>
 
           {nearby.length > 0 && (
             <section aria-labelledby="more-sermons">
-              <h2 id="more-sermons">Bài giảng khác</h2>
+              <h2 id="more-sermons">{t("Bài giảng khác")}</h2>
               <div className="news-grid">
                 {nearby.map((s, i) => (
                   <SermonCard key={s.id} sermon={s} index={i} />
@@ -392,8 +395,8 @@ function SermonDetail({ id }) {
           )}
 
           <div className="related-links">
-            <Link to="/chu-de" className="chip">Chủ đề năm</Link>
-            <Link to="/video" className="chip">Video thờ phượng</Link>
+            <Link to="/chu-de" className="chip">{t("Chủ đề năm")}</Link>
+            <Link to="/video" className="chip">{t("Video thờ phượng")}</Link>
           </div>
         </article>
       )}

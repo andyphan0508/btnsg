@@ -4,8 +4,9 @@ import { PiArrowRight } from "react-icons/pi";
 import MediaTile from "./MediaTile.jsx";
 import { loadImages, pickImages, withTag } from "../lib/gallery.js";
 
+import { t } from "../lib/i18n.js";
 /** Dải ảnh cuối trang: bốn khung so le, nghiêng 3D khi cuộn tới, phóng nhẹ khi di chuột. */
-export default function PhotoStrip({ title = "Khoảnh khắc của Ban", count = 4, seed, tag }) {
+export default function PhotoStrip({ title = t("Khoảnh khắc của Ban"), count = 4, seed, tag }) {
   const { pathname } = useLocation();
   const [images, setImages] = useState([]);
 
@@ -34,7 +35,7 @@ export default function PhotoStrip({ title = "Khoảnh khắc của Ban", count 
         <header className="photostrip-head">
           <h2>{title}</h2>
           <Link to="/thu-vien" className="btn btn-glass">
-            Xem toàn bộ thư viện
+            {t("Xem toàn bộ thư viện")}
             <span className="btn-icon">
               <PiArrowRight />
             </span>
@@ -48,7 +49,7 @@ export default function PhotoStrip({ title = "Khoảnh khắc của Ban", count 
               className="photostrip-item sfx-rise"
               style={{ "--i": i }}
               key={image.id}
-              aria-label="Mở thư viện ảnh"
+              aria-label={t("Mở thư viện ảnh")}
             >
               <MediaTile image={image} width={700} />
             </Link>

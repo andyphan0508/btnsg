@@ -2,7 +2,7 @@
 // /api/library?t=posts). Bài cũ trên Google Drive (Apps Script, VITE_NEWS_SCRIPT_URL) vẫn được gộp
 // vào danh sách để không mất bài. Không có nguồn nào → dữ liệu demo.
 
-import { getLang } from './i18n.js'
+import { getLang, t } from './i18n.js'
 
 const NEWS_URL = import.meta.env.VITE_NEWS_SCRIPT_URL || ''
 // Production đi qua proxy có cache CDN (api/feed.js); chạy dev không có /api nên gọi thẳng Apps Script.
@@ -70,7 +70,9 @@ async function fetchJson(url) {
   } catch (error) {
     if (error.name === 'AbortError') {
       throw new Error(
-        'Máy chủ tin tức phản hồi quá lâu — kiểm tra URL Apps Script còn hoạt động không (mở URL /exec trực tiếp trên trình duyệt).',
+        t(
+          'Máy chủ tin tức phản hồi quá lâu — kiểm tra URL Apps Script còn hoạt động không (mở URL /exec trực tiếp trên trình duyệt).',
+        ),
       )
     }
     throw error
@@ -79,7 +81,9 @@ async function fetchJson(url) {
   }
   if (!response.ok) {
     throw new Error(
-      `Không gọi được Apps Script (HTTP ${response.status}) — URL deployment có thể đã đổi, kiểm tra lại VITE_NEWS_SCRIPT_URL.`,
+      t('Không gọi được Apps Script (HTTP {status}) — URL deployment có thể đã đổi, kiểm tra lại VITE_NEWS_SCRIPT_URL.', {
+        status: response.status,
+      }),
     )
   }
   const text = await response.text()
@@ -89,7 +93,7 @@ async function fetchJson(url) {
   } catch {
     // Apps Script trả về HTML thay vì JSON → thường do deploy sai quyền truy cập.
     throw new Error(
-      'Apps Script không trả về JSON — kiểm tra deploy Web app với "Who has access: Anyone" và dùng đúng URL /exec.',
+      t('Apps Script không trả về JSON — kiểm tra deploy Web app với "Who has access: Anyone" và dùng đúng URL /exec.'),
     )
   }
   if (data && data.error) throw new Error(data.error)
@@ -116,11 +120,11 @@ export async function fetchPost(postId) {
   if (!postId) return null
   if (isLibraryPost(postId)) {
     const data = await getLibrary(`${POSTS_FEED}&id=${postId}`)
-    if (!data?.post) throw new Error('Không tìm thấy bài viết.')
+    if (!data?.post) throw new Error(t('Không tìm thấy bài viết.'))
     writeNewsCache(`post:${postId}`, data.post)
     return data.post
   }
-  if (!isNewsConfigured) throw new Error('Không tìm thấy bài viết.')
+  if (!isNewsConfigured) throw new Error(t('Không tìm thấy bài viết.'))
   const separator = NEWS_FEED.includes('?') ? '&' : '?'
   const post = await fetchJson(`${NEWS_FEED}${separator}post=${encodeURIComponent(postId)}`)
   if (post && post.id) writeNewsCache(`post:${post.id}`, post)

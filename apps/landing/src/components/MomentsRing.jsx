@@ -8,6 +8,7 @@ import { loadImages, pickImages } from "../lib/gallery.js";
 import { content } from "../lib/siteContent.js";
 import { Rich } from "../lib/rich.jsx";
 
+import { t } from "../lib/i18n.js";
 const COUNT = 7;
 
 /**
@@ -50,7 +51,7 @@ export default function MomentsRing() {
             <p className="sub">{content.home.ringCaption}</p>
           </div>
           <Link className="btn ghost" to="/thu-vien">
-            <PiImages size={17} /> Xem toàn bộ thư viện <PiArrowRight size={16} />
+            <PiImages size={17} /> {t("Xem toàn bộ thư viện")} <PiArrowRight size={16} />
           </Link>
         </div>
 
@@ -58,10 +59,10 @@ export default function MomentsRing() {
           <EmptyState
             icon="gallery"
             compact
-            eyebrow="Thư viện ảnh"
-            title="Khoảnh khắc sắp được chia sẻ"
-            description="Những bức ảnh thờ phượng, sinh hoạt và phục vụ của Ban Thanh Niên sẽ sớm hiện diện tại đây."
-            action={{ label: "Mở thư viện ảnh", to: "/thu-vien", icon: "arrow" }}
+            eyebrow={t("Thư viện ảnh")}
+            title={t("Khoảnh khắc sắp được chia sẻ")}
+            description={t("Những bức ảnh thờ phượng, sinh hoạt và phục vụ của Ban Thanh Niên sẽ sớm hiện diện tại đây.")}
+            action={{ label: t("Mở thư viện ảnh"), to: "/thu-vien", icon: "arrow" }}
           />
         ) : !loaded ? (
           <div className="moments-mosaic-grid">
@@ -80,7 +81,7 @@ export default function MomentsRing() {
                   type="button"
                   className={`mosaic-tile${i === 0 ? " is-lead" : ""}`}
                   onClick={() => setLightboxIndex(i)}
-                  aria-label={`Phóng to ảnh ${title || i + 1}`}
+                  aria-label={t("Phóng to ảnh {name}", { name: title || i + 1 })}
                 >
                   <MediaTile image={img} width={i === 0 ? 1200 : 720} />
                   {(prog || title) && (

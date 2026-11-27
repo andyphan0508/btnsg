@@ -7,15 +7,16 @@ import { content } from "../lib/siteContent.js";
 import { Rich } from "../lib/rich.jsx";
 import { loadImages, pickImages } from "../lib/gallery.js";
 
+import { t } from "../lib/i18n.js";
 // Thứ Hai → Chúa Nhật; ngày có trong lịch tuần được thắp sáng.
 const WEEK = [
-  ["T2", "thứ hai"],
-  ["T3", "thứ ba"],
-  ["T4", "thứ tư"],
-  ["T5", "thứ năm"],
-  ["T6", "thứ sáu"],
-  ["T7", "thứ bảy"],
-  ["CN", "chúa nhật"],
+  ["T2", "thứ hai", "monday"],
+  ["T3", "thứ ba", "tuesday"],
+  ["T4", "thứ tư", "wednesday"],
+  ["T5", "thứ năm", "thursday"],
+  ["T6", "thứ sáu", "friday"],
+  ["T7", "thứ bảy", "saturday"],
+  ["CN", "chúa nhật", "sunday"],
 ];
 
 const Arrow = () => (
@@ -72,13 +73,13 @@ export default function Bento() {
             className="bento-card glass bento-schedule sfx-rise"
             style={{ "--i": 1 }}
           >
-            <h3>Lịch sinh hoạt</h3>
+            <h3>{t("Lịch sinh hoạt")}</h3>
             <p className="bento-big">{general.meeting}</p>
             <p className="bento-note">{home.bentoScheduleNote}</p>
             <div className="bento-week" aria-hidden="true">
-              {WEEK.map(([day, name]) => (
-                <span className={meetingDays.has(name) ? "is-on" : undefined} key={day}>
-                  {day}
+              {WEEK.map(([day, name, nameEn]) => (
+                <span className={meetingDays.has(name) || meetingDays.has(nameEn) ? "is-on" : undefined} key={day}>
+                  {t(day)}
                 </span>
               ))}
             </div>
@@ -100,8 +101,8 @@ export default function Bento() {
                 );
               })}
             </div>
-            <h3>Mục vụ</h3>
-            <p className="bento-mid">{ministries.length} mảng phục vụ</p>
+            <h3>{t("Mục vụ")}</h3>
+            <p className="bento-mid">{t("{count} mảng phục vụ", { count: ministries.length })}</p>
             <Arrow />
           </Link>
 
@@ -111,14 +112,14 @@ export default function Bento() {
             style={{ "--i": 3 }}
           >
             <PiNewspaper className="bento-news-icon" aria-hidden="true" />
-            <h3>Tin tức</h3>
+            <h3>{t("Tin tức")}</h3>
             <p className="bento-mid">{home.bentoNews}</p>
             <Arrow />
           </Link>
 
           <Link to="/thu-vien" className="bento-card glass bento-gallery sfx-rise">
             <div className="bento-gallery-copy">
-              <h3>Thư viện ảnh</h3>
+              <h3>{t("Thư viện ảnh")}</h3>
               <p className="bento-big">{home.bentoGalleryTitle}</p>
               <p className="bento-note">{home.bentoGalleryNote}</p>
             </div>
@@ -132,7 +133,7 @@ export default function Bento() {
               ) : photosLoaded ? (
                 <div className="bento-fan-empty">
                   <PiImages />
-                  <span>Khoảnh khắc mới sắp được cập nhật</span>
+                  <span>{t("Khoảnh khắc mới sắp được cập nhật")}</span>
                 </div>
               ) : null}
             </div>

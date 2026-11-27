@@ -2,6 +2,7 @@ import ScrubText from "./ScrubText.jsx";
 import { content } from "../lib/siteContent.js";
 import { Rich, scrubParts } from "../lib/rich.jsx";
 
+import { t } from "../lib/i18n.js";
 export default function Intro() {
   const { about, stats, nameTimeline } = content;
 
@@ -38,13 +39,13 @@ export default function Intro() {
           <div className="timeline">
             <span className="timeline-line" aria-hidden="true" />
             <ol className="timeline-list">
-              {nameTimeline.map((t, i) => (
-                <li className={`timeline-card glass${t.current ? " is-current" : ""}`} key={i}>
+              {nameTimeline.map((step, i) => (
+                <li className={`timeline-card glass${step.current ? " is-current" : ""}`} key={i}>
                   <span className="timeline-dot" aria-hidden="true" />
-                  <span className="timeline-era">{t.era}</span>
-                  <h3>{t.name}</h3>
-                  <p>{t.note}</p>
-                  {t.current && <span className="live-chip">Hiện tại</span>}
+                  <span className="timeline-era">{step.era}</span>
+                  <h3>{step.name}</h3>
+                  <p>{step.note}</p>
+                  {step.current && <span className="live-chip">{t("Hiện tại")}</span>}
                 </li>
               ))}
             </ol>

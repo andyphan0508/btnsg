@@ -1,6 +1,7 @@
 import { PiImage } from "react-icons/pi";
 import { imageUrl } from "../lib/gallery.js";
 
+import { t } from "../lib/i18n.js";
 /**
  * Ô ảnh dùng chung cho vòng ảnh/bento/gallery/lightbox.
  * - Ảnh thật (Supabase hoặc Drive) → <img> lazy-load.
@@ -28,7 +29,7 @@ export default function MediaTile({ image, width = 1000, className = "", eager =
       src={imageUrl(image, width)}
       width={image.w}
       height={image.h}
-      alt={image.title || image.name || "Ảnh hoạt động Ban Thanh Niên"}
+      alt={image.title || image.name || t("Ảnh hoạt động Ban Thanh Niên")}
       loading={eager ? "eager" : "lazy"}
       decoding="async"
       style={{ objectFit: fit }}

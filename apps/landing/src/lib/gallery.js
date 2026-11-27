@@ -1,3 +1,4 @@
+import { t } from "./i18n.js";
 import { sameTag, toSiteImageUrl } from '@btnsg/shared'
 // Lớp lấy dữ liệu Thư viện ảnh. Nguồn chính: ảnh đăng từ dashboard (màn hình "Khoảnh khắc",
 // lưu Supabase Storage, đọc qua /api/library). Chưa có ảnh nào → dùng folder Google Drive cũ qua
@@ -39,7 +40,7 @@ const getJson = (url) =>
 
 async function fetchJson(url) {
   const response = await fetch(url, { redirect: 'follow' })
-  if (!response.ok) throw new Error(`Không gọi được Apps Script (HTTP ${response.status}).`)
+  if (!response.ok) throw new Error(t('Không gọi được Apps Script (HTTP {status}).', { status: response.status }))
   const text = await response.text()
   let data
   try {
@@ -47,7 +48,7 @@ async function fetchJson(url) {
   } catch {
     // Apps Script trả về HTML thay vì JSON → thường do deploy sai quyền truy cập.
     throw new Error(
-      'Apps Script không trả về JSON — kiểm tra deploy Web app với "Who has access: Anyone" và dùng đúng URL /exec.',
+      t('Apps Script không trả về JSON — kiểm tra deploy Web app với "Who has access: Anyone" và dùng đúng URL /exec.'),
     )
   }
   if (data && data.error) throw new Error(data.error)
@@ -163,4 +164,16 @@ export function pickImages(images, seed, count) {
   const start = hashSeed(seed) % images.length
   const total = Math.min(count, images.length)
   return Array.from({ length: total }, (_, i) => images[(start + i) % images.length])
+}
+
+/** Nhãn tuần ISO theo ngôn ngữ đang chọn (info lấy từ getIsoWeekInfo). */
+export function weekLabel(info) {
+  if (!info) return ''
+  const dm = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`
+  return t('Tuần {week} · {year} ({from} – {to})', {
+    week: info.week,
+    year: info.year,
+    from: dm(info.startDate),
+    to: dm(info.endDate),
+  })
 }

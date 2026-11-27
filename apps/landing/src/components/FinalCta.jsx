@@ -5,6 +5,7 @@ import { parseRich } from "../lib/rich.jsx";
 import { openContactPanel } from "../lib/contact.js";
 import { mapLinks } from "../lib/map.js";
 
+import { t } from "../lib/i18n.js";
 /** Lời mời cuối trang ấm áp, kết nối Chủ đề năm và thông tin giờ nhóm trực tiếp. */
 export default function FinalCta() {
   const { home, general, church, themeYear } = content;
@@ -43,14 +44,14 @@ export default function FinalCta() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              <span>Chỉ đường đến nhà thờ</span>
+              <span>{t("Chỉ đường đến nhà thờ")}</span>
               <span className="btn-icon">
                 <PiArrowUpRight />
               </span>
             </a>
             <button type="button" className="btn btn-glass" onClick={openContactPanel}>
               <PiChatCircleDots aria-hidden="true" />
-              <span>Nhắn tin cho Ban</span>
+              <span>{t("Nhắn tin cho Ban")}</span>
             </button>
           </div>
         </div>
@@ -59,7 +60,7 @@ export default function FinalCta() {
           <blockquote className="final-verse-box">
             <span className="final-verse-label">
               <PiBookOpenText size={16} aria-hidden="true" />
-              {themeYear.eyebrow || "Lời Chúa định hướng"}
+              {themeYear.eyebrow || t("Lời Chúa định hướng")}
             </span>
             <p className="final-verse-text">“{themeYear.verse}”</p>
             {themeYear.ref && <footer className="final-verse-ref">— {themeYear.ref}</footer>}

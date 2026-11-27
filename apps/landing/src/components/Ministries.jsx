@@ -9,6 +9,7 @@ import { content } from "../lib/siteContent.js";
 import { Rich } from "../lib/rich.jsx";
 import { cardImages, loadImages } from "../lib/gallery.js";
 
+import { t } from "../lib/i18n.js";
 const FALLBACK_HUES = [22, 34, 210, 14, 150, 268];
 
 /**
@@ -42,7 +43,7 @@ export default function Ministries() {
           </div>
           {pathname !== "/muc-vu" && (
             <Link className="btn ghost" to="/muc-vu">
-              Tìm hiểu các ban ngành <PiArrowRight size={16} />
+              {t("Tìm hiểu các ban ngành")} <PiArrowRight size={16} />
             </Link>
           )}
         </div>
@@ -51,8 +52,8 @@ export default function Ministries() {
           <EmptyState
             icon="default"
             compact
-            title="Chưa có thông tin mục vụ"
-            description="Danh sách các mảng mục vụ của Ban Thanh Niên sẽ sớm được cập nhật tại đây."
+            title={t("Chưa có thông tin mục vụ")}
+            description={t("Danh sách các mảng mục vụ của Ban Thanh Niên sẽ sớm được cập nhật tại đây.")}
           />
         ) : (
           <div className="ministries-editorial-grid">

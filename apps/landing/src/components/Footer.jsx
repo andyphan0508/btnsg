@@ -9,6 +9,7 @@ import { openContactPanel } from "../lib/contact.js";
 import { scrollToTop } from "../lib/scroll.js";
 import logoImg from "../assets/logobtnsg.webp";
 
+import { t } from "../lib/i18n.js";
 export default function Footer() {
   const { general, links, church, navItems } = content;
   const visibleNav =
@@ -28,19 +29,19 @@ export default function Footer() {
           <p className="footer-mission">{general.mission}</p>
         </div>
 
-        <nav className="footer-col" aria-label="Khám phá">
-          <h3>Khám phá</h3>
+        <nav className="footer-col" aria-label={t("Khám phá")}>
+          <h3>{t("Khám phá")}</h3>
           <ul>
             {visibleNav.map((item) => (
               <li key={item.to}>
-                <Link to={item.to}>{item.label}</Link>
+                <Link to={item.to}>{t(item.label)}</Link>
               </li>
             ))}
           </ul>
         </nav>
 
         <div className="footer-col">
-          <h3>Kết nối</h3>
+          <h3>{t("Kết nối")}</h3>
           <ul>
             {links.map((l, i) => {
               const Icon = iconFor(l.icon);
@@ -57,14 +58,14 @@ export default function Footer() {
             <li>
               <button type="button" onClick={openContactPanel}>
                 <PiChatCircleDots aria-hidden="true" />
-                Nhắn tin cho Ban
+                {t("Nhắn tin cho Ban")}
               </button>
             </li>
           </ul>
         </div>
 
         <div className="footer-col">
-          <h3>Ghé thăm</h3>
+          <h3>{t("Ghé thăm")}</h3>
           <p className="footer-visit">
             <strong>{general.meeting}</strong>
             {church.room}
@@ -78,7 +79,7 @@ export default function Footer() {
           © {new Date().getFullYear()} {general.brand} {general.brandCity}.
         </p>
         <button type="button" className="btn btn-glass btn-sm" onClick={() => scrollToTop({ smooth: true })}>
-          Lên đầu trang
+          {t("Lên đầu trang")}
           <PiArrowUp aria-hidden="true" />
         </button>
       </div>

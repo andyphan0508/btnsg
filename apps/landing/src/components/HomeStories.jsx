@@ -5,9 +5,10 @@ import { stripHtmlToText } from "@btnsg/shared";
 import { driveImage } from "../lib/gallery.js";
 import { fetchPosts, formatNewsDate, prefetchPost, readNewsCache } from "../lib/news.js";
 
+import { t } from "../lib/i18n.js";
 const excerptOf = (post) => {
   const plain = stripHtmlToText(post.description || post.summary || post.content || "");
-  if (!plain) return "Đọc bài chia sẻ chi tiết từ Ban Thanh Niên HTTL Sài Gòn.";
+  if (!plain) return t("Đọc bài chia sẻ chi tiết từ Ban Thanh Niên HTTL Sài Gòn.");
   if (plain.length <= 155) return plain;
   return `${plain.slice(0, 152).trim()}…`;
 };
@@ -40,13 +41,13 @@ export default function HomeStories() {
     <section className="section wrap editorial-section" aria-labelledby="home-stories-title">
       <div className="section-split-head">
         <div>
-          <h2 id="home-stories-title">Câu chuyện đức tin giữa đời thường</h2>
+          <h2 id="home-stories-title">{t("Câu chuyện đức tin giữa đời thường")}</h2>
           <p className="sub">
-            Những bài viết suy ngẫm Lời Chúa, lời chứng bước đi cùng Ngài và tin tức sinh hoạt mới nhất từ các bạn trẻ.
+            {t("Những bài viết suy ngẫm Lời Chúa, lời chứng bước đi cùng Ngài và tin tức sinh hoạt mới nhất từ các bạn trẻ.")}
           </p>
         </div>
         <Link className="btn ghost" to="/tin-tuc">
-          Xem tất cả bài viết <PiArrowRight size={16} />
+          {t("Xem tất cả bài viết")} <PiArrowRight size={16} />
         </Link>
       </div>
 
@@ -97,7 +98,7 @@ export default function HomeStories() {
                     to={`/tin-tuc/${post.id}`}
                     onMouseEnter={() => prefetchPost(post.id)}
                   >
-                    Đọc tiếp <PiArrowRight size={15} />
+                    {t("Đọc tiếp")} <PiArrowRight size={15} />
                   </Link>
                 </div>
               </article>

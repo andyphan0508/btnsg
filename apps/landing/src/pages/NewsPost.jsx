@@ -10,6 +10,7 @@ import { driveImage } from "../lib/gallery.js";
 import NewsCard from "../components/NewsCard.jsx";
 import { fetchPost, fetchPosts, formatNewsDate, readNewsCache, subscribeWindowFocus } from "../lib/news.js";
 
+import { t, getLang } from "../lib/i18n.js";
 const estimateReadMinutes = (content) => {
   const plain = stripHtmlToText(content || "");
   if (!plain) return 1;
@@ -31,7 +32,7 @@ export default function NewsPost() {
       setPost(data);
       setPostError(null);
     } catch (error) {
-      if (!silent) setPostError(error.message || "Không tải được bài viết.");
+      if (!silent) setPostError(error.message || t("Không tải được bài viết."));
     } finally {
       setIsLoadingPost(false);
     }
@@ -60,11 +61,11 @@ export default function NewsPost() {
   useEffect(() => {
     if (!post?.title) return undefined;
     const previous = document.title;
-    document.title = `${post.title} — Tin tức`;
+    document.title = `${post.title} — ${t("Tin tức")}`;
     return () => {
       document.title = previous;
     };
-  }, [post?.title]);
+  }, [post?.title, getLang()]);
 
   // Danh sách đã sắp mới → cũ: bài "trước" là bài cũ hơn, "sau" là bài mới hơn.
   const idx = others.findIndex((p) => p.id === postId);
@@ -92,22 +93,22 @@ export default function NewsPost() {
         <EmptyState
           icon="error"
           variant="error"
-          eyebrow="Tin tức"
-          title="Chưa thể mở bài viết này"
+          eyebrow={t("Tin tức")}
+          title={t("Chưa thể mở bài viết này")}
           description={
-            postError === "Không tìm thấy bài viết." ? "Bài viết có thể đã được gỡ hoặc đường dẫn bị sai." : postError
+            postError === t("Không tìm thấy bài viết.") ? t("Bài viết có thể đã được gỡ hoặc đường dẫn bị sai.") : postError
           }
-          action={{ label: "Tất cả tin tức", to: "/tin-tuc", icon: "back" }}
-          secondaryAction={{ label: "Thử lại", onClick: onRetry, icon: "retry" }}
+          action={{ label: t("Tất cả tin tức"), to: "/tin-tuc", icon: "back" }}
+          secondaryAction={{ label: t("Thử lại"), onClick: onRetry, icon: "retry" }}
         />
       )}
       {!isLoadingPost && !postError && !post && (
         <EmptyState
           icon="news"
-          eyebrow="Tin tức"
-          title="Không tìm thấy bài viết"
-          description="Bài viết có thể đã được gỡ hoặc đường dẫn bị sai."
-          action={{ label: "Tất cả tin tức", to: "/tin-tuc", icon: "back" }}
+          eyebrow={t("Tin tức")}
+          title={t("Không tìm thấy bài viết")}
+          description={t("Bài viết có thể đã được gỡ hoặc đường dẫn bị sai.")}
+          action={{ label: t("Tất cả tin tức"), to: "/tin-tuc", icon: "back" }}
         />
       )}
 
@@ -115,7 +116,7 @@ export default function NewsPost() {
         <article className="article">
           <Link to="/tin-tuc" className="chip">
             <PiArrowLeft aria-hidden="true" />
-            <span>Tất cả tin tức</span>
+            <span>{t("Tất cả tin tức")}</span>
           </Link>
 
           <header className="article-head">
@@ -126,8 +127,9 @@ export default function NewsPost() {
               </span>
               <span className="chip">
                 <PiClock aria-hidden="true" />
-                {estimateReadMinutes(post.content)} phút đọc
+                {t("{n} phút đọc", { n: estimateReadMinutes(post.content) })}
               </span>
+              {getLang() === "en" && <span className="lang-note">{t("Nội dung bằng tiếng Việt")}</span>}
             </div>
             <h1 className="article-title">{post.title}</h1>
             {post.description && <p className="article-desc">{post.description}</p>}
@@ -142,26 +144,26 @@ export default function NewsPost() {
           <footer className="article-foot">
             <Link to="/tin-tuc" className="btn btn-glass">
               <PiArrowLeft aria-hidden="true" />
-              <span>Xem các bài viết khác</span>
+              <span>{t("Xem các bài viết khác")}</span>
             </Link>
             <ShareBar
               url={shareUrl}
               title={post.title}
               description={post.description || stripHtmlToText(post.content || "").slice(0, 160)}
-              label="Chia sẻ bài viết"
+              label={t("Chia sẻ bài viết")}
             />
           </footer>
 
           {(newerPost || olderPost) && (
-            <nav className="article-pager" aria-label="Bài trước và bài sau">
-              {olderPost ? <Link to={`/tin-tuc/${olderPost.id}`}>← Bài trước</Link> : <span />}
-              {newerPost && <Link to={`/tin-tuc/${newerPost.id}`}>Bài sau →</Link>}
+            <nav className="article-pager" aria-label={t("Bài trước và bài sau")}>
+              {olderPost ? <Link to={`/tin-tuc/${olderPost.id}`}>{t("← Bài trước")}</Link> : <span />}
+              {newerPost && <Link to={`/tin-tuc/${newerPost.id}`}>{t("Bài sau →")}</Link>}
             </nav>
           )}
 
           {moreOthers.length > 0 && (
             <section aria-labelledby="more-posts">
-              <h2 id="more-posts">Bài viết khác</h2>
+              <h2 id="more-posts">{t("Bài viết khác")}</h2>
               <div className="news-grid">
                 {moreOthers.map((p, i) => (
                   <NewsCard key={p.id} post={p} index={i} />

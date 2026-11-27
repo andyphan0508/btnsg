@@ -4,6 +4,7 @@ import ScrubText from "./ScrubText.jsx";
 import SongModal from "./SongModal.jsx";
 import { content } from "../lib/siteContent.js";
 
+import { t } from "../lib/i18n.js";
 /** Chủ đề năm: câu Kinh Thánh chủ đề & nút bài hát khẩu hiệu mở popup lời + sheet nhạc. */
 export default function ThemeYear() {
   const { themeYear } = content;
@@ -32,10 +33,10 @@ export default function ThemeYear() {
         >
           <PiMusicNotes aria-hidden="true" />
           <span>
-            Bài hát khẩu hiệu: <strong>{themeYear.song}</strong>
+            {t("Bài hát khẩu hiệu:")} <strong>{themeYear.song}</strong>
           </span>
           <span className="theme-song-cta">
-            Xem lời &amp; sheet <PiArrowRight size={14} aria-hidden="true" />
+            {t("Xem lời & sheet")} <PiArrowRight size={14} aria-hidden="true" />
           </span>
         </button>
       </div>

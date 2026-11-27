@@ -10,15 +10,16 @@ import {
   PiSquaresFour,
   PiX,
 } from "react-icons/pi";
-import { formatWeekLabel, getIsoWeekInfo, getWeekKey } from "@btnsg/shared";
+import { getIsoWeekInfo, getWeekKey } from "@btnsg/shared";
 import PageHero from "../components/PageHero.jsx";
 import MediaTile from "../components/MediaTile.jsx";
 import Lightbox from "../components/Lightbox.jsx";
 import EmptyState from "../components/EmptyState.jsx";
 import { GallerySkeleton } from "../components/Skeleton.jsx";
-import { loadImages, withTag } from "../lib/gallery.js";
+import { loadImages, weekLabel, withTag } from "../lib/gallery.js";
 import { content } from "../lib/siteContent.js";
 
+import { t, getLang } from "../lib/i18n.js";
 const PAGE_SIZES = [12, 24, 48, 0];
 const programOf = (img) => img.program || img.album || "";
 
@@ -48,7 +49,7 @@ export default function Gallery() {
         if (alive) setImages(data);
       })
       .catch((err) => {
-        if (alive) setError(err.message || "Không tải được thư viện ảnh.");
+        if (alive) setError(err.message || t("Không tải được thư viện ảnh."));
       })
       .finally(() => {
         if (alive) setLoading(false);
@@ -68,10 +69,10 @@ export default function Gallery() {
     for (const img of images) {
       if (year && !(img.date || "").startsWith(year)) continue;
       const info = getIsoWeekInfo(img.date);
-      if (info && !map.has(info.key)) map.set(info.key, info.label);
+      if (info && !map.has(info.key)) map.set(info.key, weekLabel(info));
     }
     return [...map.entries()].sort((a, b) => b[0].localeCompare(a[0]));
-  }, [images, year]);
+  }, [images, year, getLang()]);
 
   const programs = useMemo(
     () =>
@@ -137,7 +138,12 @@ export default function Gallery() {
     const map = new Map();
     filteredImages.forEach((img, index) => {
       const key = viewMode === "week" ? getWeekKey(img.date) || "unknown" : programOf(img) || "Chưa phân chương trình";
-      const label = viewMode === "week" ? formatWeekLabel(img.date) : key;
+      const label =
+        viewMode === "week"
+          ? weekLabel(getIsoWeekInfo(img.date)) || t("Chưa rõ ngày")
+          : key === "Chưa phân chương trình"
+            ? t("Chưa phân chương trình")
+            : key;
       const bucket = map.get(key) || { key, label, items: [] };
       bucket.items.push({ image: img, index });
       map.set(key, bucket);
@@ -149,7 +155,7 @@ export default function Gallery() {
       list.sort((a, b) => a.label.localeCompare(b.label, "vi"));
     }
     return list;
-  }, [filteredImages, isGrouped, viewMode, sortMode]);
+  }, [filteredImages, isGrouped, viewMode, sortMode, getLang()]);
 
   const handlePageChange = (page) => {
     if (page < 1 || page > totalPages) return;
@@ -181,7 +187,7 @@ export default function Gallery() {
     setError(null);
     loadImages()
       .then((data) => setImages(data))
-      .catch((err) => setError(err.message || "Không tải được thư viện ảnh."))
+      .catch((err) => setError(err.message || t("Không tải được thư viện ảnh.")))
       .finally(() => setLoading(false));
   };
 
@@ -218,7 +224,7 @@ export default function Gallery() {
         className="gallery-item gallery-editorial-card"
         onClick={() => setLightboxIndex(targetIdx)}
         type="button"
-        aria-label={`Xem ảnh ${image.name}`}
+        aria-label={t("Xem ảnh {name}", { name: image.name })}
       >
         <div className="gallery-card-media">
           <MediaTile image={image} width={800} />
@@ -230,7 +236,7 @@ export default function Gallery() {
           <div className="gallery-card-caption">
             <div className="gallery-card-badges">
               {prog && <span className="tag is-prog">{prog}</span>}
-              {weekInfo && <span className="tag">Tuần {weekInfo.week}</span>}
+              {weekInfo && <span className="tag">{t("Tuần {week}", { week: weekInfo.week })}</span>}
             </div>
             {!isGenericName && <span className="gallery-card-title">{cleanName}</span>}
           </div>
@@ -254,21 +260,21 @@ export default function Gallery() {
             <EmptyState
               icon="error"
               variant="error"
-              eyebrow="Không thể kết nối"
-              title="Chưa tải được thư viện ảnh"
+              eyebrow={t("Không thể kết nối")}
+              title={t("Chưa tải được thư viện ảnh")}
               description={error}
-              action={{ label: "Thử lại", onClick: onRetry, icon: "retry" }}
-              secondaryAction={{ label: "Về trang chủ", to: "/" }}
+              action={{ label: t("Thử lại"), onClick: onRetry, icon: "retry" }}
+              secondaryAction={{ label: t("Về trang chủ"), to: "/" }}
             />
           )}
           {!loading && !error && images.length === 0 && (
             <EmptyState
               icon="gallery"
-              eyebrow="Thư viện ảnh"
-              title="Chưa có khoảnh khắc nào được đăng tải"
-              description="Những hình ảnh thờ phượng, sinh hoạt và phục vụ của Ban Thanh Niên sẽ sớm được cập nhật tại đây."
-              action={{ label: "Xem lịch sinh hoạt", to: "/sinh-hoat", icon: "arrow" }}
-              secondaryAction={{ label: "Về trang chủ", to: "/" }}
+              eyebrow={t("Thư viện ảnh")}
+              title={t("Chưa có khoảnh khắc nào được đăng tải")}
+              description={t("Những hình ảnh thờ phượng, sinh hoạt và phục vụ của Ban Thanh Niên sẽ sớm được cập nhật tại đây.")}
+              action={{ label: t("Xem lịch sinh hoạt"), to: "/sinh-hoat", icon: "arrow" }}
+              secondaryAction={{ label: t("Về trang chủ"), to: "/" }}
             />
           )}
 
@@ -279,8 +285,8 @@ export default function Gallery() {
                   <PiMagnifyingGlass aria-hidden="true" />
                   <input
                     type="text"
-                    placeholder="Tìm khoảnh khắc, chương trình, tag..."
-                    aria-label="Tìm kiếm ảnh"
+                    placeholder={t("Tìm khoảnh khắc, chương trình, tag...")}
+                    aria-label={t("Tìm kiếm ảnh")}
                     value={searchQuery}
                     onChange={(e) => {
                       setSearchQuery(e.target.value);
@@ -288,7 +294,7 @@ export default function Gallery() {
                     }}
                   />
                   {searchQuery && (
-                    <button type="button" onClick={() => setSearchQuery("")} aria-label="Xóa tìm kiếm">
+                    <button type="button" onClick={() => setSearchQuery("")} aria-label={t("Xóa tìm kiếm")}>
                       <PiX />
                     </button>
                   )}
@@ -296,19 +302,19 @@ export default function Gallery() {
 
                 <select
                   className="gallery-select"
-                  aria-label="Sắp xếp ảnh"
+                  aria-label={t("Sắp xếp ảnh")}
                   value={sortMode}
                   onChange={(e) => {
                     setSortMode(e.target.value);
                     setCurrentPage(1);
                   }}
                 >
-                  <option value="newest">Mới nhất</option>
-                  <option value="oldest">Cũ nhất</option>
-                  <option value="program">Chương trình A–Z</option>
+                  <option value="newest">{t("Mới nhất")}</option>
+                  <option value="oldest">{t("Cũ nhất")}</option>
+                  <option value="program">{t("Chương trình A–Z")}</option>
                 </select>
 
-                <div className="seg" role="group" aria-label="Chế độ xem">
+                <div className="seg" role="group" aria-label={t("Chế độ xem")}>
                   <button
                     type="button"
                     className={viewMode === "grid" ? "is-active" : undefined}
@@ -316,7 +322,7 @@ export default function Gallery() {
                     aria-pressed={viewMode === "grid"}
                   >
                     <PiSquaresFour aria-hidden="true" />
-                    <span>Lưới</span>
+                    <span>{t("Lưới")}</span>
                   </button>
                   <button
                     type="button"
@@ -325,7 +331,7 @@ export default function Gallery() {
                     aria-pressed={viewMode === "week"}
                   >
                     <PiCalendarBlank aria-hidden="true" />
-                    <span>Theo tuần</span>
+                    <span>{t("Theo tuần")}</span>
                   </button>
                   <button
                     type="button"
@@ -334,7 +340,7 @@ export default function Gallery() {
                     aria-pressed={viewMode === "program"}
                   >
                     <PiFolderOpen aria-hidden="true" />
-                    <span>Chương trình</span>
+                    <span>{t("Chương trình")}</span>
                   </button>
                   <button
                     type="button"
@@ -343,12 +349,12 @@ export default function Gallery() {
                     aria-pressed={viewMode === "list"}
                   >
                     <PiRows aria-hidden="true" />
-                    <span>Danh sách</span>
+                    <span>{t("Danh sách")}</span>
                   </button>
                 </div>
 
                 {!isGrouped && (
-                  <div className="seg" role="group" aria-label="Số ảnh mỗi trang">
+                  <div className="seg" role="group" aria-label={t("Số ảnh mỗi trang")}>
                     {PAGE_SIZES.map((size) => (
                       <button
                         key={size}
@@ -357,7 +363,7 @@ export default function Gallery() {
                         onClick={() => handlePageSizeChange(size)}
                         aria-pressed={pageSize === size}
                       >
-                        {size === 0 ? "Tất cả" : size}
+                        {size === 0 ? t("Tất cả") : size}
                       </button>
                     ))}
                   </div>
@@ -369,7 +375,7 @@ export default function Gallery() {
                   {years.length > 1 && (
                     <select
                       className="gallery-select"
-                      aria-label="Lọc theo năm"
+                      aria-label={t("Lọc theo năm")}
                       value={year}
                       onChange={(e) => {
                         setYear(e.target.value);
@@ -378,10 +384,10 @@ export default function Gallery() {
                         setCurrentPage(1);
                       }}
                     >
-                      <option value="">Mọi năm</option>
+                      <option value="">{t("Mọi năm")}</option>
                       {years.map((y) => (
                         <option key={y} value={y}>
-                          Năm {y}
+                          {t("Năm {year}", { year: y })}
                         </option>
                       ))}
                     </select>
@@ -390,7 +396,7 @@ export default function Gallery() {
                   {weeks.length > 0 && (
                     <select
                       className="gallery-select"
-                      aria-label="Lọc theo tuần"
+                      aria-label={t("Lọc theo tuần")}
                       value={week}
                       onChange={(e) => {
                         setWeek(e.target.value);
@@ -398,7 +404,7 @@ export default function Gallery() {
                         setCurrentPage(1);
                       }}
                     >
-                      <option value="">Mọi tuần</option>
+                      <option value="">{t("Mọi tuần")}</option>
                       {weeks.map(([key, label]) => (
                         <option key={key} value={key}>
                           {label}
@@ -410,14 +416,14 @@ export default function Gallery() {
                   {programs.length > 0 && (
                     <select
                       className="gallery-select"
-                      aria-label="Lọc theo chương trình"
+                      aria-label={t("Lọc theo chương trình")}
                       value={program}
                       onChange={(e) => {
                         setProgram(e.target.value);
                         setCurrentPage(1);
                       }}
                     >
-                      <option value="">Mọi chương trình</option>
+                      <option value="">{t("Mọi chương trình")}</option>
                       {programs.map((name) => (
                         <option key={name} value={name}>
                           {name}
@@ -428,14 +434,14 @@ export default function Gallery() {
 
                   {hasActiveFilters && (
                     <button type="button" className="chip" onClick={onResetFilters}>
-                      <PiX aria-hidden="true" /> Xóa bộ lọc
+                      <PiX aria-hidden="true" /> {t("Xóa bộ lọc")}
                     </button>
                   )}
                 </div>
               )}
 
               {tags.length > 0 && (
-                <div className="chip-row album-row" role="group" aria-label="Lọc theo tag">
+                <div className="chip-row album-row" role="group" aria-label={t("Lọc theo tag")}>
                   {["", ...tags].map((name) => (
                     <button
                       key={name || "all-tags"}
@@ -447,19 +453,19 @@ export default function Gallery() {
                       }}
                       aria-pressed={tag === name}
                     >
-                      {name ? `#${name}` : "Mọi chủ đề"}
+                      {name ? `#${name}` : t("Mọi chủ đề")}
                     </button>
                   ))}
                 </div>
               )}
 
               <p className="gallery-meta">
-                Hiển thị{" "}
-                <strong>
-                  {totalCount > 0 ? startIndex + 1 : 0}–{endIndex}
-                </strong>{" "}
-                trên tổng số <strong>{totalCount}</strong> ảnh
-                {hasActiveFilters && ` (lọc từ ${images.length} ảnh)`}
+                {t("Hiển thị {from}–{to} trên tổng số {total} ảnh", {
+                  from: totalCount > 0 ? startIndex + 1 : 0,
+                  to: endIndex,
+                  total: totalCount,
+                })}
+                {hasActiveFilters && ` ${t("(lọc từ {count} ảnh)", { count: images.length })}`}
               </p>
 
               {currentImages.length === 0 ? (
@@ -467,13 +473,13 @@ export default function Gallery() {
                   icon="search"
                   variant="search"
                   compact
-                  title="Không tìm thấy khoảnh khắc phù hợp"
+                  title={t("Không tìm thấy khoảnh khắc phù hợp")}
                   description={
                     searchQuery.trim()
-                      ? `Không có ảnh nào khớp với từ khóa "${searchQuery.trim()}" cùng bộ lọc hiện tại.`
-                      : "Không có ảnh nào khớp với bộ lọc bạn đã chọn."
+                      ? t('Không có ảnh nào khớp với từ khóa "{query}" cùng bộ lọc hiện tại.', { query: searchQuery.trim() })
+                      : t("Không có ảnh nào khớp với bộ lọc bạn đã chọn.")
                   }
-                  action={{ label: "Xóa bộ lọc", onClick: onResetFilters }}
+                  action={{ label: t("Xóa bộ lọc"), onClick: onResetFilters }}
                 />
               ) : groups ? (
                 <div className="gallery-groups">
@@ -481,7 +487,7 @@ export default function Gallery() {
                     <section key={group.key} className="gallery-group">
                       <header className="gallery-group-head">
                         <h2>{group.label}</h2>
-                        <span>{group.items.length} ảnh</span>
+                        <span>{t("{count} ảnh", { count: group.items.length })}</span>
                       </header>
                       <div className="gallery-grid">
                         {group.items.map(({ image, index }, i) => renderTile(image, i, index))}
@@ -496,7 +502,7 @@ export default function Gallery() {
               )}
 
               {totalPages > 1 && (
-                <nav className="pagination" aria-label="Phân trang">
+                <nav className="pagination" aria-label={t("Phân trang")}>
                   <button
                     className="chip"
                     onClick={() => handlePageChange(validPage - 1)}
@@ -504,7 +510,7 @@ export default function Gallery() {
                     type="button"
                   >
                     <PiCaretLeft aria-hidden="true" />
-                    <span>Trước</span>
+                    <span>{t("Trước")}</span>
                   </button>
                   {getPageNumbers().map((p, index) =>
                     p === "..." ? (
@@ -529,7 +535,7 @@ export default function Gallery() {
                     disabled={validPage === totalPages}
                     type="button"
                   >
-                    <span>Sau</span>
+                    <span>{t("Sau")}</span>
                     <PiCaretRight aria-hidden="true" />
                   </button>
                 </nav>

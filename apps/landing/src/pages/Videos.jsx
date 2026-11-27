@@ -8,6 +8,7 @@ import ShareBar from "../components/ShareBar.jsx";
 import { formatNewsDate } from "../lib/news.js";
 import { useSiteContent } from "../lib/siteContent.js";
 
+import { t } from "../lib/i18n.js";
 export default function Videos() {
   const content = useSiteContent();
   const page = content.videosPage || {};
@@ -57,8 +58,8 @@ export default function Videos() {
   return (
     <>
       <PageHero
-        title={page.pageTitle || "Thư viện Video"}
-        lead={page.pageLead || "Những khoảnh khắc thờ phượng, lời chứng và sinh hoạt của Ban Thanh Niên HTTL Sài Gòn."}
+        title={page.pageTitle || t("Thư viện Video")}
+        lead={page.pageLead || t("Những khoảnh khắc thờ phượng, lời chứng và sinh hoạt của Ban Thanh Niên HTTL Sài Gòn.")}
         image={page.pageImage}
         theme={page.pageHeroTheme}
       />
@@ -66,7 +67,7 @@ export default function Videos() {
       <section className="section wrap">
         {videos.length > 0 && (
           <div className="video-filter-bar">
-            <div className="video-filter-chips" role="tablist" aria-label="Lọc theo chuyên mục">
+            <div className="video-filter-chips" role="tablist" aria-label={t("Lọc theo chuyên mục")}>
               {categories.map((cat) => (
                 <button
                   key={cat}
@@ -74,7 +75,7 @@ export default function Videos() {
                   className={`tag-pill${activeCategory === cat ? " is-active" : ""}`}
                   onClick={() => setActiveCategory(cat)}
                 >
-                  {cat}
+                  {cat === "Tất cả" ? t("Tất cả") : cat}
                 </button>
               ))}
             </div>
@@ -84,7 +85,7 @@ export default function Videos() {
               <input
                 type="search"
                 className="news-search-input"
-                placeholder="Tìm video…"
+                placeholder={t("Tìm video…")}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
@@ -95,12 +96,12 @@ export default function Videos() {
         {filtered.length === 0 ? (
           <EmptyState
             icon="sermon"
-            eyebrow="Thư viện Video"
-            title={videos.length === 0 ? "Chưa có video nào được đăng tải" : "Không tìm thấy video phù hợp"}
+            eyebrow={t("Thư viện Video")}
+            title={videos.length === 0 ? t("Chưa có video nào được đăng tải") : t("Không tìm thấy video phù hợp")}
             description={
               videos.length === 0
-                ? "Ban Điều Hành sẽ cập nhật các video thờ phượng, lời chứng và dã ngoại tại đây sớm nhất."
-                : "Thử chọn chuyên mục khác hoặc xóa từ khóa tìm kiếm."
+                ? t("Ban Điều Hành sẽ cập nhật các video thờ phượng, lời chứng và dã ngoại tại đây sớm nhất.")
+                : t("Thử chọn chuyên mục khác hoặc xóa từ khóa tìm kiếm.")
             }
           />
         ) : (
@@ -113,7 +114,7 @@ export default function Videos() {
                   <Link
                     to={detailPath}
                     className="video-stage video-poster-link"
-                    aria-label={`Xem toàn trang video ${item.title}`}
+                    aria-label={t("Xem toàn trang video {title}", { title: item.title })}
                   >
                     {item.embed.thumbnailUrl ? (
                       <div className="video-poster-btn">
@@ -157,7 +158,7 @@ export default function Videos() {
                         description={item.description}
                       />
                       <Link to={detailPath} className="video-card-open">
-                        Xem toàn trang <PiArrowRight size={15} />
+                        {t("Xem toàn trang")} <PiArrowRight size={15} />
                       </Link>
                     </div>
                   </div>

@@ -13,6 +13,7 @@ import ShareBar from "../components/ShareBar.jsx";
 import { formatNewsDate } from "../lib/news.js";
 import { useSiteContent } from "../lib/siteContent.js";
 
+import { t, getLang } from "../lib/i18n.js";
 export default function VideoDetail() {
   const { videoId } = useParams();
   const content = useSiteContent();
@@ -47,14 +48,14 @@ export default function VideoDetail() {
         )
         .slice(0, 3)
     : [];
-  const siteTitle = content.general?.seoTitle || "Ban Thanh Niên HTTL Sài Gòn";
+  const siteTitle = content.general?.seoTitle || t("Ban Thanh Niên HTTL Sài Gòn");
 
   useEffect(() => {
     document.title = video ? `${video.title} — Video — ${siteTitle}` : `Video — ${siteTitle}`;
     return () => {
       document.title = siteTitle;
     };
-  }, [video, siteTitle]);
+  }, [video, siteTitle, getLang()]);
 
   const shareUrl = typeof window !== "undefined" ? window.location.href : "";
 
@@ -64,9 +65,9 @@ export default function VideoDetail() {
         <EmptyState
           icon="sermon"
           eyebrow="Video"
-          title="Không tìm thấy video này"
-          description="Video có thể đã được ẩn hoặc đường dẫn không còn tồn tại."
-          action={{ label: "Xem tất cả video", to: "/video", icon: "back" }}
+          title={t("Không tìm thấy video này")}
+          description={t("Video có thể đã được ẩn hoặc đường dẫn không còn tồn tại.")}
+          action={{ label: t("Xem tất cả video"), to: "/video", icon: "back" }}
         />
       </main>
     );
@@ -80,7 +81,7 @@ export default function VideoDetail() {
       <div className="video-detail-top">
         <Link to="/video" className="chip">
           <PiArrowLeft aria-hidden="true" />
-          <span>Tất cả Video</span>
+          <span>{t("Tất cả Video")}</span>
         </Link>
       </div>
 
@@ -100,7 +101,7 @@ export default function VideoDetail() {
           rel="noopener noreferrer"
           className="chip video-ext-link"
         >
-          <span>Mở trên {video.embed.platformLabel}</span>
+          <span>{t("Mở trên {platform}", { platform: video.embed.platformLabel })}</span>
           <PiArrowUpRight size={14} aria-hidden="true" />
         </a>
       </p>
@@ -118,12 +119,13 @@ export default function VideoDetail() {
               <span>{dateLabel}</span>
             </span>
           )}
+          {getLang() === "en" && <span className="lang-note">{t("Nội dung bằng tiếng Việt")}</span>}
         </div>
 
         <h1 className="video-detail-title">{video.title}</h1>
 
         <div className="video-detail-desc">
-          {video.description ? video.description : "Video được chia sẻ bởi Ban Thanh Niên HTTL Sài Gòn."}
+          {video.description ? video.description : t("Video được chia sẻ bởi Ban Thanh Niên HTTL Sài Gòn.")}
         </div>
 
         <div className="video-detail-share">
@@ -131,14 +133,14 @@ export default function VideoDetail() {
             url={shareUrl}
             title={video.title}
             description={video.description}
-            label="Chia sẻ video này"
+            label={t("Chia sẻ video này")}
           />
         </div>
       </article>
 
       {related.length > 0 && (
         <section className="video-related-section" aria-labelledby="related-videos-title">
-          <h2 id="related-videos-title">Video khác từ Ban Thanh Niên</h2>
+          <h2 id="related-videos-title">{t("Video khác từ Ban Thanh Niên")}</h2>
           <div className="video-related-grid">
             {related.map((item) => (
               <Link key={item.id} to={`/video/${item.id}`} className="video-public-card video-related-card">
@@ -175,7 +177,7 @@ export default function VideoDetail() {
             ))}
           </div>
           <div className="related-links">
-            <Link to="/bai-giang" className="chip">Bài giảng</Link>
+            <Link to="/bai-giang" className="chip">{t("Bài giảng")}</Link>
           </div>
         </section>
       )}

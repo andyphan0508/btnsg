@@ -6109,3 +6109,55 @@ img.media-tile:not([data-loaded]) {
   gap: 8px;
   margin-top: 20px;
 }
+
+/* Nút đổi ngôn ngữ VI/EN */
+.icon-btn.lang-btn {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.icon-btn.lang-btn:hover {
+  rotate: none;
+}
+
+.bnav-lang {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.7rem 0 0.2rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.bnav-lang-pills {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.bnav-lang-pill {
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.bnav-lang-pill.active {
+  background: var(--accent-btn);
+  border-color: var(--accent-btn);
+  color: var(--ink-on-sun);
+}
+
+/* Ghi chú nhỏ: nội dung người dùng đăng vẫn bằng tiếng Việt khi xem bản tiếng Anh */
+.lang-note {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  border: 1px dashed var(--line-2);
+  color: var(--text-muted, var(--text));
+  opacity: 0.75;
+  font-size: 0.78rem;
+}

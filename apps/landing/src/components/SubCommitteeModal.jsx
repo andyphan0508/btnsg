@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { useScrollLock } from "../lib/scroll.js";
 import { iconFor } from "../lib/icons.js";
 
+import { t } from "../lib/i18n.js";
 /** Modal kính hiển thị chi tiết một tiểu ban. */
 export default function SubCommitteeModal({ committee, onClose }) {
   const isOpen = Boolean(committee);
@@ -42,7 +43,7 @@ export default function SubCommitteeModal({ committee, onClose }) {
             exit={{ scale: 0.94, opacity: 0, y: 12 }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
           >
-            <button className="icon-btn modal-close" onClick={onClose} aria-label="Đóng" type="button">
+            <button className="icon-btn modal-close" onClick={onClose} aria-label={t("Đóng")} type="button">
               <PiX />
             </button>
             <span className="modal-icon" aria-hidden="true">

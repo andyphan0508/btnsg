@@ -6,6 +6,7 @@ import { mapLinks } from "../lib/map.js";
 import { Rich } from "../lib/rich.jsx";
 import { openContactPanel } from "../lib/contact.js";
 
+import { t } from "../lib/i18n.js";
 export default function Contact() {
   const { contactPage, contacts, links, church } = content;
   const map = mapLinks(church);
@@ -56,7 +57,7 @@ export default function Contact() {
                 </ul>
                 <button type="button" className="btn btn-sun btn-sm" onClick={openContactPanel}>
                   <PiChatCircleDots aria-hidden="true" />
-                  Gửi lời nhắn cho Ban
+                  {t("Gửi lời nhắn cho Ban")}
                 </button>
               </div>
             </article>
@@ -65,7 +66,7 @@ export default function Contact() {
           <div className="map-card glass sfx-rise" style={{ "--i": 1 }}>
             <div className="map-frame">
               <iframe
-                title={`Bản đồ ${church.name} — ${church.address}`}
+                title={t("Bản đồ {name} — {address}", { name: church.name, address: church.address })}
                 src={map.embed}
                 loading="lazy"
                 allowFullScreen
@@ -78,7 +79,7 @@ export default function Contact() {
                 <span>{church.address}</span>
               </div>
               <a className="btn btn-sun" href={map.directions} target="_blank" rel="noopener noreferrer">
-                Chỉ đường
+                {t("Chỉ đường")}
                 <span className="btn-icon">
                   <PiArrowUpRight />
                 </span>

@@ -14,10 +14,12 @@ import {
 import { motion, AnimatePresence } from "motion/react";
 import { bottomNav, sheetNav } from "../lib/nav.js";
 import { content } from "../lib/siteContent.js";
+import { extProps } from "../lib/links.js";
 import { useTheme } from "../lib/theme.js";
 import { useScrollLock } from "../lib/scroll.js";
 import logoImg from "../assets/logobtnsg.webp";
 
+import { t, getLang, setLang } from "../lib/i18n.js";
 const ICONS = {
   home: PiHouse,
   calendar: PiCalendarDots,
@@ -66,7 +68,7 @@ export default function BottomNav() {
         className={({ isActive }) => `bnav-item${isActive ? " active" : ""}`}
       >
         <Icon className="bnav-icon" />
-        <span>{item.label}</span>
+        <span>{t(item.label)}</span>
       </NavLink>
     );
   };
@@ -92,7 +94,7 @@ export default function BottomNav() {
             className="bnav-sheet glass is-solid"
             role="dialog"
             aria-modal="true"
-            aria-label="Menu Ban Thanh Niên"
+            aria-label={t("Menu Ban Thanh Niên")}
             initial={{ y: "110%" }}
             animate={{ y: 0 }}
             exit={{ y: "110%" }}
@@ -113,7 +115,7 @@ export default function BottomNav() {
                 type="button"
                 className="icon-btn"
                 onClick={() => setSheetOpen(false)}
-                aria-label="Đóng menu"
+                aria-label={t("Đóng menu")}
               >
                 <PiX />
               </button>
@@ -127,18 +129,38 @@ export default function BottomNav() {
                   className={({ isActive }) => `bnav-link${isActive ? " active" : ""}`}
                 >
                   <span>
-                    <strong>{item.label}</strong>
-                    <small>{item.desc}</small>
+                    <strong>{t(item.label)}</strong>
+                    <small>{t(item.desc)}</small>
                   </span>
                   <PiCaretRight aria-hidden="true" />
                 </NavLink>
               ))}
             </div>
 
+            <div className="bnav-lang" role="group" aria-label={t("Ngôn ngữ / Language")}>
+              <span>{t("Ngôn ngữ / Language")}</span>
+              <div className="bnav-lang-pills">
+                {[
+                  ["vi", "Tiếng Việt"],
+                  ["en", "English"],
+                ].map(([code, label]) => (
+                  <button
+                    key={code}
+                    type="button"
+                    className={`bnav-lang-pill${getLang() === code ? " active" : ""}`}
+                    aria-pressed={getLang() === code}
+                    onClick={() => setLang(code)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <div className="bnav-sheet-foot">
               <button type="button" className="bnav-action" onClick={toggleTheme}>
                 {theme === "light" ? <PiMoon /> : <PiSun />}
-                <span>{theme === "light" ? "Chế độ tối" : "Chế độ sáng"}</span>
+                <span>{theme === "light" ? t("Chế độ tối") : t("Chế độ sáng")}</span>
               </button>
               <a
                 className="bnav-action"
@@ -146,14 +168,14 @@ export default function BottomNav() {
                 {...extProps(general.facebook)}
               >
                 <PiFacebookLogo />
-                <span>Fanpage</span>
+                <span>{t("Fanpage")}</span>
               </a>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      <nav className="bottom-nav glass is-solid" aria-label="Điều hướng nhanh">
+      <nav className="bottom-nav glass is-solid" aria-label={t("Điều hướng nhanh")}>
         <div className="bnav-side">{barItems.slice(0, 2).map(renderItem)}</div>
 
         <button
@@ -161,7 +183,7 @@ export default function BottomNav() {
           className={`bnav-logo${sheetOpen ? " is-open" : ""}`}
           onClick={() => setSheetOpen((o) => !o)}
           aria-expanded={sheetOpen}
-          aria-label={sheetOpen ? "Đóng menu" : "Mở menu Ban Thanh Niên"}
+          aria-label={sheetOpen ? t("Đóng menu") : t("Mở menu Ban Thanh Niên")}
         >
           <img src={logoImg} alt="" />
         </button>

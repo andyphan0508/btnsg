@@ -11,6 +11,7 @@ import {
   unsubscribeFromPush,
 } from "../lib/push.js";
 
+import { t } from "../lib/i18n.js";
 /**
  * Nút bật/tắt nhận thông báo — đặt ở footer để người đã đăng ký
  * luôn có chỗ thay đổi lựa chọn.
@@ -39,11 +40,11 @@ export default function PushToggle() {
       if (subscribed) {
         await unsubscribeFromPush();
         setSubscribed(false);
-        setMessage("Đã tắt thông báo.");
+        setMessage(t("Đã tắt thông báo."));
       } else {
         if (needsIosHomeScreenInstall()) {
           setMessage(
-            'Trên iPhone/iPad: bấm nút Chia sẻ → "Thêm vào MH chính", mở web từ biểu tượng đó rồi bật lại.',
+            t('Trên iPhone/iPad: bấm nút Chia sẻ → "Thêm vào MH chính", mở web từ biểu tượng đó rồi bật lại.'),
           );
           setBusy(false);
           return;
@@ -51,16 +52,16 @@ export default function PushToggle() {
         const result = await subscribeToPush();
         if (result.ok) {
           setSubscribed(true);
-          setMessage("Đã bật thông báo.");
+          setMessage(t("Đã bật thông báo."));
         } else if (result.reason === "denied") {
           setPermissionState("denied");
-          setMessage("Bạn đã chặn thông báo — hãy bật lại trong cài đặt trình duyệt.");
+          setMessage(t("Bạn đã chặn thông báo — hãy bật lại trong cài đặt trình duyệt."));
         } else {
-          setMessage(result.reason || "Chưa bật được, vui lòng thử lại sau.");
+          setMessage(result.reason || t("Chưa bật được, vui lòng thử lại sau."));
         }
       }
     } catch {
-      setMessage("Có lỗi xảy ra, vui lòng thử lại.");
+      setMessage(t("Có lỗi xảy ra, vui lòng thử lại."));
     } finally {
       setBusy(false);
       setTimeout(() => setMessage(null), 6000);
@@ -76,21 +77,21 @@ export default function PushToggle() {
         disabled={busy || permission === "denied"}
         title={
           permission === "denied"
-            ? "Thông báo đang bị chặn trong cài đặt trình duyệt"
+            ? t("Thông báo đang bị chặn trong cài đặt trình duyệt")
             : subscribed
-              ? "Tắt nhận thông báo"
-              : "Bật nhận thông báo tin tức & lịch sinh hoạt"
+              ? t("Tắt nhận thông báo")
+              : t("Bật nhận thông báo tin tức & lịch sinh hoạt")
         }
       >
         {subscribed ? <PiBellRinging aria-hidden="true" /> : <PiBell aria-hidden="true" />}
         <span>
           {busy
-            ? "Đang xử lý…"
+            ? t("Đang xử lý…")
             : permission === "denied"
-              ? "Thông báo bị chặn"
+              ? t("Thông báo bị chặn")
               : subscribed
-                ? "Đang nhận thông báo"
-                : "Nhận thông báo"}
+                ? t("Đang nhận thông báo")
+                : t("Nhận thông báo")}
         </span>
       </button>
       {message && <span className="push-toggle-msg">{message}</span>}

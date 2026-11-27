@@ -2,6 +2,7 @@ import { content } from "../lib/siteContent.js";
 import { Rich } from "../lib/rich.jsx";
 import EmptyState from "./EmptyState.jsx";
 
+import { t } from "../lib/i18n.js";
 /** Chữ cái đầu của tên gọi (từ cuối trong họ tên tiếng Việt). */
 const initial = (name) => name.trim().split(/\s+/).pop()?.charAt(0) ?? "";
 
@@ -25,8 +26,8 @@ export default function Board() {
           <EmptyState
             icon="default"
             compact
-            title="Chưa cập nhật danh sách Ban Điều Hành"
-            description="Thông tin các thành viên Ban Điều Hành sẽ sớm được cập nhật tại đây."
+            title={t("Chưa cập nhật danh sách Ban Điều Hành")}
+            description={t("Thông tin các thành viên Ban Điều Hành sẽ sớm được cập nhật tại đây.")}
           />
         ) : (
           <div className="board">

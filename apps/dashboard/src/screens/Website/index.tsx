@@ -9,7 +9,7 @@ import LoadingState from '../../ui/LoadingState';
 import { useDialog } from '../../ui/DialogProvider';
 import Modal from '../../ui/Modal';
 import PreviewFrame from './components/PreviewFrame';
-import SectionEditor from './components/SectionEditor';
+import SectionEditor, { type EditLang } from './components/SectionEditor';
 
 const sameValue = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -20,6 +20,7 @@ const WebsiteScreen = () => {
   const [savedContent, setSavedContent] = useState<SiteContent | null>(null);
   const [draftContent, setDraftContent] = useState<SiteContent | null>(null);
   const [activePageId, setActivePageId] = useState<string>(SITE_PAGES[0].id);
+  const [editLang, setEditLang] = useState<EditLang>('vi');
   const [isLoadingContent, setIsLoadingContent] = useState<boolean>(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState<boolean>(false);
@@ -184,12 +185,28 @@ const WebsiteScreen = () => {
             ))}
           </div>
 
+          <div className="website-lang" role="group" aria-label="Ngôn ngữ đang sửa">
+            <span className="cell-muted">Đang sửa bản:</span>
+            <div className="segmented">
+              <button type="button" className={editLang === 'vi' ? 'active' : undefined} onClick={() => setEditLang('vi')}>
+                Tiếng Việt
+              </button>
+              <button type="button" className={editLang === 'en' ? 'active' : undefined} onClick={() => setEditLang('en')}>
+                English
+              </button>
+            </div>
+            {editLang === 'en' && (
+              <span className="cell-muted">Chỉ hiện ô chữ — ảnh, link và tuỳ chọn dùng chung cho cả hai ngôn ngữ.</span>
+            )}
+          </div>
+
           <div className="website-workspace">
             <div className="website-editors">
               {activePage.sections.map((section) => (
                 <SectionEditor
                   key={section.key}
                   section={section}
+                  lang={editLang}
                   value={draftContent[section.key]}
                   isDirty={dirtyKeys.has(section.key)}
                   onChange={(value) => handleSectionChange(section.key, value)}
@@ -197,7 +214,7 @@ const WebsiteScreen = () => {
                 />
               ))}
             </div>
-            <PreviewFrame path={activePage.path} content={cleanDraft} />
+            <PreviewFrame path={activePage.path} lang={editLang} content={cleanDraft} />
           </div>
         </>
       )}

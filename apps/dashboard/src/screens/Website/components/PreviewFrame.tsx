@@ -5,6 +5,7 @@ import { LANDING_URL } from '../../../api/siteContentApi';
 type PreviewFrameProps = {
   /** Trang landing đang xem trước, vd "/gioi-thieu". */
   path: string;
+  lang: 'vi' | 'en';
   content: SiteContent;
 };
 
@@ -16,7 +17,7 @@ const HANDSHAKE_TIMEOUT_MS = 6000;
  * Landing thật trong iframe (?preview=1). Landing báo "btnsg:ready" → gửi bản nháp qua postMessage;
  * mỗi lần sửa gửi lại (gộp các phím gõ liên tiếp). Chỉ trao đổi đúng origin hai bên.
  */
-const PreviewFrame = ({ path, content }: PreviewFrameProps) => {
+const PreviewFrame = ({ path, lang, content }: PreviewFrameProps) => {
   const frameRef = useRef<HTMLIFrameElement>(null);
   const contentRef = useRef(content);
   contentRef.current = content;
@@ -43,7 +44,7 @@ const PreviewFrame = ({ path, content }: PreviewFrameProps) => {
     setIsSlow(false);
     const timer = setTimeout(() => setIsSlow(true), HANDSHAKE_TIMEOUT_MS);
     return () => clearTimeout(timer);
-  }, [path]);
+  }, [path, lang]);
 
   useEffect(() => {
     if (!isReady) return;
@@ -71,7 +72,12 @@ const PreviewFrame = ({ path, content }: PreviewFrameProps) => {
           Mở trang thật ↗
         </a>
       </div>
-      <iframe ref={frameRef} key={path} title="Xem trước trang landing" src={`${LANDING_URL}${path}?preview=1`} />
+      <iframe
+        ref={frameRef}
+        key={`${path}-${lang}`}
+        title="Xem trước trang landing"
+        src={`${LANDING_URL}${path}?preview=1&lang=${lang}`}
+      />
       {!isReady && isSlow && (
         <p className="website-hint">
           Khung chưa nhận bản nháp. Kiểm tra trên project landing: biến <code>VITE_ADMIN_ORIGIN</code> phải là{' '}

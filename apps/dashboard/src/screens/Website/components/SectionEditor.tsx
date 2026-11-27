@@ -1,10 +1,14 @@
 import { useState } from 'react';
-import { blankSiteItem, type SiteRecord, type SiteSection } from '@btnsg/shared';
+import { blankSiteItem, enKey, isTranslatable, translateVi, type SiteField, type SiteRecord, type SiteSection } from '@btnsg/shared';
 import { useDialog } from '../../../ui/DialogProvider';
 import FieldInput from './FieldInput';
 
+export type EditLang = 'vi' | 'en';
+
 type SectionEditorProps = {
   section: SiteSection;
+  /** 'en' → chỉ hiện ô chữ, sửa bản tiếng Anh (`<ô>_en`); ảnh/link/tuỳ chọn dùng chung hai ngôn ngữ. */
+  lang: EditLang;
   value: SiteRecord | SiteRecord[];
   isDirty: boolean;
   onChange: (value: SiteRecord | SiteRecord[]) => void;
@@ -13,27 +17,56 @@ type SectionEditorProps = {
 
 type RecordFieldsProps = {
   section: SiteSection;
+  lang: EditLang;
   record: SiteRecord;
   onChange: (record: SiteRecord) => void;
   onOpenMomentsPicker?: (onPicked: (url: string) => void) => void;
 };
 
-const RecordFields = ({ section, record, onChange, onOpenMomentsPicker }: RecordFieldsProps) => (
-  <div className="form-grid">
-    {section.fields.map((field) => (
-      <FieldInput
-        key={field.name}
-        field={field}
-        value={record[field.name]}
-        onChange={(fieldValue) => onChange({ ...record, [field.name]: fieldValue })}
-        onOpenMomentsPicker={onOpenMomentsPicker}
-      />
-    ))}
-  </div>
-);
+const plain = (value: unknown) =>
+  (Array.isArray(value) ? value.join(' / ') : String(value ?? '')).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+
+const shorten = (text: string) => (text.length > 140 ? `${text.slice(0, 140)}…` : text);
+
+/** Ô tiếng Anh: sửa `<ô>_en`, kèm câu Việt gốc và bản dịch sẵn (dùng khi để trống). */
+const englishField = (field: SiteField, vi: unknown): SiteField => {
+  const viText = plain(vi);
+  const ready = Array.isArray(vi)
+    ? vi.every((line) => translateVi(String(line)))
+    : typeof vi === 'string' && vi !== '' && Boolean(translateVi(vi));
+  const fallback = !viText
+    ? 'Bản Việt đang trống.'
+    : ready
+      ? `Để trống = dùng bản dịch sẵn: “${shorten(plain(Array.isArray(vi) ? vi.map((line) => translateVi(String(line))) : translateVi(String(vi))))}”`
+      : 'Chưa có bản dịch sẵn — để trống thì trang tiếng Anh hiện câu tiếng Việt.';
+  return {
+    ...field,
+    name: enKey(field.name),
+    label: `${field.label} (English)`,
+    hint: `Tiếng Việt: “${shorten(viText) || '—'}”. ${fallback}`,
+  };
+};
+
+const RecordFields = ({ section, lang, record, onChange, onOpenMomentsPicker }: RecordFieldsProps) => {
+  const fields = lang === 'en' ? section.fields.filter(isTranslatable).map((field) => englishField(field, record[field.name])) : section.fields;
+  if (fields.length === 0) return <p className="website-hint">Mục này chỉ có ảnh / link / tuỳ chọn — dùng chung cho cả hai ngôn ngữ.</p>;
+  return (
+    <div className="form-grid">
+      {fields.map((field) => (
+        <FieldInput
+          key={field.name}
+          field={field}
+          value={record[field.name]}
+          onChange={(fieldValue) => onChange({ ...record, [field.name]: fieldValue })}
+          onOpenMomentsPicker={onOpenMomentsPicker}
+        />
+      ))}
+    </div>
+  );
+};
 
 /** Một khối nội dung landing: form các ô, hoặc danh sách mục thêm / xoá / đổi thứ tự được. */
-const SectionEditor = ({ section, value, isDirty, onChange, onOpenMomentsPicker }: SectionEditorProps) => {
+const SectionEditor = ({ section, lang, value, isDirty, onChange, onOpenMomentsPicker }: SectionEditorProps) => {
   const { confirm } = useDialog();
   // Mục vừa thêm mở sẵn để gõ ngay; các mục khác gập lại cho gọn.
   const [lastAddedIndex, setLastAddedIndex] = useState<number | null>(null);
@@ -91,7 +124,7 @@ const SectionEditor = ({ section, value, isDirty, onChange, onOpenMomentsPicker 
       </header>
 
       {!section.list ? (
-        <RecordFields section={section} record={value as SiteRecord} onChange={onChange} onOpenMomentsPicker={onOpenMomentsPicker} />
+        <RecordFields section={section} lang={lang} record={value as SiteRecord} onChange={onChange} onOpenMomentsPicker={onOpenMomentsPicker} />
       ) : (
         <div className="website-items">
           {items.map((item, index) => (
@@ -118,7 +151,7 @@ const SectionEditor = ({ section, value, isDirty, onChange, onOpenMomentsPicker 
                   </button>
                 </span>
               </summary>
-              <RecordFields section={section} record={item} onChange={(next) => updateItem(index, next)} onOpenMomentsPicker={onOpenMomentsPicker} />
+              <RecordFields section={section} lang={lang} record={item} onChange={(next) => updateItem(index, next)} onOpenMomentsPicker={onOpenMomentsPicker} />
             </details>
           ))}
           <button type="button" className="btn btn-outline btn-sm" onClick={addItem}>

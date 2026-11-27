@@ -1204,6 +1204,7 @@ a:focus-visible, .btn:focus-visible, button:focus-visible, input:focus-visible, 
 
 /* ---------- Website (nội dung landing) ---------- */
 .website-tabs { flex-wrap: wrap; margin-bottom: 18px; }
+.website-lang { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 16px; }
 .website-workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 42%); gap: 18px; align-items: start; }
 .website-editors { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .website-section-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 16px; }

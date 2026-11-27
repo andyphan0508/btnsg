@@ -19,7 +19,8 @@ const save = (value) => {
 const initialLang = () => {
   const fromUrl = new URLSearchParams(window.location.search).get("lang");
   if (fromUrl === "en" || fromUrl === "vi") {
-    save(fromUrl);
+    // Khung xem trước trong dashboard không ghi đè lựa chọn ngôn ngữ của trình duyệt.
+    if (window.parent === window) save(fromUrl);
     return fromUrl;
   }
   try {

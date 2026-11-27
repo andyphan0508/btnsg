@@ -4,15 +4,21 @@
 // Lỗi mạng / chạy dev không có API → bản cache lần trước → giá trị mặc định (@btnsg/shared).
 
 import { useSyncExternalStore } from "react";
-import { mergeSiteContent, toSiteImageUrl } from "@btnsg/shared";
+import { localizeSiteContent, mergeSiteContent, toSiteImageUrl, translateVi } from "@btnsg/shared";
+import { getLang, onLangChange } from "./i18n.js";
 import groupPhoto from "../assets/background.webp";
 
 const CACHE_KEY = "btnsg-site-content";
 /** Lượt đầu (chưa có bản lưu trên máy): chờ API tối đa bấy nhiêu ms rồi vẽ bằng mặc định. */
 const FIRST_VISIT_WAIT_MS = 1500;
 
+/** Nội dung gốc (tiếng Việt + ô _en) lần áp dụng gần nhất — đổi ngôn ngữ thì dựng lại từ đây. */
+let lastSaved = {};
+
+const build = (saved) => localizeSiteContent(mergeSiteContent(saved), getLang(), translateVi);
+
 /** Nội dung đang hiển thị — component đọc trực tiếp `content.<mục>.<ô>` khi render. */
-export const content = mergeSiteContent({});
+export const content = build({});
 
 let version = 0;
 const listeners = new Set();
@@ -34,12 +40,15 @@ const writeCache = (saved) => {
 };
 
 export function applySiteContent(saved) {
-  Object.assign(content, mergeSiteContent(saved));
+  lastSaved = saved ?? {};
+  Object.assign(content, build(lastSaved));
   document.title = content.general.seoTitle;
   document.querySelector('meta[name="description"]')?.setAttribute("content", content.general.seoDescription);
   version += 1;
   listeners.forEach((notify) => notify());
 }
+
+onLangChange(() => applySiteContent(lastSaved));
 
 /** Gọi ở App: nội dung đổi (xem trước từ dashboard) → cả cây vẽ lại. */
 export function useSiteContent() {

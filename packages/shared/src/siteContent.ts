@@ -890,11 +890,60 @@ const normalizeValue = (spec: SiteField, value: unknown, fallback: unknown): unk
   }
 };
 
+/* ---------- Tiếng Anh ----------
+ * Ô chữ (text/textarea/rich/lines, không phải ô chọn) có thể có bản tiếng Anh lưu cạnh bản Việt
+ * dưới tên `<ô>_en`. Chưa nhập bản Anh → landing tra bảng dịch theo câu tiếng Việt (translations.ts);
+ * câu Việt đã sửa mà chưa dịch lại thì hiện tiếng Việt, không hiện bản dịch cũ lệch nghĩa. */
+
+export const enKey = (name: string): string => `${name}_en`;
+
+export const isTranslatable = (spec: SiteField): boolean =>
+  !spec.options && (spec.type === 'text' || spec.type === 'textarea' || spec.type === 'rich' || spec.type === 'lines');
+
+const isFilled = (value: unknown): boolean => (Array.isArray(value) ? value.length > 0 : value != null && value !== '');
+
 const normalizeRecord = (section: SiteSection, value: unknown, base: SiteRecord): SiteRecord => {
   const source = isRecord(value) ? value : {};
   const record: SiteRecord = {};
-  for (const spec of section.fields) record[spec.name] = normalizeValue(spec, source[spec.name], base[spec.name]);
+  for (const spec of section.fields) {
+    record[spec.name] = normalizeValue(spec, source[spec.name], base[spec.name]);
+    if (!isTranslatable(spec)) continue;
+    const en = normalizeValue(spec, source[enKey(spec.name)], base[enKey(spec.name)]);
+    if (isFilled(en)) record[enKey(spec.name)] = en;
+  }
   return record;
+};
+
+/**
+ * Bản hiển thị theo ngôn ngữ: 'en' → mỗi ô chữ lấy `<ô>_en`, không có thì tra `translate(câu Việt)`,
+ * không có nữa thì giữ tiếng Việt. 'vi' → trả nguyên.
+ */
+export const localizeSiteContent = (
+  content: SiteContent,
+  lang: 'vi' | 'en',
+  translate: (vi: string) => string | undefined,
+): SiteContent => {
+  if (lang === 'vi') return content;
+  const localizeRecord = (section: SiteSection, record: SiteRecord): SiteRecord => {
+    const out: SiteRecord = { ...record };
+    for (const spec of section.fields) {
+      if (!isTranslatable(spec)) continue;
+      const en = record[enKey(spec.name)];
+      const vi = record[spec.name];
+      if (isFilled(en)) out[spec.name] = en;
+      else if (Array.isArray(vi)) out[spec.name] = vi.map((line) => translate(String(line)) ?? line);
+      else if (typeof vi === 'string' && vi) out[spec.name] = translate(vi) ?? vi;
+    }
+    return out;
+  };
+  const localized: SiteContent = {};
+  for (const section of SITE_SECTIONS) {
+    const value = content[section.key];
+    localized[section.key] = Array.isArray(value)
+      ? value.map((item) => localizeRecord(section, item))
+      : localizeRecord(section, value as SiteRecord);
+  }
+  return localized;
 };
 
 /** Mục trống của một danh sách — dashboard dùng khi bấm "Thêm". */

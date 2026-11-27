@@ -62,6 +62,8 @@ const routeMetaPages = () => ({
 
 export default defineConfig({
   plugins: [react(), routeMetaPages()],
+  // Chạy dev: /api/* lấy dữ liệu thật từ bản đang chạy (Vite không chạy được Serverless Function).
+  server: { proxy: { '/api': { target: SITE_URL, changeOrigin: true } } },
   build: {
     rollupOptions: {
       output: {

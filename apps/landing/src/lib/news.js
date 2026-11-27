@@ -2,6 +2,8 @@
 // /api/library?t=posts). Bài cũ trên Google Drive (Apps Script, VITE_NEWS_SCRIPT_URL) vẫn được gộp
 // vào danh sách để không mất bài. Không có nguồn nào → dữ liệu demo.
 
+import { getLang } from './i18n.js'
+
 const NEWS_URL = import.meta.env.VITE_NEWS_SCRIPT_URL || ''
 // Production đi qua proxy có cache CDN (api/feed.js); chạy dev không có /api nên gọi thẳng Apps Script.
 const NEWS_FEED = import.meta.env.DEV ? NEWS_URL : '/api/feed?src=news'
@@ -41,11 +43,16 @@ function writeNewsCache(key, data) {
   }
 }
 
-/** Ngày yyyy-mm-dd → "20 tháng 7, 2026" cho giao diện. */
+/** Ngày yyyy-mm-dd → "20 tháng 7, 2026" (tiếng Anh: "20 July 2026") cho giao diện. */
 export function formatNewsDate(isoDate) {
   if (!isoDate) return ''
   const [year, month, day] = isoDate.split('-').map(Number)
   if (!year || !month || !day) return isoDate
+  if (getLang() === 'en') {
+    return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+      Date.UTC(year, month - 1, day),
+    )
+  }
   return `${day} tháng ${month}, ${year}`
 }
 

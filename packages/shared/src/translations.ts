@@ -224,6 +224,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   "Thư viện Video": "Video Library",
   "Những khoảnh khắc thờ phượng, lời chứng và sinh hoạt được ghi lại qua từng chương trình.": "Moments of worship, testimonies and activities captured at each event.",
   /* ---------- Chữ giao diện (UI) ---------- */
+  "Đang tải…": "Loading…",
   "Sinh hoạt & Thông công": "Activities & Fellowship",
   "Thờ phượng & Ngợi khen": "Worship & Praise",
   "Lời chứng & Chia sẻ": "Testimonies & Sharing",

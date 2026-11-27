@@ -28,7 +28,7 @@ export default function NewsPost() {
 
   const loadPost = async (silent) => {
     try {
-      const data = await fetchPost(postId);
+      const data = await fetchPost(postId, silent);
       setPost(data);
       setPostError(null);
     } catch (error) {

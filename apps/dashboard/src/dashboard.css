@@ -46,7 +46,7 @@
   --radius: 10px;
   --radius-lg: 14px;
 
-  --font-sans: 'Be Vietnam Pro', system-ui, sans-serif;
+  --font-sans: Roboto, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --transition: all 0.2s var(--ease-out);
 
@@ -2385,3 +2385,13 @@ a:focus-visible, .btn:focus-visible, button:focus-visible, input:focus-visible, 
   .btn-icon { min-height: 40px; min-width: 40px; }
   .sticky-actions .btn { flex: 1; }
 }
+
+/* Chỉ báo đang tải toàn trang (lib/loading.ts) */
+.net-load { position: fixed; inset: 0 0 auto; z-index: 9999; pointer-events: none; }
+.net-load__bar { display: none; height: 3px; width: 40%; background: var(--brand); animation: net-load 1.1s ease-in-out infinite; }
+.net-load[data-state="bar"] .net-load__bar, .net-load[data-state="pill"] .net-load__bar { display: block; }
+.net-load__pill { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); padding: 6px 14px; border-radius: 999px; background: var(--navy); color: #fff; font-size: 13px; }
+.net-load__pill:empty { display: none; }
+@media (min-width: 901px) { .net-load__pill { top: 14px; bottom: auto; } }
+@keyframes net-load { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@media (prefers-reduced-motion: reduce) { .net-load__bar { width: 100%; animation: none; } }

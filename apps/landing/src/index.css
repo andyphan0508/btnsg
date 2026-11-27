@@ -2,13 +2,13 @@
    BAN THANH NIÊN HTTL SÀI GÒN — "Ánh sáng xuyên kính"
    Nền đêm ấm với các nguồn sáng cam/nắng/chàm (lấy từ biểu trưng),
    bề mặt kính mờ bóng bẩy bắt sáng, chuyển động 3D theo cuộn.
-   Chữ: Geist (có tiếng Việt) + Lora nghiêng cho điểm nhấn.
+   Chữ: Roboto (có tiếng Việt) + Lora nghiêng cho điểm nhấn.
    ============================================================ */
 
 /* ---------- 1. Token ---------- */
 
 :root {
-  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: Roboto, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
   --font-serif: "Lora", Georgia, "Times New Roman", serif;
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -168,7 +168,7 @@ h1,
 h2,
 h3 {
   font-weight: 650;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.02em;
   line-height: 1.1;
   text-wrap: balance;
 }
@@ -222,7 +222,7 @@ code {
 
 .sec-head h2 {
   font-size: clamp(2.25rem, 5vw, 4.5rem);
-  letter-spacing: -0.045em;
+  letter-spacing: -0.02em;
 }
 
 .lead {
@@ -835,7 +835,7 @@ a.chip:hover {
   max-width: 13em;
   font-size: clamp(2.6rem, 6.4vw, 5.8rem);
   font-weight: 650;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.02em;
   line-height: 1.08;
 }
 
@@ -895,7 +895,7 @@ a.chip:hover {
 .page-hero-title {
   font-size: clamp(2rem, 4.2vw, 3.35rem);
   font-weight: 650;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.02em;
   line-height: 1.1;
 }
 
@@ -977,7 +977,7 @@ a.chip:hover {
   padding-right: 2rem;
   font-size: clamp(1.6rem, 3.6vw, 3.1rem);
   font-weight: 600;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.02em;
   line-height: 1.3;
   white-space: nowrap;
 }
@@ -1009,7 +1009,7 @@ a.chip:hover {
   margin-inline: auto;
   font-size: clamp(1.7rem, 3.7vw, 3.35rem);
   font-weight: 550;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.02em;
   line-height: 1.25;
   text-wrap: pretty;
 }
@@ -1103,7 +1103,7 @@ a.chip:hover {
   margin-top: 0.6rem;
   font-size: clamp(1.8rem, 3vw, 2.6rem);
   font-weight: 650;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.02em;
   line-height: 1.08;
 }
 
@@ -1111,7 +1111,7 @@ a.chip:hover {
   margin-top: 0.35rem;
   font-size: 1.35rem;
   font-weight: 600;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
 }
 
 .bento-note {
@@ -1124,7 +1124,7 @@ a.chip:hover {
   margin-top: 0.75rem;
   font-size: clamp(2.4rem, 4.6vw, 4.4rem);
   font-weight: 650;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.02em;
   line-height: 1.04;
   color: var(--accent);
 }
@@ -1585,7 +1585,7 @@ a.chip:hover {
   margin-top: 1rem;
   font-size: clamp(3.4rem, 10vw, 8.5rem);
   font-weight: 650;
-  letter-spacing: -0.06em;
+  letter-spacing: -0.02em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
   background: linear-gradient(180deg, var(--text) 35%, var(--tone));
@@ -1601,7 +1601,7 @@ a.chip:hover {
 
 .stack-what h3 {
   font-size: clamp(1.6rem, 3vw, 2.6rem);
-  letter-spacing: -0.04em;
+  letter-spacing: -0.02em;
 }
 
 .stack-what p {
@@ -1726,7 +1726,7 @@ a.chip:hover {
   padding-inline: var(--pad-x);
   text-align: center;
   font-size: clamp(2.4rem, 6vw, 5.5rem);
-  letter-spacing: -0.05em;
+  letter-spacing: -0.02em;
   line-height: 1.08;
 }
 
@@ -1753,7 +1753,7 @@ a.chip:hover {
   max-width: 13em;
   margin-inline: auto;
   font-size: clamp(2.6rem, 7vw, 6.8rem);
-  letter-spacing: -0.05em;
+  letter-spacing: -0.02em;
   line-height: 1.08;
 }
 
@@ -1948,7 +1948,7 @@ a.chip:hover {
   display: block;
   font-size: clamp(3.4rem, 7.5vw, 5.6rem);
   font-weight: 650;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.02em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
   color: var(--accent);
@@ -2167,7 +2167,7 @@ a.chip:hover {
 .theme-title {
   margin-top: 1.5rem;
   font-size: clamp(2.8rem, 8.4vw, 8.4rem);
-  letter-spacing: -0.06em;
+  letter-spacing: -0.02em;
   line-height: 1.06;
   background: var(--grad-text);
   -webkit-background-clip: text;
@@ -2860,7 +2860,7 @@ a.chip:hover {
 .article-title {
   margin-top: 1.25rem;
   font-size: clamp(2.2rem, 5vw, 3.6rem);
-  letter-spacing: -0.045em;
+  letter-spacing: -0.02em;
 }
 
 .article-desc {
@@ -2929,7 +2929,7 @@ a.chip:hover {
 .news-content h3,
 .news-content h4 {
   margin-top: 2em;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
 }
 
 .news-content h2 {
@@ -6178,3 +6178,13 @@ img.media-tile:not([data-loaded]) {
 .schedule-photo-icon {
   color: #ffffff;
 }
+
+/* Chỉ báo đang tải toàn trang (lib/loading.js) */
+.net-load { position: fixed; inset: 0 0 auto; z-index: 9999; pointer-events: none; }
+.net-load__bar { display: none; height: 3px; width: 40%; background: var(--accent); animation: net-load 1.1s ease-in-out infinite; }
+.net-load[data-state="bar"] .net-load__bar, .net-load[data-state="pill"] .net-load__bar { display: block; }
+.net-load__pill { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 6px 14px; border-radius: 999px; background: var(--surface-2); color: var(--text); border: 1px solid var(--line-2); font-size: 13px; }
+.net-load__pill:empty { display: none; }
+@media (min-width: 901px) { .net-load__pill { top: 14px; bottom: auto; } }
+@keyframes net-load { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@media (prefers-reduced-motion: reduce) { .net-load__bar { width: 100%; animation: none; } }

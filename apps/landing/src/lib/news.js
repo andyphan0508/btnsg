@@ -15,8 +15,9 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const isLibraryPost = (postId) => UUID.test(postId)
 
 /** /api/library trả JSON; chạy dev (không có /api) hoặc lỗi mạng → null. */
-const getLibrary = (url) =>
-  fetch(url)
+// quiet = tải ngầm: priority 'low' để thanh tiến trình toàn trang (lib/loading.js) bỏ qua.
+const getLibrary = (url, quiet) =>
+  fetch(url, quiet ? { priority: 'low' } : undefined)
     .then((response) => (response.ok ? response.json() : null))
     .catch(() => null)
 
@@ -61,12 +62,12 @@ export function formatNewsDate(isoDate) {
 // Quá thời gian này coi như URL script chết/mạng lỗi — báo lỗi thay vì treo "Đang tải" mãi.
 const FETCH_TIMEOUT_MS = 15000
 
-async function fetchJson(url) {
+async function fetchJson(url, quiet) {
   const controller = new AbortController()
   const timeoutId = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS)
   let response
   try {
-    response = await fetch(url, { redirect: 'follow', signal: controller.signal })
+    response = await fetch(url, { redirect: 'follow', signal: controller.signal, priority: quiet ? 'low' : 'auto' })
   } catch (error) {
     if (error.name === 'AbortError') {
       throw new Error(
@@ -101,10 +102,10 @@ async function fetchJson(url) {
 }
 
 /** Danh sách bài viết (metadata), gộp bài Supabase + bài Drive cũ, sắp mới → cũ. */
-export async function fetchPosts() {
+export async function fetchPosts(quiet) {
   const [library, drive] = await Promise.all([
-    getLibrary(POSTS_FEED),
-    isNewsConfigured ? fetchJson(NEWS_FEED).catch((error) => ({ error })) : { posts: [] },
+    getLibrary(POSTS_FEED, quiet),
+    isNewsConfigured ? fetchJson(NEWS_FEED, quiet).catch((error) => ({ error })) : { posts: [] },
   ])
   const libraryPosts = Array.isArray(library?.posts) ? library.posts : []
   // Drive lỗi mà Supabase cũng không có bài → báo lỗi như trước; có bài Supabase thì vẫn hiện.
@@ -116,17 +117,17 @@ export async function fetchPosts() {
 }
 
 /** Một bài viết đầy đủ: nội dung Markdown + danh sách ảnh của bài. */
-export async function fetchPost(postId) {
+export async function fetchPost(postId, quiet) {
   if (!postId) return null
   if (isLibraryPost(postId)) {
-    const data = await getLibrary(`${POSTS_FEED}&id=${postId}`)
+    const data = await getLibrary(`${POSTS_FEED}&id=${postId}`, quiet)
     if (!data?.post) throw new Error(t('Không tìm thấy bài viết.'))
     writeNewsCache(`post:${postId}`, data.post)
     return data.post
   }
   if (!isNewsConfigured) throw new Error(t('Không tìm thấy bài viết.'))
   const separator = NEWS_FEED.includes('?') ? '&' : '?'
-  const post = await fetchJson(`${NEWS_FEED}${separator}post=${encodeURIComponent(postId)}`)
+  const post = await fetchJson(`${NEWS_FEED}${separator}post=${encodeURIComponent(postId)}`, quiet)
   if (post && post.id) writeNewsCache(`post:${post.id}`, post)
   return post
 }
@@ -162,7 +163,7 @@ export function prefetchPost(postId) {
   if (!postId || (!isNewsConfigured && !isLibraryPost(postId))) return
   if (prefetchedIds.has(postId)) return
   prefetchedIds.add(postId)
-  fetchPost(postId).catch(() => {
+  fetchPost(postId, true).catch(() => {
     prefetchedIds.delete(postId) // lỗi mạng → cho phép thử lại lần rê chuột sau
   })
 }

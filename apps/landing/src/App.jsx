@@ -13,6 +13,7 @@ import { scrollToTop } from "./lib/scroll.js";
 import { isPreview, useSiteContent } from "./lib/siteContent.js";
 
 import { t } from "./lib/i18n.js";
+import { trackLoad } from "./lib/loading.js";
 // Trang chủ nằm trong bundle chính; các trang con tách chunk riêng và được tải trước
 // khi trình duyệt rảnh, nên lượt vào đầu nhẹ hơn mà chuyển trang vẫn tức thì.
 const pages = {
@@ -28,17 +29,17 @@ const pages = {
   Videos: () => import("./pages/Videos.jsx"),
   VideoDetail: () => import("./pages/VideoDetail.jsx"),
 };
-const About = lazy(pages.About);
-const Theme = lazy(pages.Theme);
-const Activities = lazy(pages.Activities);
-const Ministry = lazy(pages.Ministry);
-const ContactPage = lazy(pages.ContactPage);
-const Gallery = lazy(pages.Gallery);
-const News = lazy(pages.News);
-const NewsPost = lazy(pages.NewsPost);
-const Sermons = lazy(pages.Sermons);
-const Videos = lazy(pages.Videos);
-const VideoDetail = lazy(pages.VideoDetail);
+const About = lazy(() => trackLoad(pages.About()));
+const Theme = lazy(() => trackLoad(pages.Theme()));
+const Activities = lazy(() => trackLoad(pages.Activities()));
+const Ministry = lazy(() => trackLoad(pages.Ministry()));
+const ContactPage = lazy(() => trackLoad(pages.ContactPage()));
+const Gallery = lazy(() => trackLoad(pages.Gallery()));
+const News = lazy(() => trackLoad(pages.News()));
+const NewsPost = lazy(() => trackLoad(pages.NewsPost()));
+const Sermons = lazy(() => trackLoad(pages.Sermons()));
+const Videos = lazy(() => trackLoad(pages.Videos()));
+const VideoDetail = lazy(() => trackLoad(pages.VideoDetail()));
 
 const whenIdle = window.requestIdleCallback ?? ((callback) => setTimeout(callback, 1500));
 

@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom'
 import './lib/scroll.js'
 import App from './App.jsx'
 import { hydrateCachedSiteContent, listenForPreview, loadSiteContent } from './lib/siteContent.js'
+import { installLoadingIndicator } from './lib/loading.js'
 import './fonts.css'
 import './index.css'
 
@@ -43,6 +44,7 @@ function hideSplash() {
 
 // Vẽ ngay bằng cache/mặc định (không chặn màn hình chờ theo độ trễ mạng),
 // rồi âm thầm cập nhật nội dung mới từ /api/site-content khi phản hồi về.
+installLoadingIndicator()
 hydrateCachedSiteContent()
 listenForPreview()
 ReactDOM.createRoot(document.getElementById('root')).render(

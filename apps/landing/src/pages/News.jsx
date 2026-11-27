@@ -21,7 +21,7 @@ export default function News() {
   // silent = làm mới ngầm (đã có bài trên màn hình): lỗi lẻ tẻ không cần làm phiền người xem.
   const loadPosts = async (silent) => {
     try {
-      const data = await fetchPosts()
+      const data = await fetchPosts(silent)
       setPosts(data)
       setPostsError(null)
     } catch (error) {

@@ -106,7 +106,6 @@ const ThemeYearEditorScreen = () => {
     <div>
       <div className="page-head">
         <div>
-          <span className="page-eyebrow">Trình điều chỉnh</span>
           <h2>Chủ đề năm &amp; Bài hát khẩu hiệu</h2>
           <p className="page-sub">
             Cập nhật tên Chủ đề năm, Câu Kinh Thánh gốc, lời bài hát khẩu hiệu và bản sheet nhạc hiển thị khi bạn trẻ

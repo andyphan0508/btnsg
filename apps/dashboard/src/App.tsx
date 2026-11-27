@@ -60,7 +60,7 @@ export default function App() {
               <Route path="/video" element={<VideosScreen />} />
               <Route path="/khoanh-khac" element={<MomentsScreen />} />
               <Route path="/thong-bao-day" element={<PushNotifyScreen />} />
-              <Route path="/website" element={<WebsiteScreen />} />
+              <Route path="/website/:pageId?" element={<WebsiteScreen />} />
               <Route path="/trinh-dieu-chinh/chu-de" element={<ThemeYearEditorScreen />} />
               <Route path="/trinh-dieu-chinh/sinh-hoat" element={<ShowcaseEditorScreen mode="schedule" />} />
               <Route path="/trinh-dieu-chinh/muc-vu" element={<ShowcaseEditorScreen mode="ministry" />} />

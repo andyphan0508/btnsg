@@ -244,7 +244,6 @@ function SermonList() {
                       to={`/bai-giang/${sermon.id}`}
                       className="news-card glass sfx-rise"
                       style={{ "--i": i % 3 }}
-                      data-sheen
                     >
                       <div className="news-body">
                         <SermonMeta sermon={sermon} className="news-meta" />

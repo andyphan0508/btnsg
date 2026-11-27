@@ -41,7 +41,7 @@ const VideoDetail = lazy(pages.VideoDetail);
 
 const whenIdle = window.requestIdleCallback ?? ((callback) => setTimeout(callback, 1500));
 
-/** Cuộn lên đầu khi đổi route (trừ khi có anchor #) — trước khi trang mới đo ScrollTrigger. */
+/** Cuộn lên đầu khi đổi route (trừ khi có anchor #). */
 function ScrollManager() {
   const { pathname, hash } = useLocation();
   useLayoutEffect(() => {
@@ -61,14 +61,6 @@ export default function App() {
   return (
     <>
       <ScrollManager />
-      {/* Nguồn sáng nền: các quầng màu trôi nhẹ theo cuộn, kính phía trên sẽ bắt sáng từ đây. */}
-      <div className="ambient" aria-hidden="true">
-        <span className="orb orb-1" />
-        <span className="orb orb-2" />
-        <span className="orb orb-3" />
-        <span className="orb orb-4" />
-      </div>
-
       <Nav />
       <div className="page" key={location.pathname}>
         <ErrorBoundary resetKey={location.pathname}>

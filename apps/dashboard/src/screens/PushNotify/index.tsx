@@ -9,6 +9,7 @@ import {
   type PushMessageLog,
   type PushSendResult,
 } from '../../api/pushApi';
+import { SITE_LINK_OPTIONS } from '@btnsg/shared';
 import LoadingState from '../../ui/LoadingState';
 import { useDialog } from '../../ui/DialogProvider';
 
@@ -129,7 +130,6 @@ const PushNotifyScreen = () => {
     <div>
       <div className="page-head">
         <div>
-          <span className="page-eyebrow">Liên lạc</span>
           <h2>Thông báo đẩy</h2>
           <p className="page-sub">
             Gửi thông báo tới điện thoại / máy tính của những bạn đã đồng ý nhận tin trên website.
@@ -139,7 +139,7 @@ const PushNotifyScreen = () => {
 
       {!isPushConfigured && (
         <div className="push-warn">
-          Chưa cấu hình <code>VITE_PUSH_API_URL</code> (địa chỉ trang landing đã deploy) hoặc chưa
+          Chưa cấu hình <code>VITE_PUSH_API_URL</code> (địa chỉ trang web đã đăng) hoặc chưa
           bật Supabase — bạn vẫn soạn được nhưng chưa gửi thật. Xem <code>DEPLOY.md</code> Bước 4.
         </div>
       )}
@@ -154,7 +154,7 @@ const PushNotifyScreen = () => {
               <span> thiết bị</span>
             </div>
             <div className="cell-muted">
-              Con số này tăng khi có người bấm “Nhận thông báo” trên trang landing.
+              Con số này tăng khi có người bấm “Nhận thông báo” trên trang web.
             </div>
             <div className="push-quota">
               Hôm nay đã gửi <strong>{sentToday}</strong> thông báo · Web Push{' '}
@@ -214,11 +214,11 @@ const PushNotifyScreen = () => {
                 <label className="field-label">Bấm vào thông báo sẽ mở trang</label>
                 <select className="select" value={url} onChange={(e) => setUrl(e.target.value)}>
                   <option value="/">Trang chủ</option>
-                  <option value="/tin-tuc">Tin tức</option>
-                  <option value="/sinh-hoat">Lịch sinh hoạt</option>
-                  <option value="/thu-vien">Thư viện ảnh</option>
-                  <option value="/chu-de">Chủ đề năm</option>
-                  <option value="/lien-he">Liên hệ</option>
+                  {SITE_LINK_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label.replace(/ \(.*\)$/, '')}
+                    </option>
+                  ))}
                 </select>
               </div>
             </div>

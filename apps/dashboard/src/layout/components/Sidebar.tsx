@@ -126,7 +126,7 @@ const WORK_NAV: NavItem[] = [
   },
   {
     to: '/so-ghi-chep',
-    label: 'Bài giảng & ghi chép',
+    label: 'Bài giảng',
     icon: (
       <svg {...ICON_PROPS}>
         <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
@@ -146,7 +146,7 @@ const WORK_NAV: NavItem[] = [
   },
   {
     to: '/dang-bai',
-    label: 'Đăng bài Tin tức',
+    label: 'Tin tức',
     icon: (
       <svg {...ICON_PROPS}>
         <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0V6" />
@@ -158,7 +158,7 @@ const WORK_NAV: NavItem[] = [
   },
   {
     to: '/video',
-    label: 'Đăng Video',
+    label: 'Video',
     icon: (
       <svg {...ICON_PROPS}>
         <polygon points="23 7 16 12 23 17 23 7" />
@@ -168,7 +168,7 @@ const WORK_NAV: NavItem[] = [
   },
   {
     to: '/khoanh-khac',
-    label: 'Khoảnh khắc',
+    label: 'Ảnh – Khoảnh khắc',
     icon: (
       <svg {...ICON_PROPS}>
         <rect x="3" y="3" width="18" height="18" rx="2" />
@@ -189,14 +189,39 @@ const WORK_NAV: NavItem[] = [
   },
 ];
 
-/** Thứ tự menu khi chỉ dùng dashboard cho website (INTERNAL_ENABLED = false). */
-const WEB_PATHS = ['/dang-bai', '/video', '/khoanh-khac', '/so-ghi-chep', '/chuong-trinh', '/thong-bao-day'];
-const WEB_NAV = WEB_PATHS.map((to) => [...MAIN_NAV, ...WORK_NAV].find((item) => item.to === to)!);
+const ALL_NAV = [...MAIN_NAV, ...WORK_NAV];
+const pick = (paths: string[]) => paths.map((to) => ALL_NAV.find((item) => item.to === to)!);
 
-const ADJUSTER_NAV: NavItem[] = [
+/** Nhóm "Đăng hàng tuần" và "Thờ phượng" — dùng cho website, luôn hiện. */
+const POST_NAV = pick(['/dang-bai', '/video', '/khoanh-khac', '/so-ghi-chep', '/thong-bao-day']);
+const WORSHIP_NAV = pick(['/chuong-trinh']);
+const WEB_PATHS = new Set([...POST_NAV, ...WORSHIP_NAV].map((item) => item.to));
+
+/** Tên khớp với tên trang trên website công khai. */
+const PAGES_NAV: NavItem[] = [
+  {
+    to: '/website/home',
+    label: 'Trang chủ',
+    icon: (
+      <svg {...ICON_PROPS}>
+        <path d="M3 10.5L12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" />
+      </svg>
+    ),
+  },
+  {
+    to: '/website/about',
+    label: 'Giới thiệu',
+    icon: (
+      <svg {...ICON_PROPS}>
+        <circle cx="12" cy="12" r="10" />
+        <line x1="12" y1="16" x2="12" y2="12" />
+        <line x1="12" y1="8" x2="12.01" y2="8" />
+      </svg>
+    ),
+  },
   {
     to: '/trinh-dieu-chinh/chu-de',
-    label: 'Chủ đề năm & Bài hát',
+    label: 'Chủ đề năm & bài hát',
     icon: (
       <svg {...ICON_PROPS}>
         <path d="M9 18V5l12-2v13" />
@@ -207,7 +232,7 @@ const ADJUSTER_NAV: NavItem[] = [
   },
   {
     to: '/trinh-dieu-chinh/sinh-hoat',
-    label: 'Nhịp sinh hoạt',
+    label: 'Sinh hoạt',
     icon: (
       <svg {...ICON_PROPS}>
         <rect x="3" y="4" width="18" height="18" rx="2" />
@@ -219,7 +244,7 @@ const ADJUSTER_NAV: NavItem[] = [
   },
   {
     to: '/trinh-dieu-chinh/muc-vu',
-    label: 'Trang Mục vụ',
+    label: 'Mục vụ',
     icon: (
       <svg {...ICON_PROPS}>
         <rect x="3" y="3" width="18" height="8" rx="1.5" />
@@ -229,8 +254,18 @@ const ADJUSTER_NAV: NavItem[] = [
     ),
   },
   {
+    to: '/website/general',
+    label: 'Liên hệ & thông tin chung',
+    icon: (
+      <svg {...ICON_PROPS}>
+        <rect x="2" y="4" width="20" height="16" rx="2" />
+        <path d="M22 7l-10 6L2 7" />
+      </svg>
+    ),
+  },
+  {
     to: '/website',
-    label: 'Nội dung Website',
+    label: 'Tất cả nội dung website',
     icon: (
       <svg {...ICON_PROPS}>
         <circle cx="12" cy="12" r="10" />
@@ -263,7 +298,7 @@ const Sidebar = () => {
     <NavLink
       key={item.to}
       to={item.to}
-      end={item.to === '/'}
+      end={item.to === '/' || item.to === '/website'}
       className={({ isActive }) => `sidebar-link${isActive ? ' active' : ''}`}
     >
       {item.icon}
@@ -281,21 +316,20 @@ const Sidebar = () => {
         </div>
       </div>
       <nav className="sidebar-nav">
-        {INTERNAL_ENABLED ? (
+        {INTERNAL_ENABLED && (
           <>
             <div className="sidebar-section-label">Cộng đồng</div>
-            {MAIN_NAV.map(renderLink)}
+            {MAIN_NAV.filter((item) => !WEB_PATHS.has(item.to)).map(renderLink)}
             <div className="sidebar-section-label">Điều hành</div>
-            {WORK_NAV.filter((item) => FINANCE_ENABLED || item.to !== '/thu-chi').map(renderLink)}
-          </>
-        ) : (
-          <>
-            <div className="sidebar-section-label">Đăng tải lên website</div>
-            {WEB_NAV.map(renderLink)}
+            {WORK_NAV.filter((item) => !WEB_PATHS.has(item.to) && (FINANCE_ENABLED || item.to !== '/thu-chi')).map(renderLink)}
           </>
         )}
-        <div className="sidebar-section-label">Trình điều chỉnh</div>
-        {ADJUSTER_NAV.map(renderLink)}
+        <div className="sidebar-section-label">Đăng hàng tuần</div>
+        {POST_NAV.map(renderLink)}
+        <div className="sidebar-section-label">Thờ phượng</div>
+        {WORSHIP_NAV.map(renderLink)}
+        <div className="sidebar-section-label">Nội dung các trang</div>
+        {PAGES_NAV.map(renderLink)}
         {isAdmin && (
           <>
             <div className="sidebar-section-label">Quản trị</div>

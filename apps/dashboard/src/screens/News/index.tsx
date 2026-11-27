@@ -359,10 +359,9 @@ const NewsScreen = () => {
     <div>
       <div className="page-head">
         <div>
-          <span className="page-eyebrow">Truyền thông · WordPress Editor</span>
           <h2>{viewMode === 'list' ? 'Quản lý Tin tức & Bài viết' : editingPostId ? 'Chỉnh sửa bài viết' : 'Soạn bài viết mới'}</h2>
           <p className="page-sub">
-            Soạn thảo trực quan chuẩn WordPress: định dạng phông chữ, cỡ chữ, căn lề, chèn ảnh linh hoạt, xem trước
+            Soạn thảo trực quan: định dạng phông chữ, cỡ chữ, căn lề, chèn ảnh linh hoạt, xem trước
             và chia sẻ trực tiếp lên Facebook.
           </p>
         </div>
@@ -600,7 +599,7 @@ const NewsScreen = () => {
       <Modal
         size="xl"
         isOpen={isPreviewModalOpen}
-        title="Xem trước bài viết (Giao diện Landing)"
+        title="Xem trước bài viết (giao diện trang web)"
         onClose={() => setIsPreviewModalOpen(false)}
       >
         <NewsMarkdownPreview

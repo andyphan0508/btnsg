@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { mergeSiteContent, SITE_PAGES, SITE_SECTIONS, type SiteContent, type SiteRecord } from '@btnsg/shared';
 import { siteContentApi } from '../../api/siteContentApi';
 import { momentsApi, type Moment } from '../../api/momentsApi';
@@ -11,6 +12,15 @@ import Modal from '../../ui/Modal';
 import PreviewFrame from './components/PreviewFrame';
 import SectionEditor, { type EditLang } from './components/SectionEditor';
 
+/** Mục đã có màn hình riêng để sửa — ở tab tiếng Việt chỉ hiện thẻ dẫn sang đó. */
+const DEDICATED_SCREENS: Record<string, { name: string; to: string }> = {
+  schedule: { name: 'Sinh hoạt', to: '/trinh-dieu-chinh/sinh-hoat' },
+  ministries: { name: 'Mục vụ', to: '/trinh-dieu-chinh/muc-vu' },
+  duties: { name: 'Mục vụ', to: '/trinh-dieu-chinh/muc-vu' },
+  videos: { name: 'Video', to: '/video' },
+  // themeYear, ministryPage, home: màn hình riêng chỉ sửa một phần ô nên vẫn giữ form đầy đủ ở đây.
+};
+
 const sameValue = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 const WebsiteScreen = () => {
@@ -19,7 +29,9 @@ const WebsiteScreen = () => {
   const { profile } = useAuth();
   const [savedContent, setSavedContent] = useState<SiteContent | null>(null);
   const [draftContent, setDraftContent] = useState<SiteContent | null>(null);
-  const [activePageId, setActivePageId] = useState<string>(SITE_PAGES[0].id);
+  const { pageId } = useParams();
+  const navigate = useNavigate();
+  const [isNarrow, setIsNarrow] = useState<boolean>(() => window.matchMedia('(max-width: 767px)').matches);
   const [editLang, setEditLang] = useState<EditLang>('vi');
   const [isLoadingContent, setIsLoadingContent] = useState<boolean>(false);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -40,7 +52,8 @@ const WebsiteScreen = () => {
     return new Set(SITE_SECTIONS.filter((s) => !sameValue(cleanDraft[s.key], savedContent[s.key])).map((s) => s.key));
   }, [cleanDraft, savedContent]);
 
-  const activePage = SITE_PAGES.find((page) => page.id === activePageId) ?? SITE_PAGES[0];
+  const activePage = SITE_PAGES.find((page) => page.id === pageId) ?? SITE_PAGES[0];
+  const openPage = (id: string) => navigate(`/website/${id}`);
 
   // 3. API call functions
   const fetchContent = async (): Promise<boolean> => {
@@ -103,6 +116,13 @@ const WebsiteScreen = () => {
   }, [dirtyKeys.size]);
 
   useEffect(() => {
+    const query = window.matchMedia('(max-width: 767px)');
+    const onChange = () => setIsNarrow(query.matches);
+    query.addEventListener('change', onChange);
+    return () => query.removeEventListener('change', onChange);
+  }, []);
+
+  useEffect(() => {
     if (dirtyKeys.size > 0) setSavedNotice(null);
   }, [dirtyKeys.size]);
 
@@ -140,14 +160,13 @@ const WebsiteScreen = () => {
     <div>
       <div className="page-head">
         <div>
-          <span className="page-eyebrow">Website</span>
           <h2>Nội dung trang công khai</h2>
           <p className="page-sub">
-            Chỉnh nội dung, sắp xếp & ẩn/hiện cấu trúc trang chủ, menu, thêm khối thông tin mới và gắn ảnh/tag cho
-            landing — xem trước trực tiếp trước khi lưu.
+            Chỉnh chữ, ảnh, menu và cấu trúc các trang của website — xem trước trực tiếp trước khi lưu.
           </p>
         </div>
         <div className="cell-actions">
+          {dirtyKeys.size > 0 && <span className="badge badge-amber website-unsaved">● Chưa lưu ({dirtyKeys.size} mục)</span>}
           <button type="button" className="btn btn-ghost" disabled={dirtyKeys.size === 0 || isSaving} onClick={handleDiscard}>
             Huỷ thay đổi
           </button>
@@ -171,19 +190,35 @@ const WebsiteScreen = () => {
         !loadError && <LoadingState />
       ) : (
         <>
-          <div className="website-tabs segmented">
-            {SITE_PAGES.map((page) => (
-              <button
-                type="button"
-                key={page.id}
-                className={page.id === activePage.id ? 'active' : undefined}
-                onClick={() => setActivePageId(page.id)}
-              >
-                {page.label}
-                {page.sections.some((s) => dirtyKeys.has(s.key)) && ' •'}
-              </button>
-            ))}
-          </div>
+          {isNarrow ? (
+            <select
+              className="select website-page-select"
+              aria-label="Chọn trang website"
+              value={activePage.id}
+              onChange={(e) => openPage(e.target.value)}
+            >
+              {SITE_PAGES.map((page) => (
+                <option key={page.id} value={page.id}>
+                  {page.label}
+                  {page.sections.some((s) => dirtyKeys.has(s.key)) && ' •'}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <div className="website-tabs segmented">
+              {SITE_PAGES.map((page) => (
+                <button
+                  type="button"
+                  key={page.id}
+                  className={page.id === activePage.id ? 'active' : undefined}
+                  onClick={() => openPage(page.id)}
+                >
+                  {page.label}
+                  {page.sections.some((s) => dirtyKeys.has(s.key)) && ' •'}
+                </button>
+              ))}
+            </div>
+          )}
 
           <div className="website-lang" role="group" aria-label="Ngôn ngữ đang sửa">
             <span className="cell-muted">Đang sửa bản:</span>
@@ -202,7 +237,22 @@ const WebsiteScreen = () => {
 
           <div className="website-workspace">
             <div className="website-editors">
-              {activePage.sections.map((section) => (
+              {activePage.sections.map((section) => {
+                const dedicated = editLang === 'vi' ? DEDICATED_SCREENS[section.key] : undefined;
+                if (dedicated) {
+                  return (
+                    <div key={section.key} className="card website-linkcard">
+                      <div>
+                        <strong>{section.label}</strong>
+                        <p className="website-hint">Mục này sửa ở màn hình «{dedicated.name}»</p>
+                      </div>
+                      <Link to={dedicated.to} className="btn btn-outline">
+                        Mở màn hình sửa →
+                      </Link>
+                    </div>
+                  );
+                }
+                return (
                 <SectionEditor
                   key={section.key}
                   section={section}
@@ -212,7 +262,8 @@ const WebsiteScreen = () => {
                   onChange={(value) => handleSectionChange(section.key, value)}
                   onOpenMomentsPicker={openMomentsPicker}
                 />
-              ))}
+                );
+              })}
             </div>
             <PreviewFrame path={activePage.path} lang={editLang} content={cleanDraft} />
           </div>

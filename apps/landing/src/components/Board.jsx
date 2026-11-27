@@ -35,7 +35,6 @@ export default function Board() {
                 className={`member glass sfx-rise${i === 0 ? " is-lead" : ""}`}
                 style={{ "--i": i % 4, "--h": (i * 29 + 12) % 360 }}
                 key={i}
-                data-sheen
               >
                 <span className="member-avatar" aria-hidden="true">
                   {initial(member.name)}

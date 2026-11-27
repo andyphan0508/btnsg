@@ -22,7 +22,7 @@ export default function Contact() {
         <div className="contact-grid">
           <div className="contact-list">
             {contacts.map((c, i) => (
-              <article className="contact-card glass sfx-rise" style={{ "--i": i }} key={i} data-sheen>
+              <article className="contact-card glass sfx-rise" style={{ "--i": i }} key={i}>
                 <span className="icon-tile">
                   <PiMapPin />
                 </span>

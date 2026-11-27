@@ -75,7 +75,7 @@ const PreviewFrame = ({ path, lang, content }: PreviewFrameProps) => {
       <iframe
         ref={frameRef}
         key={`${path}-${lang}`}
-        title="Xem trước trang landing"
+        title="Xem trước trang web"
         src={`${LANDING_URL}${path}?preview=1&lang=${lang}`}
       />
       {!isReady && isSlow && (

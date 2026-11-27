@@ -11,7 +11,6 @@ export default function NewsFeaturedCard({ post }) {
       className="news-featured glass sfx-rise"
       onMouseEnter={() => prefetchPost(post.id)}
       onFocus={() => prefetchPost(post.id)}
-      data-sheen
     >
       <div className="news-media">
         <NewsCover post={post} width={1200} />

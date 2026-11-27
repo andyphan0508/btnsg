@@ -49,7 +49,6 @@ export default function PhotoStrip({ title = "Khoảnh khắc của Ban", count 
               style={{ "--i": i }}
               key={image.id}
               aria-label="Mở thư viện ảnh"
-              data-sheen
             >
               <MediaTile image={image} width={700} />
             </Link>

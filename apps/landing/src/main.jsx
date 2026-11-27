@@ -4,7 +4,6 @@ import { BrowserRouter } from 'react-router-dom'
 import './lib/scroll.js'
 import App from './App.jsx'
 import { hydrateCachedSiteContent, listenForPreview, loadSiteContent } from './lib/siteContent.js'
-import 'lenis/dist/lenis.css'
 import './fonts.css'
 import './index.css'
 

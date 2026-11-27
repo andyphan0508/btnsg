@@ -282,7 +282,6 @@ const ShowcaseEditorScreen = ({ mode }: ShowcaseEditorProps) => {
     <div>
       <div className="page-head">
         <div>
-          <span className="page-eyebrow">Trình điều chỉnh</span>
           <h2>
             {isScheduleOnly
               ? 'Nhịp sinh hoạt mỗi tuần'

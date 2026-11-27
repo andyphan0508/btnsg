@@ -303,7 +303,6 @@ const NotebookScreen = () => {
             <button type="button" className="btn btn-ghost" style={styles.backBtn} onClick={cancelEditor}>
               <FiArrowLeft /> {selectedNoteId ? 'Quay lại xem' : 'Quay lại danh sách'}
             </button>
-            <span className="page-eyebrow">Tri thức</span>
             <h2>{editingNoteId ? 'Sửa ghi chép' : 'Ghi chép mới'}</h2>
           </div>
         </div>
@@ -380,7 +379,6 @@ const NotebookScreen = () => {
     <div>
       <div className="page-head">
         <div>
-          <span className="page-eyebrow">Tri thức</span>
           <h2>Sổ ghi chép</h2>
           <p className="page-sub">
             Ghi chú cá nhân và lưu trữ bài giảng bằng Markdown — gắn thẻ và câu gốc để dễ tra cứu, đối chiếu về sau.

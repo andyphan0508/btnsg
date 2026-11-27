@@ -1,5 +1,5 @@
 import { useLocation } from 'react-router-dom';
-import { PROFILE_ROLE_LABELS } from '@btnsg/shared';
+import { PROFILE_ROLE_LABELS, SITE_PAGES } from '@btnsg/shared';
 import { useAuth } from '../../auth/AuthContext';
 
 const PAGE_TITLES: Record<string, string> = {
@@ -13,9 +13,9 @@ const PAGE_TITLES: Record<string, string> = {
   '/thu-chi': 'Quản lý thu chi',
   '/ke-hoach': 'Kế hoạch',
   '/email-bdh': 'Gửi email Ban Điều Hành',
-  '/dang-bai': 'Đăng bài Tin tức',
-  '/video': 'Đăng & Quản lý Video',
-  '/khoanh-khac': 'Khoảnh khắc — thư viện ảnh',
+  '/dang-bai': 'Tin tức',
+  '/video': 'Video',
+  '/khoanh-khac': 'Ảnh – Khoảnh khắc',
   '/chuong-trinh': 'Chương trình thờ phượng',
   '/so-ghi-chep': 'Bài giảng & ghi chép',
   '/thong-bao-day': 'Thông báo đẩy',
@@ -25,6 +25,20 @@ const PAGE_TITLES: Record<string, string> = {
   '/trinh-dieu-chinh/sinh-hoat': 'Trình điều chỉnh · Nhịp sinh hoạt',
   '/trinh-dieu-chinh/muc-vu': 'Trình điều chỉnh · Trang Mục vụ',
   '/trinh-dieu-chinh/hoat-dong': 'Trình điều chỉnh · Mục vụ & Nhịp sinh hoạt',
+};
+
+/** Khớp theo tiền tố để trang con (sửa chương trình, tab website…) vẫn có tiêu đề đúng. */
+const getTitle = (path: string): string => {
+  if (PAGE_TITLES[path]) return PAGE_TITLES[path];
+  const list = PAGE_TITLES['/chuong-trinh'];
+  if (path === '/chuong-trinh/moi') return `${list} · Tạo mới`;
+  if (path.startsWith('/chuong-trinh/')) return `${list} · Sửa`;
+  if (path.startsWith('/website/')) {
+    const page = SITE_PAGES.find((p) => p.id === path.split('/')[2]);
+    return page ? `${PAGE_TITLES['/website']} · ${page.label}` : PAGE_TITLES['/website'];
+  }
+  const known = Object.keys(PAGE_TITLES).find((key) => key !== '/' && path.startsWith(`${key}/`));
+  return known ? PAGE_TITLES[known] : 'Dashboard';
 };
 
 const formatTodayLabel = (): string => {
@@ -39,7 +53,7 @@ const formatTodayLabel = (): string => {
 const Topbar = () => {
   const location = useLocation();
   const { profile, isDemo, signOut } = useAuth();
-  const title = PAGE_TITLES[location.pathname] ?? 'Dashboard';
+  const title = getTitle(location.pathname);
 
   return (
     <header className="topbar">

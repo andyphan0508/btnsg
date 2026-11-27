@@ -83,7 +83,6 @@ export default function ContactFab() {
               className="fab-panel glass is-solid"
               role="dialog"
               aria-label="Kết nối với Ban Thanh Niên"
-              data-lenis-prevent
               initial={{ opacity: 0, scale: 0.92, y: 18 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.92, y: 18 }}

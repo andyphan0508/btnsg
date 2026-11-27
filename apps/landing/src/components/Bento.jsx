@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { PiArrowUpRight, PiImages, PiMusicNotes, PiNewspaper } from "react-icons/pi";
-import Rays from "./Rays.jsx";
 import MediaTile from "./MediaTile.jsx";
 import { iconFor } from "../lib/icons.js";
 import { content } from "../lib/siteContent.js";
@@ -56,8 +55,7 @@ export default function Bento() {
         </header>
 
         <div className="bento">
-          <Link to="/chu-de" className="bento-card glass bento-theme sfx-rise" data-sheen>
-            <Rays className="bento-rays" />
+          <Link to="/chu-de" className="bento-card glass bento-theme sfx-rise">
             <h3>{themeYear.eyebrow}</h3>
             <p className="bento-theme-title">{themeYear.title}</p>
             <p className="bento-verse">
@@ -73,7 +71,6 @@ export default function Bento() {
             to="/sinh-hoat"
             className="bento-card glass bento-schedule sfx-rise"
             style={{ "--i": 1 }}
-            data-sheen
           >
             <h3>Lịch sinh hoạt</h3>
             <p className="bento-big">{general.meeting}</p>
@@ -92,7 +89,6 @@ export default function Bento() {
             to="/muc-vu"
             className="bento-card glass bento-ministry sfx-rise"
             style={{ "--i": 2 }}
-            data-sheen
           >
             <div className="bento-icons" aria-hidden="true">
               {ministries.map((m, i) => {
@@ -113,7 +109,6 @@ export default function Bento() {
             to="/tin-tuc"
             className="bento-card glass bento-news sfx-rise"
             style={{ "--i": 3 }}
-            data-sheen
           >
             <PiNewspaper className="bento-news-icon" aria-hidden="true" />
             <h3>Tin tức</h3>
@@ -121,7 +116,7 @@ export default function Bento() {
             <Arrow />
           </Link>
 
-          <Link to="/thu-vien" className="bento-card glass bento-gallery sfx-rise" data-sheen>
+          <Link to="/thu-vien" className="bento-card glass bento-gallery sfx-rise">
             <div className="bento-gallery-copy">
               <h3>Thư viện ảnh</h3>
               <p className="bento-big">{home.bentoGalleryTitle}</p>

@@ -158,11 +158,9 @@ button { font-family: var(--font-sans); }
   overflow-y: auto;
 }
 .sidebar-section-label {
-  font-size: 0.66rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.16em;
-  color: rgba(255, 255, 255, 0.35);
+  font-size: 12px;
+  font-weight: 700;
+  color: rgb(255 255 255 / 0.6);
   padding: 14px 12px 6px;
 }
 .sidebar-link {
@@ -1119,6 +1117,7 @@ a:focus-visible, .btn:focus-visible, button:focus-visible, input:focus-visible, 
     background: var(--brand-soft);
     color: var(--brand-deep);
   }
+  .mtab-sheet-group { font-size: 12px; font-weight: 700; color: var(--ink-3); margin: 14px 2px 8px; }
   .mtab-signout { width: 100%; }
 }
 
@@ -1204,6 +1203,9 @@ a:focus-visible, .btn:focus-visible, button:focus-visible, input:focus-visible, 
 
 /* ---------- Website (nội dung landing) ---------- */
 .website-tabs { flex-wrap: wrap; margin-bottom: 18px; }
+.website-page-select { width: 100%; margin-bottom: 16px; }
+.website-unsaved { align-self: center; font-size: 0.8rem; padding: 6px 12px; }
+.website-linkcard { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 16px 18px; }
 .website-lang { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 16px; }
 .website-workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 42%); gap: 18px; align-items: start; }
 .website-editors { display: flex; flex-direction: column; gap: 16px; min-width: 0; }

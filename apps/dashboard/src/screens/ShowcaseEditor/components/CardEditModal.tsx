@@ -132,7 +132,7 @@ const CardEditModal = ({
             ) : (
               <div className="showcase-modal-empty">
                 <FiImage size={28} />
-                <span>Chưa có ảnh nền riêng (landing sẽ tự lấy ảnh thư viện)</span>
+                <span>Chưa có ảnh nền riêng (trang web sẽ tự lấy ảnh thư viện)</span>
               </div>
             )}
             <div className="showcase-modal-scrim">

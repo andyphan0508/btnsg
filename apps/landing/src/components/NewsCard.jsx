@@ -27,7 +27,6 @@ export default function NewsCard({ post, index = 0 }) {
       style={{ "--i": index % 3 }}
       onMouseEnter={() => prefetchPost(post.id)}
       onFocus={() => prefetchPost(post.id)}
-      data-sheen
     >
       <div className="news-media">
         <NewsCover post={post} width={800} />

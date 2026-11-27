@@ -86,7 +86,6 @@ export default function BottomNav() {
             role="dialog"
             aria-modal="true"
             aria-label="Menu Ban Thanh Niên"
-            data-lenis-prevent
             initial={{ y: "110%" }}
             animate={{ y: 0 }}
             exit={{ y: "110%" }}

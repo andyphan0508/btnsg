@@ -5,9 +5,6 @@ import { programApi } from '../../api/resourceApi';
 import LoadingState from '../../ui/LoadingState';
 import ProgramList from './components/ProgramList';
 
-/** Địa chỉ OpenPresenter gọi để tải chương trình đã công bố. */
-const SYNC_URL = `${window.location.origin}/api/program`;
-
 const ProgramsScreen = () => {
   // 1. State declarations
   const navigate = useNavigate();
@@ -42,10 +39,9 @@ const ProgramsScreen = () => {
     <div>
       <div className="page-head">
         <div>
-          <span className="page-eyebrow">Thờ phượng</span>
           <h2>Chương trình thờ phượng</h2>
           <p className="page-sub">
-            Bản đã công bố được OpenPresenter tải về qua <code>{SYNC_URL}</code>
+            Soạn chương trình buổi nhóm hằng tuần. Bản đã công bố được trình chiếu tự động trên OpenPresenter.
           </p>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>

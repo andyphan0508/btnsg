@@ -450,10 +450,9 @@ const MomentsScreen = () => {
     <div>
       <div className="page-head">
         <div>
-          <span className="page-eyebrow">Website · Kho ảnh & Buổi nhóm</span>
           <h2>Quản lý Gallery & Phân loại ảnh</h2>
           <p className="page-sub">
-            Phân loại ảnh theo Chương trình buổi nhóm, Tuần ISO và Tag hiển thị lên landing. Bấm vào từng ảnh để sửa chi
+            Phân loại ảnh theo Chương trình buổi nhóm, Tuần ISO và Tag hiển thị lên trang web. Bấm vào từng ảnh để sửa chi
             tiết hoặc chọn nhiều ảnh để gắn tag hàng loạt.
           </p>
         </div>

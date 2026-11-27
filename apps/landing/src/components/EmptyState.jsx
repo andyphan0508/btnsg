@@ -81,7 +81,6 @@ const EmptyState = ({
       className={`empty-state glass${variant === "error" ? " is-error" : ""}${compact ? " is-compact" : ""}`}
       role={variant === "error" ? "alert" : "status"}
     >
-      <span className="empty-state-glow" aria-hidden="true" />
       <span className="empty-state-icon" aria-hidden="true">
         <Icon />
       </span>

@@ -61,6 +61,12 @@ const NewsScreen = () => {
     JSON.stringify([title, date, published, description, contentHtml, coverName, images.length, existingImages.length]),
   );
 
+  const leaveToList = () => {
+    if (!confirmLeave()) return;
+    markClean();
+    setViewMode('list');
+  };
+
   const [momentsPickerMode, setMomentsPickerMode] = useState<'content' | 'cover' | null>(null);
   const [momentsList, setMomentsList] = useState<Moment[]>([]);
   const [momentsLoading, setMomentsLoading] = useState<boolean>(false);
@@ -377,7 +383,7 @@ const NewsScreen = () => {
 
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           {viewMode === 'editor' ? (
-            <button type="button" className="btn btn-outline" onClick={() => confirmLeave() && setViewMode('list')}>
+            <button type="button" className="btn btn-outline" onClick={() => leaveToList()}>
               <FiArrowLeft /> Tất cả bài viết ({posts.length})
             </button>
           ) : (
@@ -599,7 +605,7 @@ const NewsScreen = () => {
 
           <div className="sticky-actions">
             <span className={dirty ? 'save-state dirty' : 'save-state'}>{dirty ? '● Chưa lưu' : '✓ Đã lưu'}</span>
-            <button type="button" className="btn btn-ghost" onClick={() => confirmLeave() && setViewMode('list')}>
+            <button type="button" className="btn btn-ghost" onClick={() => leaveToList()}>
               Hủy
             </button>
             <button type="button" className="btn btn-primary" disabled={isPublishing || isCompressing} onClick={submitPost}>

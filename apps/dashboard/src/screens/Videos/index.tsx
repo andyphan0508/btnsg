@@ -87,7 +87,9 @@ const VideosScreen = () => {
   const [postedVideo, setPostedVideo] = useState<VideoItem | null>(null);
   const { markClean, confirmLeave } = useDirtyGuard(isModalOpen ? JSON.stringify(draft) : '');
   const closeModal = () => {
-    if (confirmLeave()) setIsModalOpen(false);
+    if (!confirmLeave()) return;
+    markClean();
+    setIsModalOpen(false);
   };
 
   const fetchVideos = async () => {

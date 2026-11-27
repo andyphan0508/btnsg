@@ -145,7 +145,7 @@ const ProgramEditorScreen = () => {
           <h2>
             {isNew ? 'Chương trình mới' : `Chương trình ${formatDate(draft.date)}`}{' '}
             <span className={`badge ${savedProgram?.published ? 'badge-green' : 'badge-grey'}`}>
-              {savedProgram?.published ? 'Đã công bố' : 'Nháp'}
+              {savedProgram?.published ? 'Đã công bố' : isNew ? 'Chưa lưu' : 'Nháp'}
             </span>
           </h2>
           <p className="page-sub">Điền từng mục theo thứ tự buổi nhóm. Thánh Ca chỉ cần chọn số bài.</p>

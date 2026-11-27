@@ -132,6 +132,19 @@ const WebsiteScreen = () => {
     setDraftContent((prev) => (prev ? { ...prev, [key]: value } : prev));
   };
 
+  /** Link sang màn hình riêng: có thay đổi chưa lưu thì hỏi trước, tránh mất bản nháp. */
+  const guardLeave = async (event: React.MouseEvent, to: string) => {
+    if (dirtyKeys.size === 0) return;
+    event.preventDefault();
+    const ok = await confirm({
+      title: 'Thay đổi chưa lưu',
+      message: 'Bỏ các thay đổi chưa lưu và mở màn hình khác?',
+      confirmLabel: 'Bỏ thay đổi',
+      danger: true,
+    });
+    if (ok) navigate(to);
+  };
+
   const handleDiscard = async () => {
     const ok = await confirm({
       title: 'Hủy thay đổi',
@@ -238,7 +251,7 @@ const WebsiteScreen = () => {
                         <strong>{section.label}</strong>
                         <p className="website-hint">Mục này sửa ở màn hình «{dedicated.name}»</p>
                       </div>
-                      <Link to={dedicated.to} className="btn btn-outline">
+                      <Link to={dedicated.to} className="btn btn-outline" onClick={(event) => guardLeave(event, dedicated.to)}>
                         Mở màn hình sửa →
                       </Link>
                     </div>

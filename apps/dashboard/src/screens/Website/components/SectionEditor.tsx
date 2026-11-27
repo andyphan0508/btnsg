@@ -48,7 +48,17 @@ const englishField = (field: SiteField, vi: unknown): SiteField => {
 };
 
 const RecordFields = ({ section, lang, record, onChange, onOpenMomentsPicker }: RecordFieldsProps) => {
-  const fields = lang === 'en' ? section.fields.filter(isTranslatable).map((field) => englishField(field, record[field.name])) : section.fields;
+  const fields =
+    lang === 'en'
+      ? section.fields.filter(isTranslatable).map((field) => englishField(field, record[field.name]))
+      : section.fields.map((field) => {
+          // Có bản English riêng thì nhắc cập nhật khi sửa bản Việt
+          const en = record[enKey(field.name)];
+          const filled = Array.isArray(en) ? en.some((line) => String(line).trim()) : typeof en === 'string' && en.trim() !== '';
+          if (!isTranslatable(field) || !filled) return field;
+          const note = 'Có bản tiếng Anh riêng — sửa nội dung thì nhớ cập nhật ở chế độ English.';
+          return { ...field, hint: field.hint ? `${field.hint} ${note}` : note };
+        });
   if (fields.length === 0) return <p className="website-hint">Mục này chỉ có ảnh / link / tuỳ chọn — dùng chung cho cả hai ngôn ngữ.</p>;
   return (
     <div className="form-grid">

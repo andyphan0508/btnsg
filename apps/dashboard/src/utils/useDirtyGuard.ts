@@ -2,12 +2,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 /**
  * Theo dõi form có thay đổi chưa lưu: so `snapshot` hiện tại với mốc "sạch".
- * Gọi markClean() ngay khi nạp bài / lưu xong / mở form mới để lấy trạng thái kế tiếp làm mốc.
+ * Gọi markClean() khi nạp bài / lưu xong / mở form mới / đóng form: lần render kế tiếp luôn lấy làm mốc
+ * (kể cả khi snapshot không đổi), nên chỉnh sửa đầu tiên của form trống vẫn bị tính là thay đổi.
  * Còn dirty thì chặn đóng tab (beforeunload); confirmLeave() hỏi trước khi thoát bằng nút trong app.
  */
 export const useDirtyGuard = (snapshot: string) => {
   const baseline = useRef<string>(snapshot);
-  const rebase = useRef(true);
+  const rebase = useRef(false);
+  const [epoch, setEpoch] = useState(0);
   const [dirty, setDirty] = useState(false);
 
   useEffect(() => {
@@ -16,7 +18,7 @@ export const useDirtyGuard = (snapshot: string) => {
       rebase.current = false;
     }
     setDirty(snapshot !== baseline.current);
-  }, [snapshot]);
+  }, [snapshot, epoch]);
 
   useEffect(() => {
     if (!dirty) return;
@@ -28,6 +30,7 @@ export const useDirtyGuard = (snapshot: string) => {
   const markClean = useCallback(() => {
     rebase.current = true;
     setDirty(false);
+    setEpoch((n) => n + 1);
   }, []);
 
   const confirmLeave = () => !dirty || window.confirm('Bỏ các thay đổi chưa lưu?');

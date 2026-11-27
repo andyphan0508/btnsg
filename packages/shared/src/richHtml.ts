@@ -3,6 +3,8 @@
  * Dùng chung cho cả Dashboard (soạn thảo + xem trước) và Landing (hiển thị).
  */
 
+import { isTrustedVideoEmbedUrl } from './videoEmbed';
+
 const ALLOWED_TAGS = new Set([
   'p',
   'br',
@@ -29,6 +31,7 @@ const ALLOWED_TAGS = new Set([
   'hr',
   'a',
   'img',
+  'iframe',
   'figure',
   'figcaption',
   'sub',
@@ -38,7 +41,6 @@ const ALLOWED_TAGS = new Set([
 const STRIP_WITH_CONTENT_TAGS = new Set([
   'script',
   'style',
-  'iframe',
   'object',
   'embed',
   'form',
@@ -135,6 +137,25 @@ const sanitizeElementTree = (root: DomElementLike, doc: DomDocLike): void => {
         while (el.firstChild) parent.insertBefore(el.firstChild, el);
         el.remove();
       }
+      continue;
+    }
+
+    if (tag === 'iframe') {
+      const src = el.getAttribute('src') || '';
+      if (!isTrustedVideoEmbedUrl(src)) {
+        el.remove();
+        continue;
+      }
+      const title = el.getAttribute('title') || 'Video nhúng';
+      const cls = el.getAttribute('class') || '';
+      for (const attr of Array.from(el.attributes)) el.removeAttribute(attr.name);
+      el.setAttribute('src', src.trim());
+      el.setAttribute('title', title.slice(0, 140));
+      if (cls && SAFE_CLASS.test(cls.trim())) el.setAttribute('class', cls.trim());
+      el.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+      el.setAttribute('allowfullscreen', '');
+      el.setAttribute('loading', 'lazy');
+      el.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
       continue;
     }
 

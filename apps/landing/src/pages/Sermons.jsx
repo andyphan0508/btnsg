@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { PiArrowLeft, PiArrowRight, PiBookOpenText, PiCalendarBlank, PiCheck, PiFacebookLogo, PiHeadphones, PiLink, PiMagnifyingGlass, PiMicrophone, PiX } from "react-icons/pi";
+import { PiArrowLeft, PiArrowRight, PiBookOpenText, PiCalendarBlank, PiHeadphones, PiMagnifyingGlass, PiMicrophone, PiX } from "react-icons/pi";
 import { getIsoWeekInfo, getWeekKey } from "@btnsg/shared";
 import Markdown from "../components/Markdown.jsx";
 import PageHero from "../components/PageHero.jsx";
 import RollText from "../components/RollText.jsx";
+import ShareBar from "../components/ShareBar.jsx";
 import EmptyState from "../components/EmptyState.jsx";
 import { ArticleSkeleton, SermonListSkeleton } from "../components/Skeleton.jsx";
 import { formatNewsDate } from "../lib/news.js";
@@ -136,7 +137,12 @@ function SermonList() {
 
   return (
     <>
-      <PageHero title={content.sermonsPage.pageTitle} lead={content.sermonsPage.pageLead} />
+      <PageHero
+        title={content.sermonsPage.pageTitle}
+        lead={content.sermonsPage.pageLead}
+        image={content.sermonsPage.pageImage}
+        theme={content.sermonsPage.pageHeroTheme}
+      />
       <main className="section section-tight">
         <div className="wrap">
           {loading && <SermonListSkeleton />}
@@ -269,20 +275,8 @@ function SermonList() {
 function SermonDetail({ id }) {
   const [sermon, setSermon] = useState(null);
   const [error, setError] = useState(null);
-  const [copied, setCopied] = useState(false);
 
   const shareUrl = typeof window !== "undefined" ? window.location.href : "";
-  const fbShareHref = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
-
-  const onCopyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
-    } catch {
-      // ignore
-    }
-  };
 
   const loadSermon = () => {
     setSermon(null);
@@ -342,23 +336,14 @@ function SermonDetail({ id }) {
           <footer className="article-foot">
             <Link to="/bai-giang" className="btn btn-glass">
               <PiArrowLeft aria-hidden="true" />
-              <RollText text="Xem các bài giảng khác" />
+              <span>Xem các bài giảng khác</span>
             </Link>
-            <div className="article-share">
-              <a
-                className="btn btn-sun"
-                href={fbShareHref}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <PiFacebookLogo aria-hidden="true" />
-                <RollText text="Chia sẻ Facebook" />
-              </a>
-              <button type="button" className="btn btn-glass" onClick={onCopyLink}>
-                {copied ? <PiCheck aria-hidden="true" /> : <PiLink aria-hidden="true" />}
-                <span>{copied ? "Đã sao chép" : "Sao chép link"}</span>
-              </button>
-            </div>
+            <ShareBar
+              url={shareUrl}
+              title={sermon.title}
+              description={[sermon.speaker, sermon.scripture].filter(Boolean).join(" · ")}
+              label="Chia sẻ bài giảng"
+            />
           </footer>
         </article>
       )}

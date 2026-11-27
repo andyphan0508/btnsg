@@ -157,6 +157,16 @@ const WORK_NAV: NavItem[] = [
     ),
   },
   {
+    to: '/video',
+    label: 'Đăng Video',
+    icon: (
+      <svg {...ICON_PROPS}>
+        <polygon points="23 7 16 12 23 17 23 7" />
+        <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+      </svg>
+    ),
+  },
+  {
     to: '/khoanh-khac',
     label: 'Khoảnh khắc',
     icon: (
@@ -180,13 +190,36 @@ const WORK_NAV: NavItem[] = [
 ];
 
 /** Thứ tự menu khi chỉ dùng dashboard cho website (INTERNAL_ENABLED = false). */
-const WEB_PATHS = ['/dang-bai', '/khoanh-khac', '/so-ghi-chep', '/chuong-trinh', '/thong-bao-day'];
+const WEB_PATHS = ['/dang-bai', '/video', '/khoanh-khac', '/so-ghi-chep', '/chuong-trinh', '/thong-bao-day'];
 const WEB_NAV = WEB_PATHS.map((to) => [...MAIN_NAV, ...WORK_NAV].find((item) => item.to === to)!);
 
 const ADJUSTER_NAV: NavItem[] = [
   {
-    to: '/trinh-dieu-chinh/hoat-dong',
-    label: 'Mục vụ & Nhịp sinh hoạt',
+    to: '/trinh-dieu-chinh/chu-de',
+    label: 'Chủ đề năm & Bài hát',
+    icon: (
+      <svg {...ICON_PROPS}>
+        <path d="M9 18V5l12-2v13" />
+        <circle cx="6" cy="18" r="3" />
+        <circle cx="18" cy="16" r="3" />
+      </svg>
+    ),
+  },
+  {
+    to: '/trinh-dieu-chinh/sinh-hoat',
+    label: 'Nhịp sinh hoạt',
+    icon: (
+      <svg {...ICON_PROPS}>
+        <rect x="3" y="4" width="18" height="18" rx="2" />
+        <line x1="16" y1="2" x2="16" y2="6" />
+        <line x1="8" y1="2" x2="8" y2="6" />
+        <line x1="3" y1="10" x2="21" y2="10" />
+      </svg>
+    ),
+  },
+  {
+    to: '/trinh-dieu-chinh/muc-vu',
+    label: 'Trang Mục vụ',
     icon: (
       <svg {...ICON_PROPS}>
         <rect x="3" y="3" width="18" height="8" rx="1.5" />
@@ -261,10 +294,10 @@ const Sidebar = () => {
             {WEB_NAV.map(renderLink)}
           </>
         )}
+        <div className="sidebar-section-label">Trình điều chỉnh</div>
+        {ADJUSTER_NAV.map(renderLink)}
         {isAdmin && (
           <>
-            <div className="sidebar-section-label">Trình điều chỉnh</div>
-            {ADJUSTER_NAV.map(renderLink)}
             <div className="sidebar-section-label">Quản trị</div>
             {ADMIN_NAV.map(renderLink)}
           </>

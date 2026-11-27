@@ -1,31 +1,28 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { PiArrowRight } from "react-icons/pi";
-import { gsap, useGSAP, prefersReducedMotion } from "../lib/scroll.js";
+import { PiArrowRight, PiImages } from "react-icons/pi";
 import MediaTile from "./MediaTile.jsx";
-import RollText from "./RollText.jsx";
 import EmptyState from "./EmptyState.jsx";
+import Lightbox from "./Lightbox.jsx";
 import { loadImages, pickImages } from "../lib/gallery.js";
 import { content } from "../lib/siteContent.js";
 import { Rich } from "../lib/rich.jsx";
 
-const COUNT = 10;
-const STEP = 360 / COUNT;
+const COUNT = 7;
 
 /**
- * Vòng ảnh 3D: mười tấm ảnh xếp quanh một hình trụ, sân khấu dính (sticky) giữa màn hình
- * và cả vòng xoay theo nhịp cuộn; ảnh quay ra sau thì mờ và tối dần.
+ * Thư viện ảnh đời thường: bố cục mosaic biên tập, bấm vào từng ảnh để phóng to xem ngay kèm chia sẻ.
  */
 export default function MomentsRing() {
-  const root = useRef(null);
   const [images, setImages] = useState([]);
   const [loaded, setLoaded] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState(null);
 
   useEffect(() => {
     let alive = true;
     loadImages()
       .then((all) => {
-        if (alive) setImages(pickImages(all, "home-ring", COUNT));
+        if (alive) setImages(pickImages(all, "home-mosaic", COUNT));
       })
       .catch(() => {})
       .finally(() => {
@@ -37,42 +34,28 @@ export default function MomentsRing() {
   }, []);
 
   const isEmpty = loaded && images.length === 0;
+  const navigate = (nextIndex) => {
+    if (images.length === 0) return;
+    setLightboxIndex(((nextIndex % images.length) + images.length) % images.length);
+  };
 
-  useGSAP(
-    () => {
-      if (isEmpty) return;
-      const ring = root.current?.querySelector(".ring");
-      if (!ring) return;
-      const cards = gsap.utils.toArray(".ring-card");
-      // --facing: 1 khi ảnh quay thẳng vào người xem, -1 khi ở mặt sau vòng.
-      const shade = (rotation) =>
-        cards.forEach((card, i) => {
-          const facing = Math.cos(((i * STEP + rotation) * Math.PI) / 180);
-          card.style.setProperty("--facing", facing.toFixed(3));
-        });
-      shade(0);
-      if (prefersReducedMotion) return;
-
-      gsap.to(ring, {
-        rotationY: -STEP * (COUNT - 1),
-        ease: "none",
-        scrollTrigger: { trigger: root.current, start: "top top", end: "bottom bottom", scrub: 0.6 },
-        onUpdate: () => shade(gsap.getProperty(ring, "rotationY")),
-      });
-    },
-    { scope: root, dependencies: [isEmpty] },
-  );
-
-  if (isEmpty) {
-    return (
-      <section className="section">
-        <div className="wrap">
-          <header className="sec-head">
+  return (
+    <section className="section editorial-section">
+      <div className="wrap">
+        <div className="section-split-head">
+          <div>
+            <span className="eyebrow">Thư viện khoảnh khắc</span>
             <h2>
               <Rich text={content.home.ringTitle} />
             </h2>
-            <p className="lead">{content.home.ringCaption}</p>
-          </header>
+            <p className="sub">{content.home.ringCaption}</p>
+          </div>
+          <Link className="btn ghost" to="/thu-vien">
+            <PiImages size={17} /> Xem toàn bộ thư viện <PiArrowRight size={16} />
+          </Link>
+        </div>
+
+        {isEmpty ? (
           <EmptyState
             icon="gallery"
             compact
@@ -81,43 +64,45 @@ export default function MomentsRing() {
             description="Những bức ảnh thờ phượng, sinh hoạt và phục vụ của Ban Thanh Niên sẽ sớm hiện diện tại đây."
             action={{ label: "Mở thư viện ảnh", to: "/thu-vien", icon: "arrow" }}
           />
-        </div>
-      </section>
-    );
-  }
-
-  return (
-    <section className="ring-section" ref={root}>
-      <div className="ring-stage">
-        <h2 className="ring-title">
-          <Rich text={content.home.ringTitle} />
-        </h2>
-        <div className="ring-scene">
-          <div className="ring-tilt">
-            <div className="ring">
-              {Array.from({ length: COUNT }, (_, i) => (
-                <div className="ring-card" style={{ "--i": i }} key={i} aria-hidden="true">
-                  {images[i] ? (
-                    <MediaTile image={images[i]} width={600} />
-                  ) : (
-                    <span className="ring-placeholder" />
-                  )}
-                </div>
-              ))}
-            </div>
+        ) : !loaded ? (
+          <div className="moments-mosaic-grid">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <div key={i} className={`mosaic-tile skel-box${i === 0 ? " is-lead" : ""}`} />
+            ))}
           </div>
-        </div>
-
-        <div className="ring-foot">
-          <p>{content.home.ringCaption}</p>
-          <Link className="btn btn-glass" to="/thu-vien">
-            <RollText text="Xem thư viện ảnh" />
-            <span className="btn-icon">
-              <PiArrowRight />
-            </span>
-          </Link>
-        </div>
+        ) : (
+          <div className="moments-mosaic-grid">
+            {images.map((img, i) => {
+              const title = (img.name || "").replace(/\.[^/.]+$/, "");
+              const prog = img.program || (Array.isArray(img.tags) && img.tags[0]) || "";
+              return (
+                <button
+                  key={img.id || i}
+                  type="button"
+                  className={`mosaic-tile${i === 0 ? " is-lead" : ""}`}
+                  onClick={() => setLightboxIndex(i)}
+                  aria-label={`Phóng to ảnh ${title || i + 1}`}
+                >
+                  <MediaTile image={img} width={i === 0 ? 1200 : 720} />
+                  {(prog || title) && (
+                    <span className="mosaic-tile-cap">
+                      {prog && <span className="mosaic-tile-prog">{prog}</span>}
+                      {title && <span className="mosaic-tile-name">{title}</span>}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
+
+      <Lightbox
+        images={images}
+        index={lightboxIndex}
+        onClose={() => setLightboxIndex(null)}
+        onNavigate={navigate}
+      />
     </section>
   );
 }

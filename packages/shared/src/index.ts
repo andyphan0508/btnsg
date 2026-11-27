@@ -844,3 +844,5 @@ export const formatWeekLabel = (value?: string | null): string => {
 
 export * from './siteContent';
 export * from './richHtml';
+export * from './videoEmbed';
+export * from './share';

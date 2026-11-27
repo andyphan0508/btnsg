@@ -1,7 +1,9 @@
-import { useState } from 'react';
-import { toSiteImageUrl, type SiteField } from '@btnsg/shared';
+import { useRef, useState } from 'react';
+import { FiCrop, FiImage, FiUploadCloud, FiX } from 'react-icons/fi';
+import { SITE_HERO_THEME_OPTIONS, toSiteImageUrl, type SiteField } from '@btnsg/shared';
 import { uploadSiteImage } from '../../../lib/images';
 import { isSupabaseConfigured } from '../../../lib/supabase';
+import ImageCropModal from '../../../ui/ImageCropModal';
 
 /** <datalist> gợi ý tag (tag ảnh Khoảnh khắc) — màn hình Website render một lần. */
 export const TAG_DATALIST_ID = 'website-moment-tags';
@@ -10,25 +12,36 @@ type FieldInputProps = {
   field: SiteField;
   value: unknown;
   onChange: (value: unknown) => void;
+  onOpenMomentsPicker?: (onPicked: (url: string) => void) => void;
 };
 
-/** Ô nhập cho một trường nội dung landing — kiểu ô theo `field.type` trong @btnsg/shared. */
-const FieldInput = ({ field, value, onChange }: FieldInputProps) => {
+/** Ô nhập cho một trường nội dung landing — hỗ trợ Crop ảnh, chọn từ Khoảnh khắc & Preset Hero. */
+const FieldInput = ({ field, value, onChange, onOpenMomentsPicker }: FieldInputProps) => {
   const text = typeof value === 'string' ? value : '';
-  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [cropState, setCropState] = useState<{ src: string; fileName: string; isBlob: boolean } | null>(null);
 
-  const pickImage = async (file: File | undefined) => {
+  const isHeroThemeField = field.name === 'pageHeroTheme' || field.name === 'heroTheme';
+
+  const openCropFromFile = (file: File | undefined) => {
     if (!file) return;
-    setUploading(true);
     setUploadError(null);
-    try {
-      onChange(await uploadSiteImage(file));
-    } catch (error) {
-      setUploadError(error instanceof Error ? error.message : String(error));
-    } finally {
-      setUploading(false);
-    }
+    const objectUrl = URL.createObjectURL(file);
+    setCropState({ src: objectUrl, fileName: file.name, isBlob: true });
+  };
+
+  const closeCropModal = () => {
+    setCropState((prev) => {
+      if (prev?.isBlob) URL.revokeObjectURL(prev.src);
+      return null;
+    });
+  };
+
+  const handleConfirmCrop = async (croppedFile: File) => {
+    setUploadError(null);
+    const uploadedUrl = await uploadSiteImage(croppedFile);
+    onChange(uploadedUrl);
   };
 
   if (field.type === 'checkbox') {
@@ -37,6 +50,119 @@ const FieldInput = ({ field, value, onChange }: FieldInputProps) => {
         <input type="checkbox" checked={Boolean(value)} onChange={(e) => onChange(e.target.checked)} />
         {field.label}
       </label>
+    );
+  }
+
+  if (isHeroThemeField) {
+    const options = field.options ?? SITE_HERO_THEME_OPTIONS;
+    const selected = text || options[0]?.value || 'split';
+    return (
+      <div className="field span-2">
+        <span className="field-label">{field.label}</span>
+        <div className="hero-preset-grid" role="radiogroup" aria-label={field.label}>
+          {options.map((opt) => {
+            const active = selected === opt.value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                className={`hero-preset-card${active ? ' is-active' : ''}`}
+                onClick={() => onChange(opt.value)}
+              >
+                <span className={`hero-preset-thumb is-${opt.value}`} aria-hidden="true">
+                  <span className="hpt-text">
+                    <i />
+                    <i />
+                  </span>
+                  <span className="hpt-media" />
+                </span>
+                <span className="hero-preset-label">{opt.label}</span>
+              </button>
+            );
+          })}
+        </div>
+        {field.hint && <small className="website-hint">{field.hint}</small>}
+      </div>
+    );
+  }
+
+  if (field.type === 'image') {
+    const imageUrl = toSiteImageUrl(text, 640);
+    const fullImageUrl = toSiteImageUrl(text, 1600);
+    return (
+      <div className="field span-2">
+        <span className="field-label">{field.label}</span>
+        <div className="website-image">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*,.heic,.heif"
+            hidden
+            onChange={(e) => {
+              openCropFromFile(e.target.files?.[0]);
+              e.target.value = '';
+            }}
+          />
+
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            {isSupabaseConfigured && (
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <FiUploadCloud /> Tải ảnh &amp; Crop
+              </button>
+            )}
+            {isSupabaseConfigured && onOpenMomentsPicker && (
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={() => onOpenMomentsPicker((pickedUrl) => onChange(pickedUrl))}
+              >
+                <FiImage /> Chọn từ Khoảnh khắc
+              </button>
+            )}
+            {fullImageUrl && isSupabaseConfigured && (
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={() =>
+                  setCropState({ src: fullImageUrl, fileName: 'hero-cropped.webp', isBlob: false })
+                }
+              >
+                <FiCrop /> Crop lại ảnh
+              </button>
+            )}
+            {text && (
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => onChange('')}>
+                <FiX /> Bỏ ảnh
+              </button>
+            )}
+          </div>
+
+          <input
+            className="input"
+            value={text}
+            placeholder="Hoặc dán link ảnh (https://… hoặc Google Drive)"
+            onChange={(e) => onChange(e.target.value)}
+          />
+
+          {uploadError && <span className="website-warn">{uploadError}</span>}
+          {text && (imageUrl ? <img src={imageUrl} alt="" /> : <span className="website-warn">Link ảnh không hợp lệ</span>)}
+        </div>
+        {field.hint && <small className="website-hint">{field.hint}</small>}
+
+        <ImageCropModal
+          isOpen={cropState !== null}
+          imageSrc={cropState?.src ?? null}
+          fileName={cropState?.fileName}
+          onClose={closeCropModal}
+          onConfirm={handleConfirmCrop}
+        />
+      </div>
     );
   }
 
@@ -51,7 +177,6 @@ const FieldInput = ({ field, value, onChange }: FieldInputProps) => {
             className="textarea"
             rows={4}
             value={Array.isArray(value) ? value.join('\n') : text}
-            // Giữ cả dòng trống khi đang gõ; dòng trống bị bỏ khi xem trước / lưu.
             onChange={(e) => onChange(e.target.value.split('\n'))}
           />
         );
@@ -65,43 +190,6 @@ const FieldInput = ({ field, value, onChange }: FieldInputProps) => {
             ))}
           </select>
         );
-      case 'image': {
-        const imageUrl = toSiteImageUrl(text, 400);
-        return (
-          <div className="website-image">
-            <div style={{ display: 'flex', gap: 8 }}>
-              <input
-                className="input"
-                value={text}
-                placeholder="Tải ảnh lên, hoặc dán link https://…"
-                onChange={(e) => onChange(e.target.value)}
-              />
-              {isSupabaseConfigured && (
-                <label className="btn btn-outline" style={{ flex: 'none', cursor: uploading ? 'wait' : 'pointer' }}>
-                  {uploading ? 'Đang tải…' : 'Tải ảnh'}
-                  <input
-                    type="file"
-                    accept="image/*,.heic,.heif"
-                    hidden
-                    disabled={uploading}
-                    onChange={(e) => {
-                      pickImage(e.target.files?.[0]);
-                      e.target.value = '';
-                    }}
-                  />
-                </label>
-              )}
-              {text && (
-                <button type="button" className="btn btn-outline" style={{ flex: 'none' }} onClick={() => onChange('')}>
-                  Bỏ ảnh
-                </button>
-              )}
-            </div>
-            {uploadError && <span className="website-warn">{uploadError}</span>}
-            {text && (imageUrl ? <img src={imageUrl} alt="" /> : <span className="website-warn">Link ảnh không hợp lệ</span>)}
-          </div>
-        );
-      }
       case 'tag':
         return (
           <input

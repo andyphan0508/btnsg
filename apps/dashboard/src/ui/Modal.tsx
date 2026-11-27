@@ -1,4 +1,5 @@
 import { useEffect, type MouseEvent, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 
 type ModalSize = 'sm' | 'md' | 'lg' | 'xl';
 
@@ -33,7 +34,7 @@ const Modal = ({ title, isOpen, onClose, children, footer, size = 'md' }: ModalP
     onClose();
   };
 
-  return (
+  const content = (
     <div className="modal-overlay" onClick={handleOverlayClick}>
       <div className={`modal-card modal-card--${size}`} role="dialog" aria-modal="true" aria-label={title}>
         <div className="modal-head">
@@ -50,6 +51,8 @@ const Modal = ({ title, isOpen, onClose, children, footer, size = 'md' }: ModalP
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(content, document.body) : content;
 };
 
 export default Modal;

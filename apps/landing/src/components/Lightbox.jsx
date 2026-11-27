@@ -1,11 +1,12 @@
 import { useEffect } from "react";
-import { PiArrowSquareOut, PiCaretLeft, PiCaretRight, PiX } from "react-icons/pi";
+import { PiArrowSquareOut, PiCalendarBlank, PiCaretLeft, PiCaretRight, PiTag, PiX } from "react-icons/pi";
 import { motion, AnimatePresence } from "motion/react";
 import MediaTile from "./MediaTile.jsx";
+import ShareBar from "./ShareBar.jsx";
 import { imageUrl } from "../lib/gallery.js";
 import { useScrollLock } from "../lib/scroll.js";
 
-/** Lightbox: xem ảnh phóng to toàn màn hình trên nền kính tối. */
+/** Lightbox: xem ảnh phóng to kèm thông tin chương trình, tags và thanh chia sẻ đa nền tảng. */
 export default function Lightbox({ images = [], index, onClose, onNavigate }) {
   const isOpen = index !== null && index >= 0 && Boolean(images[index]);
   useScrollLock(isOpen);
@@ -27,6 +28,8 @@ export default function Lightbox({ images = [], index, onClose, onNavigate }) {
     (image?.name || "")
       .replace(/^(Copy of |Sao chép của )/i, "")
       .replace(/\.[^/.]+$/, "") || `Khoảnh khắc #${(index ?? 0) + 1}`;
+  const origin = typeof window !== "undefined" ? window.location.origin : "https://btnsg-landing.pages.dev";
+  const shareTarget = hasFile ? imageUrl(image, 1600) : `${origin}/thu-vien`;
 
   const go = (step) => (e) => {
     e.stopPropagation();
@@ -45,7 +48,7 @@ export default function Lightbox({ images = [], index, onClose, onNavigate }) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.25 }}
+          transition={{ duration: 0.22 }}
         >
           <div className="lightbox-bar" onClick={(e) => e.stopPropagation()}>
             <div className="lightbox-info">
@@ -53,6 +56,22 @@ export default function Lightbox({ images = [], index, onClose, onNavigate }) {
                 {index + 1} / {images.length}
               </span>
               <h3>{cleanTitle}</h3>
+              <div className="lightbox-meta-row">
+                {image?.program && (
+                  <span className="lightbox-meta-pill">{image.program}</span>
+                )}
+                {image?.date && (
+                  <span className="lightbox-meta-pill">
+                    <PiCalendarBlank size={13} /> {image.date}
+                  </span>
+                )}
+                {Array.isArray(image?.tags) &&
+                  image.tags.slice(0, 3).map((t) => (
+                    <span key={t} className="lightbox-meta-pill">
+                      <PiTag size={13} /> {t}
+                    </span>
+                  ))}
+              </div>
             </div>
             <div className="lightbox-actions">
               {hasFile && (
@@ -77,13 +96,22 @@ export default function Lightbox({ images = [], index, onClose, onNavigate }) {
             className="lightbox-stage"
             onClick={(e) => e.stopPropagation()}
             key={image?.id || index}
-            initial={{ opacity: 0, scale: 0.94, rotateY: -8 }}
-            animate={{ opacity: 1, scale: 1, rotateY: 0 }}
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.96 }}
-            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
           >
             <MediaTile image={image} width={1920} eager fit="contain" />
           </motion.div>
+
+          <div className="lightbox-share-foot" onClick={(e) => e.stopPropagation()}>
+            <ShareBar
+              compact
+              url={shareTarget}
+              title={cleanTitle}
+              description={image?.program ? `${image.program} — Ban Thanh Niên HTTL Sài Gòn` : "Khoảnh khắc Ban Thanh Niên HTTL Sài Gòn"}
+            />
+          </div>
 
           <button className="lightbox-nav is-prev" onClick={go(-1)} aria-label="Ảnh trước" type="button">
             <PiCaretLeft />

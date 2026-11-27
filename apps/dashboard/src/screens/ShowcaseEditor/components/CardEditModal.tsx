@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState, type ChangeEvent } from 'react';
-import { FiImage, FiTrash2, FiUploadCloud, FiX } from 'react-icons/fi';
-import { SITE_ICON_OPTIONS, SITE_TONE_OPTIONS, toSiteImageUrl, type SiteRecord } from '@btnsg/shared';
+import { useEffect, useRef, useState } from 'react';
+import { FiCrop, FiImage, FiTrash2, FiUploadCloud, FiX } from 'react-icons/fi';
+import { SITE_ICON_OPTIONS, SITE_LINK_OPTIONS, SITE_TONE_OPTIONS, toSiteImageUrl, type SiteRecord } from '@btnsg/shared';
 import { uploadSiteImage } from '../../../lib/images';
 import { isSupabaseConfigured } from '../../../lib/supabase';
 import { useDialog } from '../../../ui/DialogProvider';
+import ImageCropModal from '../../../ui/ImageCropModal';
 import Modal from '../../../ui/Modal';
 
 export type ShowcaseItemMode = 'ministry' | 'schedule';
@@ -38,6 +39,7 @@ const CardEditModal = ({
   const [draft, setDraft] = useState<SiteRecord>({});
   const [uploading, setUploading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [cropState, setCropState] = useState<{ src: string; fileName: string; isBlob: boolean } | null>(null);
 
   useEffect(() => {
     if (!isOpen || !item) return;
@@ -48,22 +50,33 @@ const CardEditModal = ({
   if (!isOpen || !item) return null;
 
   const titleField = mode === 'ministry' ? 'title' : 'what';
-  const resolvedPreview = toSiteImageUrl(draft.image, 800) || previewImageUrl;
+  const resolvedPreview = toSiteImageUrl(draft.image, 1400) || previewImageUrl;
 
   const setField = (key: string, value: unknown) => {
     setDraft((prev) => ({ ...prev, [key]: value }));
   };
 
-  const handleUploadFile = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.target.value = '';
+  const openCropFromFile = (file: File | undefined) => {
     if (!file) return;
+    setError(null);
+    const objectUrl = URL.createObjectURL(file);
+    setCropState({ src: objectUrl, fileName: file.name, isBlob: true });
+  };
+
+  const closeCropModal = () => {
+    setCropState((prev) => {
+      if (prev?.isBlob) URL.revokeObjectURL(prev.src);
+      return null;
+    });
+  };
+
+  const handleConfirmCrop = async (croppedFile: File) => {
     try {
       setUploading(true);
       setError(null);
-      const url = await uploadSiteImage(file);
+      const url = await uploadSiteImage(croppedFile);
       setField('image', url);
-      notify('Đã tải ảnh nền lên.');
+      notify('Đã cắt & tải ảnh nền lên.');
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -135,7 +148,10 @@ const CardEditModal = ({
             type="file"
             accept="image/*,.heic,.heif"
             hidden
-            onChange={handleUploadFile}
+            onChange={(e) => {
+              openCropFromFile(e.target.files?.[0]);
+              e.target.value = '';
+            }}
           />
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {isSupabaseConfigured && (
@@ -145,7 +161,19 @@ const CardEditModal = ({
                 disabled={uploading}
                 onClick={() => fileInputRef.current?.click()}
               >
-                <FiUploadCloud /> {uploading ? 'Đang tải…' : 'Tải ảnh mới'}
+                <FiUploadCloud /> {uploading ? 'Đang tải…' : 'Tải ảnh & Crop'}
+              </button>
+            )}
+            {resolvedPreview && isSupabaseConfigured && (
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                disabled={uploading}
+                onClick={() =>
+                  setCropState({ src: resolvedPreview, fileName: 'card-cropped.webp', isBlob: false })
+                }
+              >
+                <FiCrop /> Crop lại ảnh
               </button>
             )}
             {isSupabaseConfigured && (
@@ -297,6 +325,37 @@ const CardEditModal = ({
           )}
 
           <div className="field" style={{ margin: 0 }}>
+            <label className="field-label">Trang đích khi nhấn vào thẻ</label>
+            <div className="form-grid">
+              <select
+                className="select"
+                value={
+                  SITE_LINK_OPTIONS.some((o) => o.value === String(draft.link ?? ''))
+                    ? String(draft.link ?? '')
+                    : '__custom__'
+                }
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (val !== '__custom__') setField('link', val);
+                }}
+              >
+                {SITE_LINK_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+                <option value="__custom__">Đường dẫn tùy chỉnh…</option>
+              </select>
+              <input
+                className="input"
+                value={String(draft.link ?? '')}
+                placeholder={mode === 'ministry' ? '/muc-vu' : '/sinh-hoat'}
+                onChange={(e) => setField('link', e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="field" style={{ margin: 0 }}>
             <label className="field-label">Hoặc tự động lấy ảnh Khoảnh khắc theo Tag</label>
             <input
               className="input"
@@ -323,6 +382,14 @@ const CardEditModal = ({
           {error && <div className="form-error">{error}</div>}
         </div>
       </div>
+
+      <ImageCropModal
+        isOpen={cropState !== null}
+        imageSrc={cropState?.src ?? null}
+        fileName={cropState?.fileName}
+        onClose={closeCropModal}
+        onConfirm={handleConfirmCrop}
+      />
     </Modal>
   );
 };

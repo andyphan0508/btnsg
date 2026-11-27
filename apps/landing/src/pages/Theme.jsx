@@ -8,7 +8,12 @@ export default function Theme() {
 
   return (
     <>
-      <PageHero title={themeYear.pageTitle} lead={themeYear.pageLead} />
+      <PageHero
+        title={themeYear.pageTitle}
+        lead={themeYear.pageLead}
+        image={themeYear.pageImage}
+        theme={themeYear.pageHeroTheme}
+      />
       <main>
         <ThemeYear />
         <PhotoStrip title={themeYear.photoTitle} tag={themeYear.photoTag} />

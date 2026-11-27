@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { mergeSiteContent, SITE_PAGES, SITE_SECTIONS, type SiteContent, type SiteRecord } from '@btnsg/shared';
 import { siteContentApi } from '../../api/siteContentApi';
-import { momentsApi } from '../../api/momentsApi';
+import { momentsApi, type Moment } from '../../api/momentsApi';
 import { isSupabaseConfigured } from '../../lib/supabase';
 import { TAG_DATALIST_ID } from './components/FieldInput';
 import { useAuth } from '../../auth/AuthContext';
 import LoadingState from '../../ui/LoadingState';
 import { useDialog } from '../../ui/DialogProvider';
+import Modal from '../../ui/Modal';
 import PreviewFrame from './components/PreviewFrame';
 import SectionEditor from './components/SectionEditor';
 
@@ -24,7 +25,10 @@ const WebsiteScreen = () => {
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
+  const [moments, setMoments] = useState<Moment[]>([]);
   const [momentTags, setMomentTags] = useState<string[]>([]);
+  const [pickerCallback, setPickerCallback] = useState<((url: string) => void) | null>(null);
+  const [pickerSearch, setPickerSearch] = useState<string>('');
 
   // 2. Logic functions
   /** Bản nháp đã chuẩn hoá (bỏ dòng trống, chặn link lạ…) — đúng thứ sẽ lưu và gửi sang xem trước. */
@@ -81,7 +85,10 @@ const WebsiteScreen = () => {
     if (isSupabaseConfigured) {
       momentsApi
         .list()
-        .then((moments) => setMomentTags([...new Set(moments.flatMap((m) => m.tags))].sort((a, b) => a.localeCompare(b, 'vi'))))
+        .then((list) => {
+          setMoments(list);
+          setMomentTags([...new Set(list.flatMap((m) => m.tags))].sort((a, b) => a.localeCompare(b, 'vi')));
+        })
         .catch(() => {});
     }
   }, []);
@@ -113,6 +120,19 @@ const WebsiteScreen = () => {
     if (!ok) return;
     setDraftContent(savedContent);
   };
+
+  const openMomentsPicker = (onPicked: (url: string) => void) => {
+    setPickerSearch('');
+    setPickerCallback(() => onPicked);
+  };
+
+  const filteredMoments = useMemo(() => {
+    const q = pickerSearch.trim().toLowerCase();
+    if (!q) return moments.slice(0, 48);
+    return moments
+      .filter((m) => [m.caption, m.album, m.programTitle, ...m.tags].join(' ').toLowerCase().includes(q))
+      .slice(0, 48);
+  }, [moments, pickerSearch]);
 
   // 6. Render
   return (
@@ -173,6 +193,7 @@ const WebsiteScreen = () => {
                   value={draftContent[section.key]}
                   isDirty={dirtyKeys.has(section.key)}
                   onChange={(value) => handleSectionChange(section.key, value)}
+                  onOpenMomentsPicker={openMomentsPicker}
                 />
               ))}
             </div>
@@ -180,6 +201,42 @@ const WebsiteScreen = () => {
           </div>
         </>
       )}
+
+      <Modal
+        size="lg"
+        isOpen={pickerCallback !== null}
+        title="Chọn ảnh từ Thư viện Khoảnh khắc"
+        onClose={() => setPickerCallback(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <input
+            className="input"
+            value={pickerSearch}
+            placeholder="Tìm theo chương trình, chú thích, tag…"
+            onChange={(e) => setPickerSearch(e.target.value)}
+          />
+          {filteredMoments.length === 0 ? (
+            <div className="cell-muted">Chưa có ảnh phù hợp trong Khoảnh khắc.</div>
+          ) : (
+            <div className="moments-picker-grid">
+              {filteredMoments.map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  className="moments-picker-item"
+                  onClick={() => {
+                    pickerCallback?.(m.url);
+                    setPickerCallback(null);
+                  }}
+                >
+                  <img src={m.thumbUrl} alt={m.caption || m.album} loading="lazy" />
+                  <span>{m.caption || m.programTitle || m.album || 'Khoảnh khắc'}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </Modal>
     </div>
   );
 };

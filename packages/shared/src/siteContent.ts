@@ -82,9 +82,34 @@ export const SITE_TONE_OPTIONS: SiteOption[] = [
   { value: 'amber', label: 'Vàng hổ phách' },
 ];
 
+export const SITE_LINK_OPTIONS: SiteOption[] = [
+  { value: '/sinh-hoat', label: 'Trang Sinh hoạt (/sinh-hoat)' },
+  { value: '/muc-vu', label: 'Trang Mục vụ (/muc-vu)' },
+  { value: '/bai-giang', label: 'Trang Bài giảng (/bai-giang)' },
+  { value: '/video', label: 'Thư viện Video (/video)' },
+  { value: '/tin-tuc', label: 'Tin tức & Chia sẻ (/tin-tuc)' },
+  { value: '/thu-vien', label: 'Thư viện ảnh (/thu-vien)' },
+  { value: '/chu-de', label: 'Chủ đề năm (/chu-de)' },
+  { value: '/gioi-thieu', label: 'Giới thiệu (/gioi-thieu)' },
+  { value: '/lien-he', label: 'Liên hệ (/lien-he)' },
+];
+
+export const SITE_HERO_THEME_OPTIONS: SiteOption[] = [
+  { value: 'split', label: '2 cột chuẩn (Chữ trái · Ảnh phải)' },
+  { value: 'cover', label: 'Ảnh bìa toàn khung (Full Cover)' },
+  { value: 'centered', label: 'Tạp chí căn giữa (Editorial Center)' },
+  { value: 'warm', label: 'Nền nâu ấm nổi bật (Warm Dark)' },
+  { value: 'minimal', label: 'Tối giản gọn (Minimal Banner)' },
+];
+
 const RICH_HINT = '*chữ* → nhấn màu · {anh} → viên ảnh nhóm · {logo} → logo';
 const icon = () => field('icon', 'Icon', 'select', { options: SITE_ICON_OPTIONS });
-const pageHero = (title: string, lead: string) => ({ pageTitle: title, pageLead: lead });
+const pageHero = (title: string, lead: string) => ({
+  pageTitle: title,
+  pageLead: lead,
+  pageImage: '',
+  pageHeroTheme: 'split',
+});
 /** Ảnh riêng của thẻ + tag để lấy ảnh Khoảnh khắc — landing ưu tiên ảnh riêng, rồi ảnh mới nhất có tag. */
 const cardImageFields = () => [
   field('image', 'Ảnh thẻ (tải lên hoặc dán link)', 'image'),
@@ -94,7 +119,12 @@ const withCardImage = (items: SiteRecord[]) => items.map((item) => ({ ...item, i
 const photoTagField = () =>
   field('photoTag', 'Dải ảnh cuối trang: chỉ lấy ảnh có tag', 'tag', { hint: 'Để trống = ảnh bất kỳ trong thư viện.' });
 
-const pageHeroFields = () => [field('pageTitle', 'Tiêu đề đầu trang'), field('pageLead', 'Mô tả đầu trang', 'textarea')];
+const pageHeroFields = () => [
+  field('pageTitle', 'Tiêu đề đầu trang'),
+  field('pageLead', 'Mô tả đầu trang', 'textarea'),
+  field('pageImage', 'Ảnh bìa đầu trang (thay đổi & crop)', 'image'),
+  field('pageHeroTheme', 'Preset giao diện Hero đầu trang', 'select', { options: SITE_HERO_THEME_OPTIONS }),
+];
 
 export const SITE_PAGES: SitePage[] = [
   {
@@ -195,6 +225,7 @@ export const SITE_PAGES: SitePage[] = [
             hint: 'Dán link ảnh Google Drive hoặc https://… — để trống dùng ảnh mặc định. Ảnh này cũng dùng cho {anh}.',
           }),
           field('imageAlt', 'Mô tả ảnh (cho người khiếm thị & SEO)'),
+          field('heroTheme', 'Preset giao diện Hero trang chủ', 'select', { options: SITE_HERO_THEME_OPTIONS }),
         ],
         defaults: {
           org: 'Ban Thanh Niên · Hội Thánh Tin Lành Sài Gòn',
@@ -202,9 +233,10 @@ export const SITE_PAGES: SitePage[] = [
           line2: 'và cùng *tỏa sáng.*',
           lead: 'Nơi người trẻ Sài Gòn cùng thờ phượng, học Lời Chúa và sống cho điều cao đẹp. Hẹn bạn mỗi chiều Chúa Nhật lúc 14:30.',
           ctaPrimary: 'Tham gia Chúa Nhật này',
-          ctaSecondary: 'Câu chuyện của chúng tôi',
+          ctaSecondary: 'Câu chuyện của chúng mình',
           image: '',
           imageAlt: 'Các bạn trẻ Ban Thanh Niên vẫy tay chào trong buổi nhóm Giáng Sinh',
+          heroTheme: 'split',
         },
       },
       {
@@ -295,7 +327,7 @@ export const SITE_PAGES: SitePage[] = [
           boardTitle: 'Ban Điều Hành *đương nhiệm*',
           boardLead:
             'Những người trẻ tận tụy gánh vác các tiểu ban và công việc nhà Chúa, cùng gây dựng một cộng đồng vững mạnh.',
-          photoTitle: 'Chúng tôi trong những buổi nhóm',
+          photoTitle: 'Chúng mình trong những buổi nhóm',
           photoTag: '',
         },
       },
@@ -374,6 +406,10 @@ export const SITE_PAGES: SitePage[] = [
           field('excerpt', 'Câu gốc rút gọn (ô trang chủ)', 'textarea'),
           field('ref', 'Trích dẫn (vd: II Ti-mô-thê 3:14-15)'),
           field('song', 'Bài hát khẩu hiệu'),
+          field('songAuthor', 'Tác giả / Nguồn bài hát'),
+          field('songLyrics', 'Lời bài hát (hiển thị trong popup)', 'textarea'),
+          field('songSheetUrl', 'Sheet nhạc (URL ảnh / PDF / Google Drive)', 'image'),
+          field('songAudioUrl', 'Link nghe / YouTube bài hát (tùy chọn)', 'url'),
           field('note', 'Ghi chú cuối', 'textarea'),
           ...pageHeroFields(),
           field('photoTitle', 'Tiêu đề dải ảnh cuối trang'),
@@ -387,7 +423,12 @@ export const SITE_PAGES: SitePage[] = [
           excerpt: 'Về phần con, hãy đứng vững trong những điều con đã học và tin quyết…',
           ref: 'II Ti-mô-thê 3:14-15',
           song: 'TC 271 — Ngài Dìu Dắt Tôi',
-          note: 'Mỗi năm, Ban Thanh Niên chọn một chủ đề gắn với một câu Kinh Thánh gốc và một bài hát khẩu hiệu để định hướng sinh hoạt trong năm.',
+          songAuthor: 'Thánh Ca 271',
+          songLyrics:
+            '1. Trọn cuộc đời con nay xin dâng Chúa,\nDầu đường đời qua bao chông gai vây quanh.\nTừng bước chân Ngài hằng luôn dìu dắt,\nLòng vững tin theo Ngài suốt hành trình.\n\n(Bạn có thể cập nhật đầy đủ lời bài hát & tải lên sheet nhạc trong Dashboard → Trình điều chỉnh → Chủ đề năm & Bài hát).',
+          songSheetUrl: '',
+          songAudioUrl: '',
+          note: 'Mỗi năm, Ban Thanh Niên chọn một chủ đề gắn với một câu Kinh Thánh gốc và một bài hát khẩu hiệu để định hướng sinh hoạt cùng nhau trong năm.',
           ...pageHero(
             'Chủ đề năm',
             'Mỗi năm, Ban Thanh Niên chọn một chủ đề gắn với câu Kinh Thánh gốc và một bài hát khẩu hiệu.',
@@ -435,6 +476,7 @@ export const SITE_PAGES: SitePage[] = [
           field('main', 'Là buổi nhóm chính', 'checkbox'),
           icon(),
           field('tone', 'Màu thẻ', 'select', { options: SITE_TONE_OPTIONS }),
+          field('link', 'Trang đích khi nhấn vào (vd: /sinh-hoat, /bai-giang)'),
           ...cardImageFields(),
         ],
         defaults: withCardImage([
@@ -446,9 +488,10 @@ export const SITE_PAGES: SitePage[] = [
             main: true,
             icon: 'church',
             tone: 'sun',
+            link: '/sinh-hoat',
           },
-          { day: 'Thứ Ba', time: '19:00', what: 'Học Kinh Thánh', note: 'Cùng đào sâu Lời Chúa giữa tuần.', main: false, icon: 'book', tone: 'indigo' },
-          { day: 'Thứ Năm', time: 'Buổi tối', what: 'Thăm viếng', note: 'Tuần thứ 2 và thứ 3 mỗi tháng.', main: false, icon: 'visit', tone: 'rose' },
+          { day: 'Thứ Ba', time: '19:00', what: 'Học Kinh Thánh', note: 'Cùng đào sâu Lời Chúa giữa tuần.', main: false, icon: 'book', tone: 'indigo', link: '/bai-giang' },
+          { day: 'Thứ Năm', time: 'Buổi tối', what: 'Thăm viếng', note: 'Tuần thứ 2 và thứ 3 mỗi tháng.', main: false, icon: 'visit', tone: 'rose', link: '/muc-vu' },
           {
             day: 'Thứ Bảy',
             time: '18:30',
@@ -457,8 +500,9 @@ export const SITE_PAGES: SitePage[] = [
             main: false,
             icon: 'pray',
             tone: 'violet',
+            link: '/gioi-thieu',
           },
-          { day: 'Thứ Bảy', time: '19:30', what: 'Tập hát', note: 'Chuẩn bị tôn vinh Chúa cho Chúa Nhật.', main: false, icon: 'music', tone: 'amber' },
+          { day: 'Thứ Bảy', time: '19:30', what: 'Tập hát', note: 'Chuẩn bị tôn vinh Chúa cho Chúa Nhật.', main: false, icon: 'music', tone: 'amber', link: '/video' },
         ]),
       },
       {
@@ -509,7 +553,7 @@ export const SITE_PAGES: SitePage[] = [
         ],
         defaults: {
           ...pageHero(
-            'Chúng tôi phục vụ',
+            'Chúng mình cùng phục vụ',
             'Bồi linh, truyền giảng, công tác xã hội, dã ngoại, huấn luyện — được gây dựng để đi ra.',
           ),
           dutiesTitle: 'Quản lý cơ sở & *dịch vụ*',
@@ -522,45 +566,58 @@ export const SITE_PAGES: SitePage[] = [
       {
         key: 'ministries',
         label: 'Các mảng mục vụ',
-        hint: 'Cũng hiện ở trang chủ (khối accordion ảnh).',
+        hint: 'Chỉnh sửa ảnh, mô tả và trang đích trực quan tại Dashboard → Trình điều chỉnh → Trang Mục vụ.',
         list: { itemLabel: 'mục vụ', titleField: 'title' },
-        fields: [field('kind', 'Nhóm (vd: Thuộc linh)'), field('title', 'Tên'), field('desc', 'Mô tả', 'textarea'), icon(), ...cardImageFields()],
+        fields: [
+          field('kind', 'Nhóm (vd: Thuộc linh)'),
+          field('title', 'Tên'),
+          field('desc', 'Mô tả', 'textarea'),
+          icon(),
+          field('link', 'Trang đích khi nhấn vào (vd: /muc-vu, /tin-tuc)'),
+          ...cardImageFields(),
+        ],
         defaults: withCardImage([
           {
             kind: 'Thuộc linh',
             title: 'Bồi linh',
             desc: 'Chương trình bồi linh hằng năm gây dựng đời sống thuộc linh cho ban viên.',
             icon: 'flame',
+            link: '/muc-vu',
           },
           {
             kind: 'Sứ mệnh',
             title: 'Truyền giảng',
             desc: 'Những chương trình truyền giảng chia sẻ Tin Lành cho người chưa tin — trọng tâm sứ mệnh của Hội Thánh.',
             icon: 'megaphone',
+            link: '/muc-vu',
           },
           {
             kind: 'Cộng đồng',
             title: 'Công tác xã hội',
             desc: 'Chương trình sẻ chia, hỗ trợ cộng đồng và kết nối với các Hội Thánh gặp khó khăn.',
             icon: 'heart',
+            link: '/muc-vu',
           },
           {
             kind: 'Gắn kết',
             title: 'Du lịch – dã ngoại',
             desc: 'Những chuyến đi hằng năm để gắn kết tình thân giữa các ban viên, kết nối tình anh em trong Chúa.',
             icon: 'compass',
+            link: '/muc-vu',
           },
           {
             kind: 'Đào tạo',
             title: 'Huấn luyện',
             desc: 'Đào tạo cho các tiểu ban: nhóm trưởng, truyền giảng, thăm viếng, âm nhạc, đào tạo các lớp kế thừa cho thế hệ tiếp theo.',
             icon: 'training',
+            link: '/muc-vu',
           },
           {
             kind: 'Giao lưu',
             title: 'Họp bạn Thanh Niên',
             desc: 'Giao lưu, họp bạn với Ban Thanh Niên của các Hội Thánh bạn.',
             icon: 'friends',
+            link: '/muc-vu',
           },
         ]),
       },
@@ -595,10 +652,10 @@ export const SITE_PAGES: SitePage[] = [
           field('followTitle', 'Tiêu đề thẻ mạng xã hội'),
         ],
         defaults: {
-          ...pageHero('Liên hệ với chúng tôi', 'Địa chỉ nhà thờ, bản đồ chỉ đường và các kênh liên lạc của Ban Thanh Niên.'),
+          ...pageHero('Kết nối cùng chúng mình', 'Địa chỉ nhà thờ, bản đồ chỉ đường và các kênh liên lạc của Ban Thanh Niên.'),
           title: 'Ghé thăm & *kết nối*',
-          lead: 'Muốn nhắn tin cho chúng tôi? Bấm nút tin nhắn ở góc phải màn hình để gửi lời nhắn hoặc đăng ký tham gia.',
-          followTitle: 'Theo dõi chúng tôi',
+          lead: 'Bạn muốn nhắn tin cho chúng mình? Bấm nút tin nhắn ở góc phải màn hình để trò chuyện hoặc đăng ký tham gia cùng Ban nhé.',
+          followTitle: 'Kết nối cùng chúng mình',
         },
       },
       {
@@ -652,6 +709,45 @@ export const SITE_PAGES: SitePage[] = [
     ],
   },
   {
+    id: 'videos',
+    label: 'Video',
+    path: '/video',
+    sections: [
+      {
+        key: 'videosPage',
+        label: 'Trang Video',
+        hint: 'Trang hiển thị các video thờ phượng, lời chứng và hoạt động của Ban Thanh Niên.',
+        fields: pageHeroFields(),
+        defaults: pageHero('Thư viện Video', 'Những khoảnh khắc thờ phượng, lời chứng và sinh hoạt được ghi lại qua từng chương trình.'),
+      },
+      {
+        key: 'videos',
+        label: 'Danh sách Video (Embed Link)',
+        hint: 'Quản lý trực quan hơn tại menu "Đăng Video". Chỉ cần dán link YouTube, Facebook, Vimeo, TikTok hoặc Google Drive.',
+        list: { itemLabel: 'video', titleField: 'title' },
+        fields: [
+          field('id', 'Mã video'),
+          field('title', 'Tiêu đề video'),
+          field('url', 'Đường dẫn video (YouTube, Facebook, Vimeo, TikTok, Drive)', 'url'),
+          field('category', 'Chuyên mục', 'select', {
+            options: [
+              { value: 'Sinh hoạt & Thông công', label: 'Sinh hoạt & Thông công' },
+              { value: 'Thờ phượng & Ngợi khen', label: 'Thờ phượng & Ngợi khen' },
+              { value: 'Lời chứng & Chia sẻ', label: 'Lời chứng & Chia sẻ' },
+              { value: 'Bài giảng & Bồi linh', label: 'Bài giảng & Bồi linh' },
+              { value: 'Sự kiện & Dã ngoại', label: 'Sự kiện & Dã ngoại' },
+            ],
+          }),
+          field('date', 'Ngày đăng (YYYY-MM-DD)'),
+          field('description', 'Mô tả ngắn', 'textarea'),
+          field('featured', 'Nổi bật trên Trang chủ', 'checkbox'),
+          field('published', 'Công khai trên Website', 'checkbox'),
+        ],
+        defaults: [],
+      },
+    ],
+  },
+  {
     id: 'structure',
     label: 'Cấu trúc web',
     path: '/',
@@ -666,7 +762,9 @@ export const SITE_PAGES: SitePage[] = [
             options: [
               { value: 'hero', label: 'Phần mở đầu (Hero)' },
               { value: 'marquee', label: 'Băng chữ chạy' },
-              { value: 'manifesto', label: 'Tuyên ngôn sứ mệnh' },
+              { value: 'manifesto', label: 'Giới thiệu & Sứ mệnh' },
+              { value: 'stories', label: 'Bài chia sẻ & Tin tức' },
+              { value: 'videos', label: 'Video nổi bật' },
               { value: 'bento', label: 'Lưới tổng quan (Bento)' },
               { value: 'ministries', label: 'Các mảng mục vụ' },
               { value: 'schedule', label: 'Lịch sinh hoạt tuần' },
@@ -680,14 +778,16 @@ export const SITE_PAGES: SitePage[] = [
         ],
         defaults: [
           { id: 'hero', label: 'Phần mở đầu (Hero)', visible: true },
-          { id: 'marquee', label: 'Băng chữ chạy', visible: true },
-          { id: 'manifesto', label: 'Tuyên ngôn sứ mệnh', visible: true },
-          { id: 'bento', label: 'Lưới tổng quan (Bento)', visible: true },
+          { id: 'manifesto', label: 'Giới thiệu & Sứ mệnh', visible: true },
+          { id: 'stories', label: 'Bài chia sẻ & Tin tức', visible: true },
+          { id: 'videos', label: 'Video nổi bật', visible: true },
           { id: 'ministries', label: 'Các mảng mục vụ', visible: true },
           { id: 'schedule', label: 'Lịch sinh hoạt tuần', visible: true },
           { id: 'ring', label: 'Khoảnh khắc / Thư viện ảnh', visible: true },
           { id: 'custom', label: 'Khối thông tin bổ sung', visible: true },
           { id: 'cta', label: 'Lời mời Chúa Nhật (CTA cuối)', visible: true },
+          { id: 'marquee', label: 'Băng chữ chạy', visible: false },
+          { id: 'bento', label: 'Lưới tổng quan (Bento)', visible: false },
         ],
       },
       {
@@ -704,6 +804,7 @@ export const SITE_PAGES: SitePage[] = [
               { value: '/muc-vu', label: 'Mục vụ (/muc-vu)' },
               { value: '/tin-tuc', label: 'Tin tức (/tin-tuc)' },
               { value: '/bai-giang', label: 'Bài giảng (/bai-giang)' },
+              { value: '/video', label: 'Video (/video)' },
               { value: '/thu-vien', label: 'Thư viện ảnh (/thu-vien)' },
               { value: '/lien-he', label: 'Liên hệ (/lien-he)' },
             ],
@@ -718,6 +819,7 @@ export const SITE_PAGES: SitePage[] = [
           { to: '/muc-vu', label: 'Mục vụ', visible: true },
           { to: '/tin-tuc', label: 'Tin tức', visible: true },
           { to: '/bai-giang', label: 'Bài giảng', visible: true },
+          { to: '/video', label: 'Video', visible: true },
           { to: '/thu-vien', label: 'Thư viện ảnh', visible: true },
           { to: '/lien-he', label: 'Liên hệ', visible: true },
         ],
@@ -812,9 +914,29 @@ export const mergeSiteContent = (saved: unknown): SiteContent => {
     const value = source[section.key];
     if (section.list) {
       // Mặc định cũng đi qua chuẩn hoá → ghép nhiều lần cho cùng kết quả (dashboard so sánh để biết mục nào đã sửa).
-      content[section.key] = (Array.isArray(value) ? value : (section.defaults as SiteRecord[])).map((item) =>
+      const list = (Array.isArray(value) ? value : (section.defaults as SiteRecord[])).map((item) =>
         normalizeRecord(section, item, blankSiteItem(section)),
       );
+      if (section.key === 'homeSections' && Array.isArray(value)) {
+        const hasId = (id: string) => list.some((row) => row.id === id);
+        if (!hasId('stories')) {
+          const idx = list.findIndex((row) => row.id === 'manifesto');
+          list.splice(idx >= 0 ? idx + 1 : 1, 0, { id: 'stories', label: 'Bài chia sẻ & Tin tức', visible: true });
+        }
+        if (!hasId('videos')) {
+          const idx = list.findIndex((row) => row.id === 'stories');
+          list.splice(idx >= 0 ? idx + 1 : 2, 0, { id: 'videos', label: 'Video nổi bật', visible: true });
+        }
+      }
+      if (section.key === 'navItems' && Array.isArray(value) && !list.some((row) => row.to === '/video')) {
+        const idx = list.findIndex((row) => row.to === '/thu-vien');
+        list.splice(idx >= 0 ? idx : Math.max(0, list.length - 1), 0, {
+          to: '/video',
+          label: 'Video',
+          visible: true,
+        });
+      }
+      content[section.key] = list;
     } else {
       content[section.key] = normalizeRecord(section, value, section.defaults as SiteRecord);
     }

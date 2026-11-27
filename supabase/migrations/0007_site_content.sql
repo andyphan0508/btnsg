@@ -26,7 +26,9 @@ drop policy if exists "site_content_delete" on public.site_content;
 
 -- Nội dung công khai: ai cũng đọc được (landing đọc bằng anon key qua /api/site-content).
 create policy "site_content_select" on public.site_content for select to anon, authenticated using (true);
--- Chỉ Quản trị viên được sửa.
-create policy "site_content_insert" on public.site_content for insert with check (public.is_admin());
-create policy "site_content_update" on public.site_content for update using (public.is_admin()) with check (public.is_admin());
-create policy "site_content_delete" on public.site_content for delete using (public.is_admin());
+-- Quản trị viên và thành viên Ban Điều Hành đã duyệt (is_approved) đều được chỉnh sửa nội dung website & Video.
+create policy "site_content_insert" on public.site_content for insert with check (public.is_approved());
+create policy "site_content_update" on public.site_content for update using (public.is_approved()) with check (public.is_approved());
+create policy "site_content_delete" on public.site_content for delete using (public.is_approved());
+
+notify pgrst, 'reload schema';

@@ -14,12 +14,16 @@ const PAGE_TITLES: Record<string, string> = {
   '/ke-hoach': 'Kế hoạch',
   '/email-bdh': 'Gửi email Ban Điều Hành',
   '/dang-bai': 'Đăng bài Tin tức',
+  '/video': 'Đăng & Quản lý Video',
   '/khoanh-khac': 'Khoảnh khắc — thư viện ảnh',
   '/chuong-trinh': 'Chương trình thờ phượng',
   '/so-ghi-chep': 'Bài giảng & ghi chép',
   '/thong-bao-day': 'Thông báo đẩy',
   '/tai-khoan': 'Quản lý tài khoản',
   '/website': 'Nội dung website',
+  '/trinh-dieu-chinh/chu-de': 'Trình điều chỉnh · Chủ đề năm & Bài hát',
+  '/trinh-dieu-chinh/sinh-hoat': 'Trình điều chỉnh · Nhịp sinh hoạt',
+  '/trinh-dieu-chinh/muc-vu': 'Trình điều chỉnh · Trang Mục vụ',
   '/trinh-dieu-chinh/hoat-dong': 'Trình điều chỉnh · Mục vụ & Nhịp sinh hoạt',
 };
 

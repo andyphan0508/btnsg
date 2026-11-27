@@ -9,6 +9,8 @@ import Bento from "../components/Bento.jsx";
 import Ministries from "../components/Ministries.jsx";
 import Schedule from "../components/Schedule.jsx";
 import MomentsRing from "../components/MomentsRing.jsx";
+import HomeStories from "../components/HomeStories.jsx";
+import HomeVideos from "../components/HomeVideos.jsx";
 import CustomBlocks from "../components/CustomBlocks.jsx";
 import FinalCta from "../components/FinalCta.jsx";
 import { content } from "../lib/siteContent.js";
@@ -17,9 +19,9 @@ import logoImg from "../assets/logobtnsg.webp";
 
 const DEFAULT_ORDER = [
   { id: "hero", visible: true },
-  { id: "marquee", visible: true },
   { id: "manifesto", visible: true },
-  { id: "bento", visible: true },
+  { id: "stories", visible: true },
+  { id: "videos", visible: true },
   { id: "ministries", visible: true },
   { id: "schedule", visible: true },
   { id: "ring", visible: true },
@@ -60,6 +62,10 @@ export default function Home() {
         );
       case "bento":
         return <Bento />;
+      case "stories":
+        return <HomeStories />;
+      case "videos":
+        return <HomeVideos />;
       case "ministries":
         return <Ministries />;
       case "schedule":

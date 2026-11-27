@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { PiArrowLeft, PiCalendarBlank, PiCheck, PiClock, PiFacebookLogo, PiLink } from "react-icons/pi";
+import { PiArrowLeft, PiCalendarBlank, PiClock } from "react-icons/pi";
 import { stripHtmlToText } from "@btnsg/shared";
 import Markdown from "../components/Markdown.jsx";
-import RollText from "../components/RollText.jsx";
+import ShareBar from "../components/ShareBar.jsx";
 import EmptyState from "../components/EmptyState.jsx";
 import { ArticleSkeleton } from "../components/Skeleton.jsx";
 import { driveImage } from "../lib/gallery.js";
@@ -21,20 +21,8 @@ export default function NewsPost() {
   const [post, setPost] = useState(() => readNewsCache(`post:${postId}`));
   const [isLoadingPost, setIsLoadingPost] = useState(!post);
   const [postError, setPostError] = useState(null);
-  const [copied, setCopied] = useState(false);
 
   const shareUrl = typeof window !== "undefined" ? window.location.href : "";
-  const fbShareHref = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
-
-  const onCopyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
-    } catch {
-      // ignore clipboard block
-    }
-  };
 
   const loadPost = async (silent) => {
     try {
@@ -125,23 +113,14 @@ export default function NewsPost() {
           <footer className="article-foot">
             <Link to="/tin-tuc" className="btn btn-glass">
               <PiArrowLeft aria-hidden="true" />
-              <RollText text="Xem các bài viết khác" />
+              <span>Xem các bài viết khác</span>
             </Link>
-            <div className="article-share">
-              <a
-                className="btn btn-sun"
-                href={fbShareHref}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <PiFacebookLogo aria-hidden="true" />
-                <RollText text="Chia sẻ Facebook" />
-              </a>
-              <button type="button" className="btn btn-glass" onClick={onCopyLink}>
-                {copied ? <PiCheck aria-hidden="true" /> : <PiLink aria-hidden="true" />}
-                <span>{copied ? "Đã sao chép" : "Sao chép link"}</span>
-              </button>
-            </div>
+            <ShareBar
+              url={shareUrl}
+              title={post.title}
+              description={post.description || stripHtmlToText(post.content || "").slice(0, 160)}
+              label="Chia sẻ bài viết"
+            />
           </footer>
         </article>
       )}

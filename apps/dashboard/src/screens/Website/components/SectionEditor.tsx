@@ -8,15 +8,17 @@ type SectionEditorProps = {
   value: SiteRecord | SiteRecord[];
   isDirty: boolean;
   onChange: (value: SiteRecord | SiteRecord[]) => void;
+  onOpenMomentsPicker?: (onPicked: (url: string) => void) => void;
 };
 
 type RecordFieldsProps = {
   section: SiteSection;
   record: SiteRecord;
   onChange: (record: SiteRecord) => void;
+  onOpenMomentsPicker?: (onPicked: (url: string) => void) => void;
 };
 
-const RecordFields = ({ section, record, onChange }: RecordFieldsProps) => (
+const RecordFields = ({ section, record, onChange, onOpenMomentsPicker }: RecordFieldsProps) => (
   <div className="form-grid">
     {section.fields.map((field) => (
       <FieldInput
@@ -24,13 +26,14 @@ const RecordFields = ({ section, record, onChange }: RecordFieldsProps) => (
         field={field}
         value={record[field.name]}
         onChange={(fieldValue) => onChange({ ...record, [field.name]: fieldValue })}
+        onOpenMomentsPicker={onOpenMomentsPicker}
       />
     ))}
   </div>
 );
 
 /** Một khối nội dung landing: form các ô, hoặc danh sách mục thêm / xoá / đổi thứ tự được. */
-const SectionEditor = ({ section, value, isDirty, onChange }: SectionEditorProps) => {
+const SectionEditor = ({ section, value, isDirty, onChange, onOpenMomentsPicker }: SectionEditorProps) => {
   const { confirm } = useDialog();
   // Mục vừa thêm mở sẵn để gõ ngay; các mục khác gập lại cho gọn.
   const [lastAddedIndex, setLastAddedIndex] = useState<number | null>(null);
@@ -88,7 +91,7 @@ const SectionEditor = ({ section, value, isDirty, onChange }: SectionEditorProps
       </header>
 
       {!section.list ? (
-        <RecordFields section={section} record={value as SiteRecord} onChange={onChange} />
+        <RecordFields section={section} record={value as SiteRecord} onChange={onChange} onOpenMomentsPicker={onOpenMomentsPicker} />
       ) : (
         <div className="website-items">
           {items.map((item, index) => (
@@ -115,7 +118,7 @@ const SectionEditor = ({ section, value, isDirty, onChange }: SectionEditorProps
                   </button>
                 </span>
               </summary>
-              <RecordFields section={section} record={item} onChange={(next) => updateItem(index, next)} />
+              <RecordFields section={section} record={item} onChange={(next) => updateItem(index, next)} onOpenMomentsPicker={onOpenMomentsPicker} />
             </details>
           ))}
           <button type="button" className="btn btn-outline btn-sm" onClick={addItem}>

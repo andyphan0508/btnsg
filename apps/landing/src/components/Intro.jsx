@@ -1,33 +1,9 @@
-import { useRef } from "react";
 import ScrubText from "./ScrubText.jsx";
-import { gsap, useGSAP, prefersReducedMotion } from "../lib/scroll.js";
 import { content } from "../lib/siteContent.js";
 import { Rich, scrubParts } from "../lib/rich.jsx";
 
 export default function Intro() {
-  const statsRef = useRef(null);
   const { about, stats, nameTimeline } = content;
-
-  // Con số đếm lên khi thẻ cuộn vào khung nhìn.
-  useGSAP(
-    () => {
-      if (prefersReducedMotion) return;
-      gsap.utils.toArray(".stat-num").forEach((el) => {
-        const counter = { value: 0 };
-        el.textContent = "0";
-        gsap.to(counter, {
-          value: Number(el.dataset.value),
-          duration: 2,
-          ease: "expo.out",
-          scrollTrigger: { trigger: el, start: "top 88%", once: true },
-          onUpdate: () => {
-            el.textContent = Math.round(counter.value);
-          },
-        });
-      });
-    },
-    { scope: statsRef },
-  );
 
   return (
     <>
@@ -42,12 +18,10 @@ export default function Intro() {
           <ScrubText className="story-prose" parts={scrubParts(about.story)} />
         </div>
 
-        <div className="wrap stats" ref={statsRef}>
+        <div className="wrap stats">
           {stats.map((s, i) => (
-            <div className="stat glass sfx-rise" style={{ "--i": i }} key={i} data-sheen>
-              <span className="stat-num" data-value={Number.parseInt(s.num, 10) || 0}>
-                {s.num}
-              </span>
+            <div className="stat glass" key={i}>
+              <span className="stat-num">{s.num}</span>
               <p className="stat-label">{s.label}</p>
             </div>
           ))}
@@ -62,14 +36,10 @@ export default function Intro() {
             </h2>
           </header>
           <div className="timeline">
-            <span className="timeline-line sfx-draw" aria-hidden="true" />
+            <span className="timeline-line" aria-hidden="true" />
             <ol className="timeline-list">
               {nameTimeline.map((t, i) => (
-                <li
-                  className={`timeline-card glass sfx-flip${t.current ? " is-current" : ""}`}
-                  style={{ "--i": i }}
-                  key={i}
-                >
+                <li className={`timeline-card glass${t.current ? " is-current" : ""}`} key={i}>
                   <span className="timeline-dot" aria-hidden="true" />
                   <span className="timeline-era">{t.era}</span>
                   <h3>{t.name}</h3>

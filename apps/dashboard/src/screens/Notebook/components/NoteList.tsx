@@ -1,4 +1,4 @@
-import { NOTE_CATEGORY_LABELS, type Note } from '@btnsg/shared';
+import { NOTE_CATEGORY_LABELS, stripHtmlToText, type Note } from '@btnsg/shared';
 import EmptyState from '../../../ui/EmptyState';
 import { formatDate } from '../../../utils/format';
 import { FiBookOpen, FiChevronRight } from 'react-icons/fi';
@@ -8,24 +8,29 @@ type NoteListProps = {
   notes: Note[];
   totalCount: number;
   deletingNoteId: string | null;
+  togglingNoteId?: string | null;
   density: Density;
   onOpen: (note: Note) => void;
   onDelete: (note: Note) => void;
+  onTogglePublish?: (note: Note) => void;
 };
 
-/** Rút gọn nội dung Markdown thành đoạn xem trước dạng chữ thường. */
+/** Rút gọn nội dung Rich Text HTML / Markdown thành đoạn xem trước dạng chữ thường. */
 const previewText = (markdown: string, maxLen = 160): string => {
-  const plain = markdown
-    .replace(/```[\s\S]*?```/g, ' ')
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-    .replace(/[#>*`_-]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+  const plain = stripHtmlToText(markdown);
   return plain.length > maxLen ? `${plain.slice(0, maxLen)}…` : plain;
 };
 
-const NoteList = ({ notes, totalCount, deletingNoteId, density, onOpen, onDelete }: NoteListProps) => {
+const NoteList = ({
+  notes,
+  totalCount,
+  deletingNoteId,
+  togglingNoteId = null,
+  density,
+  onOpen,
+  onDelete,
+  onTogglePublish,
+}: NoteListProps) => {
   const styles = createStyles(density);
   const isCompact = density === 'compact';
 
@@ -64,9 +69,31 @@ const NoteList = ({ notes, totalCount, deletingNoteId, density, onOpen, onDelete
               <span className={`badge ${note.category === 'bai_giang' ? 'badge-navy' : 'badge-grey'}`}>
                 {NOTE_CATEGORY_LABELS[note.category]}
               </span>
+              {note.category === 'bai_giang' && (
+                <span className={`badge ${note.published ? 'badge-green' : 'badge-amber'}`}>
+                  {note.published ? 'Đang hiện trên web' : 'Chưa công khai'}
+                </span>
+              )}
               <span className="cell-strong" style={styles.title}>{note.title}</span>
             </div>
             <div style={styles.actions}>
+              {note.category === 'bai_giang' && onTogglePublish && (
+                <button
+                  type="button"
+                  className={`btn btn-sm ${note.published ? 'btn-outline' : 'btn-primary'}`}
+                  disabled={togglingNoteId === note.id}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onTogglePublish(note);
+                  }}
+                >
+                  {togglingNoteId === note.id
+                    ? 'Đang cập nhật…'
+                    : note.published
+                      ? 'Tạm ẩn'
+                      : 'Đăng lên web'}
+                </button>
+              )}
               <button
                 type="button"
                 className="btn btn-danger btn-sm"

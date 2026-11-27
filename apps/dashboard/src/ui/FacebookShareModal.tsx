@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { FiAlertTriangle, FiCopy, FiExternalLink, FiShare2 } from 'react-icons/fi';
-import { stripHtmlToText } from '@btnsg/shared';
+import { FiAlertTriangle, FiCopy, FiExternalLink, FiMail, FiMessageCircle, FiSend, FiShare2 } from 'react-icons/fi';
+import { buildShareLinks, stripHtmlToText } from '@btnsg/shared';
 import { LANDING_URL } from '../api/siteContentApi';
 import { useDialog } from './DialogProvider';
 import Modal from './Modal';
@@ -80,11 +80,35 @@ const FacebookShareModal = ({
     }
   };
 
+  const links = buildShareLinks({ url, title, description: caption || cleanDesc });
+
+  const copyForPlatform = async (targetName: string, openUrl?: string) => {
+    try {
+      await navigator.clipboard.writeText(caption);
+      notify(`Đã sao chép lời dẫn & link — sẵn sàng dán lên ${targetName}.`);
+    } catch {
+      notify('Không sao chép tự động được, hãy copy thủ công ở ô bên trên.', 'error');
+    }
+    if (openUrl) window.open(openUrl, '_blank', 'noopener,noreferrer');
+  };
+
+  const triggerNativeShare = async () => {
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title, text: cleanDesc, url });
+        return;
+      } catch {
+        // Bỏ qua nếu người dùng đóng sheet chia sẻ
+      }
+    }
+    await copyLinkOnly();
+  };
+
   return (
     <Modal
       size="md"
       isOpen={isOpen}
-      title="Chia sẻ bài viết lên Facebook"
+      title="Chia sẻ lên mạng xã hội"
       onClose={onClose}
       footer={
         <>
@@ -95,7 +119,7 @@ const FacebookShareModal = ({
             <FiExternalLink /> Copy & mở Fanpage
           </button>
           <button type="button" className="btn btn-primary" onClick={openFacebookSharer}>
-            <FiShare2 /> Chia sẻ lên Facebook
+            <FiShare2 /> Chia sẻ Facebook
           </button>
         </>
       }
@@ -130,7 +154,7 @@ const FacebookShareModal = ({
         </div>
 
         <div className="field" style={{ margin: 0 }}>
-          <label className="field-label">Lời dẫn khi đăng Facebook / Fanpage (chỉnh sửa tự do)</label>
+          <label className="field-label">Lời dẫn khi đăng bài (chỉnh sửa tự do)</label>
           <textarea
             className="textarea"
             rows={5}
@@ -140,6 +164,53 @@ const FacebookShareModal = ({
           <span className="cell-muted" style={{ fontSize: '0.76rem' }}>
             Link chia sẻ: <code>{url}</code>
           </span>
+        </div>
+
+        <div>
+          <div className="field-label" style={{ marginBottom: 6 }}>
+            Kênh chia sẻ nhanh khác
+          </div>
+          <div className="share-platforms-grid">
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              onClick={() => copyForPlatform('Zalo', links.zaloWeb)}
+            >
+              <FiMessageCircle /> Zalo (Copy & mở)
+            </button>
+            <a
+              className="btn btn-outline btn-sm"
+              href={links.telegram}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <FiSend /> Telegram
+            </a>
+            <a
+              className="btn btn-outline btn-sm"
+              href={links.threads}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <FiShare2 /> Threads
+            </a>
+            <a
+              className="btn btn-outline btn-sm"
+              href={links.x}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <FiExternalLink /> X (Twitter)
+            </a>
+            <a className="btn btn-outline btn-sm" href={links.email}>
+              <FiMail /> Email
+            </a>
+            {typeof navigator !== 'undefined' && typeof navigator.share === 'function' && (
+              <button type="button" className="btn btn-outline btn-sm" onClick={triggerNativeShare}>
+                <FiShare2 /> Chia sẻ thiết bị
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </Modal>

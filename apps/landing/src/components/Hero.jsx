@@ -1,98 +1,99 @@
-import { Fragment, useRef } from "react";
+import { Fragment } from "react";
 import { Link } from "react-router-dom";
-import { PiArrowRight } from "react-icons/pi";
-import { useHeroMotion } from "../lib/scroll.js";
-import Rays from "./Rays.jsx";
-import InkPill from "./InkPill.jsx";
-import RollText from "./RollText.jsx";
+import { PiArrowRight, PiCalendarBlank, PiMapPin } from "react-icons/pi";
 import { content, heroImage } from "../lib/siteContent.js";
 import { parseRich } from "../lib/rich.jsx";
 import logoImg from "../assets/logobtnsg.webp";
 
-/** Tách câu thành từng từ để chữ bay lên lần lượt khi vào trang. */
+/** Giữ tương thích import ở PageHero hoặc các trang con. */
 export function HeroWords({ text, className = "" }) {
-  return text.split(" ").map((word, i) => (
-    <Fragment key={i}>
-      {i > 0 && " "}
-      <span className={`hero-word ${className}`}>{word}</span>
-    </Fragment>
-  ));
+  return <span className={className}>{text}</span>;
 }
 
-/** Một dòng tiêu đề: chữ thường bay lên từng từ, *đoạn nhấn* màu nắng, {anh} → viên ảnh. */
-function HeroLine({ text, photo }) {
-  const parts = parseRich(text).filter((part) => !part.text || part.text.trim());
+/** Một dòng tiêu đề rõ ràng: chữ thường kết hợp cụm nhấn màu chủ đạo, bỏ token ảnh thừa giữa chữ. */
+function HeroLine({ text }) {
+  const parts = parseRich(text).filter((part) => !part.token && (!part.text || part.text.trim()));
   return (
     <span className="hero-line">
-      {parts.map((part, i) => (
-        <Fragment key={i}>
-          {i > 0 && " "}
-          {part.token ? (
-            <span className="hero-word">
-              {part.token === "logo" ? (
-                <InkPill src={logoImg} size="78%" className="is-logo" />
-              ) : (
-                <InkPill src={photo} position="47% 74%" size="330%" />
-              )}
-            </span>
-          ) : (
-            <HeroWords text={(part.hl ?? part.text).trim()} className={part.hl ? "text-sun" : ""} />
-          )}
-        </Fragment>
-      ))}
+      {parts.map((part, i) => {
+        const label = (part.hl ?? part.text ?? "").trim();
+        if (!label) return null;
+        return (
+          <Fragment key={i}>
+            {i > 0 && " "}
+            <span className={part.hl ? "text-sun" : ""}>{label}</span>
+          </Fragment>
+        );
+      })}
     </span>
   );
 }
 
 /**
- * Hero bất đối xứng: tiêu đề lệch trái, khung ảnh kính nghiêng 3D đè lên từ góc phải dưới,
- * phía sau là vầng tia sáng của biểu trưng. Cuộn xuống, cả khối lùi sâu vào không gian.
+ * Hero Trang chủ: hỗ trợ 5 preset giao diện (split, cover, centered, warm, minimal).
  */
 export default function Hero() {
-  const root = useRef(null);
-  useHeroMotion(root);
-  const { hero } = content;
+  const { hero, general, church } = content;
   const photo = heroImage();
+  const theme = hero.heroTheme || "split";
 
   return (
-    <header className="hero" ref={root}>
+    <header className={`hero hero-human hero-theme--${theme}`}>
+      {theme === "cover" && photo && (
+        <div className="hero-cover-bg" aria-hidden="true">
+          <img src={photo} alt="" fetchPriority="high" />
+          <span className="hero-cover-scrim" />
+        </div>
+      )}
+
       <div className="wrap hero-grid">
         <div className="hero-copy">
-          <p className="hero-org hero-fade">
+          <p className="hero-org">
             <img src={logoImg} alt="" />
-            {hero.org}
+            <span>{hero.org}</span>
           </p>
 
-          <h1 className="hero-title">
-            <HeroLine text={hero.line1} photo={photo} />{" "}
-            <HeroLine text={hero.line2} photo={photo} />
+          <h1 className="hero-title hero-title-clean">
+            <HeroLine text={hero.line1} /> <HeroLine text={hero.line2} />
           </h1>
 
-          <p className="hero-lead hero-fade">{hero.lead}</p>
+          <p className="hero-lead hero-lead-clean">{hero.lead}</p>
 
-          <div className="hero-actions hero-fade">
+          <div className="hero-actions hero-actions-clean">
             <Link className="btn btn-sun" to="/sinh-hoat">
-              <RollText text={hero.ctaPrimary} />
+              <span>{hero.ctaPrimary}</span>
               <span className="btn-icon">
                 <PiArrowRight />
               </span>
             </Link>
             <Link className="btn btn-glass" to="/gioi-thieu">
-              <RollText text={hero.ctaSecondary} />
+              <span>{hero.ctaSecondary}</span>
             </Link>
+          </div>
+
+          <div className="hero-quick-facts">
+            {general?.meeting && (
+              <span>
+                <PiCalendarBlank aria-hidden="true" />
+                {general.meeting}
+              </span>
+            )}
+            {church?.room && (
+              <span>
+                <PiMapPin aria-hidden="true" />
+                {church.room}
+              </span>
+            )}
           </div>
         </div>
 
-        <div className="hero-visual">
-          <div className="hero-visual-in">
-            <div className="hero-glow" aria-hidden="true" />
-            <Rays className="hero-rays" />
-            <figure className="hero-frame">
-              <img src={photo} alt={hero.imageAlt} fetchpriority="high" />
-              <span className="hero-frame-sheen" aria-hidden="true" />
+        {theme !== "cover" && theme !== "minimal" && (
+          <div className="hero-visual">
+            <figure className="hero-photo-card">
+              <img src={photo} alt={hero.imageAlt || hero.org} fetchPriority="high" />
             </figure>
           </div>
-        </div>
+        )}
       </div>
     </header>
   );

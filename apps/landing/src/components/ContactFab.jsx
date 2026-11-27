@@ -172,8 +172,7 @@ export default function ContactFab() {
                     <motion.div className="alert is-ok" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
                       <PiCheckCircle aria-hidden="true" />
                       <span>
-                        Đã gửi thành công tới <strong>{general.email}</strong>! Chúng tôi
-                        sẽ phản hồi sớm nhất.
+                        Đã gửi thành công tới <strong>{general.email}</strong>! Chúng mình sẽ sớm phản hồi cho bạn nhé.
                       </span>
                     </motion.div>
                   )}

@@ -60,6 +60,7 @@ const NotebookScreen = () => {
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [deletingNoteId, setDeletingNoteId] = useState<string | null>(null);
+  const [togglingNoteId, setTogglingNoteId] = useState<string | null>(null);
 
   // State — tìm & lọc (để đối chiếu)
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -249,6 +250,24 @@ const NotebookScreen = () => {
     }
   };
 
+  const togglePublishNote = async (note: Note): Promise<void> => {
+    try {
+      setTogglingNoteId(note.id);
+      const nextPublished = !note.published;
+      await noteApi.update(note.id, { published: nextPublished });
+      await loadNotes();
+      notify(
+        nextPublished
+          ? 'Đã công khai bài giảng lên trang /bai-giang!'
+          : 'Đã tạm ẩn bài giảng khỏi website.',
+      );
+    } catch (error) {
+      setListError(error instanceof Error ? error.message : String(error));
+    } finally {
+      setTogglingNoteId(null);
+    }
+  };
+
   // 4. Effects
   useEffect(() => {
     loadNotes();
@@ -301,7 +320,10 @@ const NotebookScreen = () => {
             audioUrl={audioUrl}
             onAudioUrlChange={setAudioUrl}
             onTitleChange={setTitle}
-            onCategoryChange={setCategory}
+            onCategoryChange={(nextCat) => {
+              setCategory(nextCat);
+              if (!editingNoteId && nextCat === 'bai_giang') setPublished(true);
+            }}
             onDateChange={setDate}
             onSpeakerChange={setSpeaker}
             onScriptureChange={setScripture}
@@ -396,9 +418,11 @@ const NotebookScreen = () => {
               notes={pagedNotes}
               totalCount={notes.length}
               deletingNoteId={deletingNoteId}
+              togglingNoteId={togglingNoteId}
               density={density}
               onOpen={openPreview}
               onDelete={deleteNote}
+              onTogglePublish={togglePublishNote}
             />
             <NotePagination
               page={page}

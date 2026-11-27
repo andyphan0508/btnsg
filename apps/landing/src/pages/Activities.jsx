@@ -13,7 +13,12 @@ export default function Activities() {
 
   return (
     <>
-      <PageHero title={activities.pageTitle} lead={activities.pageLead} />
+      <PageHero
+        title={activities.pageTitle}
+        lead={activities.pageLead}
+        image={activities.pageImage}
+        theme={activities.pageHeroTheme}
+      />
       <main>
         <Schedule />
 

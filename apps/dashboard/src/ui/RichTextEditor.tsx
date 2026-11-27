@@ -16,8 +16,9 @@ import {
   FiRotateCw,
   FiTrash2,
   FiUnderline,
+  FiVideo,
 } from 'react-icons/fi';
-import { isHtmlContent, sanitizeRichHtml, stripHtmlToText } from '@btnsg/shared';
+import { buildVideoIframeHtml, isHtmlContent, parseVideoEmbed, sanitizeRichHtml, stripHtmlToText } from '@btnsg/shared';
 import Modal from './Modal';
 
 export type RichEditorImageAlign = 'center' | 'full' | 'left' | 'right';
@@ -102,6 +103,12 @@ const RichTextEditor = ({
   const [imgCaption, setImgCaption] = useState<string>('');
   const [imgAlign, setImgAlign] = useState<RichEditorImageAlign>('center');
   const [isUploadingImg, setIsUploadingImg] = useState<boolean>(false);
+
+  // Video embed modal
+  const [isVideoOpen, setIsVideoOpen] = useState<boolean>(false);
+  const [videoUrlInput, setVideoUrlInput] = useState<string>('');
+  const [videoTitleInput, setVideoTitleInput] = useState<string>('');
+  const parsedEditorVideo = useMemo(() => parseVideoEmbed(videoUrlInput), [videoUrlInput]);
 
   // Đồng bộ giá trị từ props vào contentEditable CHỈ khi thay đổi từ bên ngoài (không làm nhảy con trỏ khi gõ).
   useEffect(() => {
@@ -279,6 +286,19 @@ const RichTextEditor = ({
     insertImageBlock(imgUrl.trim(), imgAlt, imgCaption, imgAlign, imgName);
   };
 
+  const openVideoModal = () => {
+    saveSelection();
+    setVideoUrlInput('');
+    setVideoTitleInput('');
+    setIsVideoOpen(true);
+  };
+
+  const handleConfirmVideo = () => {
+    if (!parsedEditorVideo) return;
+    setIsVideoOpen(false);
+    insertHtmlAtCursor(buildVideoIframeHtml(parsedEditorVideo, videoTitleInput || 'Video Ban Thanh Niên'));
+  };
+
   const stats = useMemo(() => {
     const plain = stripHtmlToText(value);
     const words = plain ? plain.split(/\s+/).filter(Boolean).length : 0;
@@ -428,6 +448,9 @@ const RichTextEditor = ({
           </button>
           <button type="button" className="rte-btn" title="Chèn hình ảnh" onClick={openImageModal}>
             <FiImage />
+          </button>
+          <button type="button" className="rte-btn" title="Nhúng Video (Link → iframe)" onClick={openVideoModal}>
+            <FiVideo />
           </button>
           {onOpenMomentsPicker && (
             <button type="button" className="btn btn-outline btn-sm" onClick={() => { saveSelection(); onOpenMomentsPicker(); }}>
@@ -625,6 +648,73 @@ const RichTextEditor = ({
               onChange={(e) => setImgAlt(e.target.value)}
             />
           </div>
+        </div>
+      </Modal>
+
+      {/* Modal nhúng video từ đường dẫn */}
+      <Modal
+        size="md"
+        isOpen={isVideoOpen}
+        title="Nhúng Video vào bài viết (Link → iframe)"
+        onClose={() => setIsVideoOpen(false)}
+        footer={
+          <>
+            <button type="button" className="btn btn-outline" onClick={() => setIsVideoOpen(false)}>
+              Hủy
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={!parsedEditorVideo}
+              onClick={handleConfirmVideo}
+            >
+              Chèn Video (iframe)
+            </button>
+          </>
+        }
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div className="field" style={{ margin: 0 }}>
+            <label className="field-label">Dán link Video (YouTube, Facebook, Vimeo, TikTok, Google Drive)</label>
+            <input
+              className="input"
+              value={videoUrlInput}
+              placeholder="https://www.youtube.com/watch?v=... hoặc https://www.facebook.com/.../videos/..."
+              onChange={(e) => setVideoUrlInput(e.target.value)}
+            />
+          </div>
+
+          <div className="field" style={{ margin: 0 }}>
+            <label className="field-label">Tiêu đề video (tùy chọn)</label>
+            <input
+              className="input"
+              value={videoTitleInput}
+              placeholder="VD: Bài hát tôn vinh Chúa — Nhóm Chúa Nhật"
+              onChange={(e) => setVideoTitleInput(e.target.value)}
+            />
+          </div>
+
+          {videoUrlInput.trim() && !parsedEditorVideo && (
+            <div className="cell-muted" style={{ fontSize: '0.82rem', color: 'var(--red)' }}>
+              Đường dẫn chưa đúng định dạng video hỗ trợ (YouTube, Facebook, Vimeo, TikTok, Drive).
+            </div>
+          )}
+
+          {parsedEditorVideo && (
+            <div>
+              <div className="field-label" style={{ marginBottom: 6 }}>
+                Xem trước khung nhúng ({parsedEditorVideo.platformLabel})
+              </div>
+              <div className={`video-embed-box${parsedEditorVideo.aspect === '9/16' ? ' is-vertical' : ''}`}>
+                <iframe
+                  src={parsedEditorVideo.embedUrl}
+                  title={videoTitleInput || 'Xem trước video'}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
+                />
+              </div>
+            </div>
+          )}
         </div>
       </Modal>
     </div>

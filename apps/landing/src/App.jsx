@@ -24,6 +24,8 @@ const pages = {
   News: () => import("./pages/News.jsx"),
   NewsPost: () => import("./pages/NewsPost.jsx"),
   Sermons: () => import("./pages/Sermons.jsx"),
+  Videos: () => import("./pages/Videos.jsx"),
+  VideoDetail: () => import("./pages/VideoDetail.jsx"),
 };
 const About = lazy(pages.About);
 const Theme = lazy(pages.Theme);
@@ -34,6 +36,8 @@ const Gallery = lazy(pages.Gallery);
 const News = lazy(pages.News);
 const NewsPost = lazy(pages.NewsPost);
 const Sermons = lazy(pages.Sermons);
+const Videos = lazy(pages.Videos);
+const VideoDetail = lazy(pages.VideoDetail);
 
 const whenIdle = window.requestIdleCallback ?? ((callback) => setTimeout(callback, 1500));
 
@@ -81,6 +85,8 @@ export default function App() {
               <Route path="/tin-tuc/:postId" element={<NewsPost />} />
               <Route path="/bai-giang" element={<Sermons />} />
               <Route path="/bai-giang/:sermonId" element={<Sermons />} />
+              <Route path="/video" element={<Videos />} />
+              <Route path="/video/:videoId" element={<VideoDetail />} />
               <Route
                 path="*"
                 element={

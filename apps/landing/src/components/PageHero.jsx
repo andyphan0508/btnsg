@@ -1,25 +1,24 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
+import { toSiteImageUrl } from "@btnsg/shared";
 import { loadImages, pickImage } from "../lib/gallery.js";
-import { useHeroMotion } from "../lib/scroll.js";
 import { content, heroImage } from "../lib/siteContent.js";
 import MediaTile from "./MediaTile.jsx";
-import Rays from "./Rays.jsx";
-import { HeroWords } from "./Hero.jsx";
 
 /**
- * Đầu trang con cùng ngôn ngữ với Hero: tiêu đề lớn lệch trái, khung ảnh kính nghiêng 3D
- * bên phải (ảnh chọn ổn định theo trang), lùi sâu khi cuộn.
+ * Đầu trang con hỗ trợ thay ảnh riêng + chọn 5 preset giao diện Hero:
+ * - split (2 cột chuẩn), cover (ảnh bìa toàn khung), centered (tạp chí căn giữa),
+ *   warm (nền nâu ấm nổi bật), minimal (tối giản không ảnh).
  */
-export default function PageHero({ title, lead, seed, offset = 0 }) {
+export default function PageHero({ eyebrow, title, lead, image, theme = "split", seed, offset = 0 }) {
   const { pathname } = useLocation();
   const key = seed || pathname;
-  const [image, setImage] = useState(null);
-  const [loaded, setLoaded] = useState(false);
-  const root = useRef(null);
-  useHeroMotion(root);
+  const customUrl = toSiteImageUrl(image, 1600);
+  const preset = theme || "split";
 
-  // Mỗi trang con một tiêu đề tab riêng (SEO + lịch sử trình duyệt); rời trang → về tiêu đề chung.
+  const [galleryImage, setGalleryImage] = useState(null);
+  const [loaded, setLoaded] = useState(false);
+
   useEffect(() => {
     const siteTitle = content.general.seoTitle;
     document.title = title ? `${title} — ${siteTitle}` : siteTitle;
@@ -29,39 +28,53 @@ export default function PageHero({ title, lead, seed, offset = 0 }) {
   }, [title]);
 
   useEffect(() => {
+    if (customUrl || preset === "minimal") {
+      setGalleryImage(null);
+      setLoaded(true);
+      return undefined;
+    }
     let alive = true;
     loadImages()
-      .then((images) => alive && setImage(pickImage(images, key, offset)))
+      .then((images) => alive && setGalleryImage(pickImage(images, key, offset)))
       .catch(() => {})
       .finally(() => alive && setLoaded(true));
     return () => {
       alive = false;
     };
-  }, [key, offset]);
+  }, [key, offset, customUrl, preset]);
 
-  const fallbackPhoto = loaded && !image ? { id: "hero-fallback", src: heroImage(), thumb: heroImage(), name: title } : null;
-  const displayImage = image || fallbackPhoto;
+  const fallbackPhoto = loaded && !galleryImage ? { id: "hero-fallback", src: heroImage(), thumb: heroImage(), name: title } : null;
+  const displayImage = customUrl
+    ? { id: "custom-hero", src: customUrl, thumb: customUrl, name: title }
+    : galleryImage || fallbackPhoto;
 
   return (
-    <header className="page-hero" ref={root}>
+    <header className={`page-hero page-hero-clean page-hero--${preset}`}>
+      {preset === "cover" && displayImage && (
+        <div className="page-hero-bg" aria-hidden="true">
+          <MediaTile image={displayImage} width={1600} eager />
+          <span className="page-hero-scrim" />
+        </div>
+      )}
+
       <div className="wrap page-hero-grid">
         <div className="hero-copy">
-          <h1 className="page-hero-title">
-            <HeroWords text={title} />
-          </h1>
-          {lead && <p className="hero-lead hero-fade">{lead}</p>}
+          {eyebrow && (
+            <span className="eyebrow" style={{ marginBottom: "0.75rem" }}>
+              {eyebrow}
+            </span>
+          )}
+          <h1 className="page-hero-title">{title}</h1>
+          {lead && <p className="hero-lead hero-lead-clean">{lead}</p>}
         </div>
 
-        <div className="hero-visual" aria-hidden="true">
-          <div className="hero-visual-in">
-            <div className="hero-glow" />
-            <Rays className="hero-rays" />
-            <figure className="hero-frame">
+        {preset !== "cover" && preset !== "minimal" && (
+          <div className="hero-visual" aria-hidden="true">
+            <figure className="page-hero-photo">
               {displayImage ? <MediaTile image={displayImage} width={1200} eager /> : <span className="frame-empty" />}
-              <span className="hero-frame-sheen" />
             </figure>
           </div>
-        </div>
+        )}
       </div>
     </header>
   );

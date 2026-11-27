@@ -203,30 +203,50 @@ export default function Gallery() {
   const renderTile = (image, idx, targetIdx) => {
     const prog = programOf(image);
     const weekInfo = getIsoWeekInfo(image.date);
+    const cleanName = (image.name || "")
+      .replace(/^(Copy of |Sao chép của )/i, "")
+      .replace(/\.[^/.]+$/, "")
+      .trim();
+    const isGenericName =
+      !cleanName ||
+      /^khoảnh khắc(\s+buổi nhóm)?$/i.test(cleanName) ||
+      /^(img|dsc|pxl|photo|image|screenshot|z\d+)[_-]?\d*/i.test(cleanName);
+    const showCaption = Boolean(prog || weekInfo || !isGenericName);
     return (
       <button
         key={image.id || idx}
-        className="gallery-item sfx-rise"
-        style={{ "--i": idx % 4 }}
+        className="gallery-item gallery-editorial-card"
         onClick={() => setLightboxIndex(targetIdx)}
         type="button"
         aria-label={`Xem ảnh ${image.name}`}
-        data-sheen
       >
-        <MediaTile image={image} width={800} />
-        <span className="gallery-item-bar">
-          <span className="tag">{prog || (weekInfo ? `Tuần ${weekInfo.week}` : `#${(targetIdx + 1).toString().padStart(2, "0")}`)}</span>
-          <span className="tag">
-            <PiArrowsOut aria-hidden="true" /> Phóng to
+        <div className="gallery-card-media">
+          <MediaTile image={image} width={800} />
+          <span className="gallery-zoom-chip">
+            <PiArrowsOut aria-hidden="true" />
           </span>
-        </span>
+        </div>
+        {showCaption && (
+          <div className="gallery-card-caption">
+            <div className="gallery-card-badges">
+              {prog && <span className="tag is-prog">{prog}</span>}
+              {weekInfo && <span className="tag">Tuần {weekInfo.week}</span>}
+            </div>
+            {!isGenericName && <span className="gallery-card-title">{cleanName}</span>}
+          </div>
+        )}
       </button>
     );
   };
 
   return (
     <>
-      <PageHero title={content.galleryPage.pageTitle} lead={content.galleryPage.pageLead} />
+      <PageHero
+        title={content.galleryPage.pageTitle}
+        lead={content.galleryPage.pageLead}
+        image={content.galleryPage.pageImage}
+        theme={content.galleryPage.pageHeroTheme}
+      />
       <main className="section section-tight">
         <div className="wrap">
           {loading && <GallerySkeleton />}

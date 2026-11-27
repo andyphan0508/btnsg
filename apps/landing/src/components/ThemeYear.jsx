@@ -1,10 +1,13 @@
-import { PiMusicNotes, PiQuotes } from "react-icons/pi";
+import { useState } from "react";
+import { PiArrowRight, PiMusicNotes, PiQuotes } from "react-icons/pi";
 import ScrubText from "./ScrubText.jsx";
+import SongModal from "./SongModal.jsx";
 import { content } from "../lib/siteContent.js";
 
-/** Chủ đề năm: tiêu đề nắng rực, câu gốc trên tấm kính dựng đứng dần và sáng lên theo cuộn. */
+/** Chủ đề năm: câu Kinh Thánh chủ đề & nút bài hát khẩu hiệu mở popup lời + sheet nhạc. */
 export default function ThemeYear() {
   const { themeYear } = content;
+  const [songOpen, setSongOpen] = useState(false);
 
   return (
     <section className="section theme-year">
@@ -14,16 +17,32 @@ export default function ThemeYear() {
 
         <figure className="verse-card glass sfx-tilt">
           <PiQuotes className="verse-mark" aria-hidden="true" />
-          <ScrubText as="blockquote" className="verse-text" parts={[themeYear.verse.trim().replace(/^["“]|["”]$/g, "")]} />
+          <ScrubText
+            as="blockquote"
+            className="verse-text"
+            parts={[themeYear.verse.trim().replace(/^["“]|["”]$/g, "")]}
+          />
           <figcaption>— {themeYear.ref}</figcaption>
         </figure>
 
-        <p className="chip theme-song">
+        <button
+          type="button"
+          className="chip theme-song theme-song-btn"
+          onClick={() => setSongOpen(true)}
+        >
           <PiMusicNotes aria-hidden="true" />
-          Bài hát khẩu hiệu: <strong>{themeYear.song}</strong>
-        </p>
+          <span>
+            Bài hát khẩu hiệu: <strong>{themeYear.song}</strong>
+          </span>
+          <span className="theme-song-cta">
+            Xem lời &amp; sheet <PiArrowRight size={14} aria-hidden="true" />
+          </span>
+        </button>
+
         <p className="theme-note">{themeYear.note}</p>
       </div>
+
+      <SongModal isOpen={songOpen} onClose={() => setSongOpen(false)} themeYear={themeYear} />
     </section>
   );
 }

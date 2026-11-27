@@ -10,7 +10,12 @@ export default function About() {
 
   return (
     <>
-      <PageHero title={about.pageTitle} lead={about.pageLead} />
+      <PageHero
+        title={about.pageTitle}
+        lead={about.pageLead}
+        image={about.pageImage}
+        theme={about.pageHeroTheme}
+      />
       <main>
         <Intro />
         <Board />

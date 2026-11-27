@@ -8,7 +8,12 @@ export default function ContactPage() {
 
   return (
     <>
-      <PageHero title={contactPage.pageTitle} lead={contactPage.pageLead} />
+      <PageHero
+        title={contactPage.pageTitle}
+        lead={contactPage.pageLead}
+        image={contactPage.pageImage}
+        theme={contactPage.pageHeroTheme}
+      />
       <main>
         <Contact />
         <CustomBlocks page="contact" />

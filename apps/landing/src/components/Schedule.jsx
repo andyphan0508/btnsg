@@ -1,21 +1,29 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { PiArrowRight, PiClock } from "react-icons/pi";
 import { cardImages, imageUrl, loadImages } from "../lib/gallery.js";
-import { gsap, useGSAP, prefersReducedMotion } from "../lib/scroll.js";
 import { iconFor } from "../lib/icons.js";
 import { content, heroImage } from "../lib/siteContent.js";
 import { Rich } from "../lib/rich.jsx";
 import EmptyState from "./EmptyState.jsx";
 
+const defaultScheduleLink = (what = "", main = false) => {
+  const w = what.toLowerCase();
+  if (main || w.includes("thờ phượng")) return "/sinh-hoat";
+  if (w.includes("kinh thánh")) return "/bai-giang";
+  if (w.includes("thăm viếng")) return "/muc-vu";
+  if (w.includes("cầu nguyện") || w.includes("điều hành")) return "/gioi-thieu";
+  if (w.includes("tập hát") || w.includes("hát")) return "/video";
+  return "/sinh-hoat";
+};
+
 /**
- * Lịch tuần dạng chồng thẻ 3D: mỗi thẻ kính dính (sticky) ở đỉnh, thẻ sau trượt lên phủ thẻ trước;
- * thẻ phía dưới thu nhỏ, ngả ra sau và tối dần như một cỗ bài có chiều sâu.
+ * Lịch sinh hoạt tuần dạng lưới mở: buổi nhóm chính nổi bật đầu tiên, các nhóm khác xếp 2 cột song song
+ * với ảnh nền thực tế toàn khung và đường dẫn điều hướng tới đúng trang đích của từng hoạt động.
  */
 export default function Schedule() {
-  const root = useRef(null);
   const { home, schedule } = content;
   const [library, setLibrary] = useState([]);
-  // Ưu tiên ảnh riêng / tag đặt trong Dashboard (Trình điều chỉnh → Mục vụ & Nhịp sinh hoạt),
-  // chưa đặt riêng thì tự rải ảnh thư viện để thẻ nào cũng có hình nền sinh động.
   const photos = cardImages(schedule, library, { seed: "lich-sinh-hoat-tuan", fallback: true });
 
   useEffect(() => {
@@ -28,53 +36,21 @@ export default function Schedule() {
     };
   }, []);
 
-  useGSAP(
-    () => {
-      if (prefersReducedMotion) return;
-      const cards = gsap.utils.toArray(".stack-card");
-      if (cards.length < 2) return;
-      const last = cards[cards.length - 1];
-
-      cards.slice(0, -1).forEach((card, i) => {
-        const depth = cards.length - 1 - i;
-        gsap
-          .timeline({
-            scrollTrigger: {
-              trigger: cards[i + 1],
-              start: "top bottom",
-              endTrigger: last,
-              // Kết thúc khi thẻ cuối chạm vị trí dính của nó.
-              end: () => `top ${parseFloat(getComputedStyle(last).top)}px`,
-              scrub: true,
-              invalidateOnRefresh: true,
-            },
-          })
-          .to(
-            card,
-            {
-              scale: 1 - depth * 0.045,
-              rotationX: -9,
-              transformPerspective: 1400,
-              transformOrigin: "50% 0%",
-              ease: "none",
-            },
-            0,
-          )
-          .to(card.querySelector(".stack-dim"), { opacity: 0.62, ease: "none" }, 0);
-      });
-    },
-    { scope: root },
-  );
-
   return (
-    <section className="section" ref={root}>
+    <section className="section editorial-section">
       <div className="wrap">
-        <header className="sec-head">
-          <h2>
-            <Rich text={home.scheduleTitle} />
-          </h2>
-          <p className="lead">{home.scheduleLead}</p>
-        </header>
+        <div className="section-split-head">
+          <div>
+            <span className="eyebrow">Lịch sinh hoạt hằng tuần</span>
+            <h2>
+              <Rich text={home.scheduleTitle} />
+            </h2>
+            <p className="sub">{home.scheduleLead}</p>
+          </div>
+          <Link className="btn ghost" to="/sinh-hoat">
+            Xem chi tiết sinh hoạt <PiArrowRight size={16} />
+          </Link>
+        </div>
 
         {schedule.length === 0 ? (
           <EmptyState
@@ -84,38 +60,69 @@ export default function Schedule() {
             description="Lịch sinh hoạt hằng tuần của Ban Thanh Niên sẽ sớm được cập nhật tại đây."
           />
         ) : (
-          <div className="stack">
+          <div className="schedule-human-grid">
             {schedule.map((s, i) => {
               const Icon = iconFor(s.icon);
               const bgUrl = photos[i] ? imageUrl(photos[i], 1200) : heroImage();
-              return (
-                <article
-                  className={`stack-card glass tone-${s.tone}${s.main ? " is-main" : ""}${bgUrl ? " has-photo" : ""}`}
-                  style={{ "--i": i }}
-                  key={i}
-                >
-                  <span className="stack-glow" aria-hidden="true" />
+              const target = String(s.link || "").trim() || defaultScheduleLink(s.what, s.main);
+              const isExternal = /^https?:\/\//i.test(target);
+              const inner = (
+                <>
                   {bgUrl && (
-                    <span className="stack-photo" aria-hidden="true">
+                    <span className="schedule-photo-bg" aria-hidden="true">
                       <img src={bgUrl} alt="" loading="lazy" decoding="async" />
                     </span>
                   )}
-                  <div className="stack-when">
-                    <span className="stack-day">{s.day}</span>
-                    <span className="stack-time">{s.time}</span>
-                  </div>
-                  <div className="stack-what">
+                  <div className="schedule-photo-scrim" aria-hidden="true" />
+
+                  <div className="schedule-photo-top">
+                    <span className="schedule-day-pill">{s.day}</span>
                     {s.main && (
                       <span className="live-chip">
-                        <span className="live-dot" /> Nhóm chính
+                        <span className="live-dot" /> Nhóm chính hằng tuần
                       </span>
                     )}
+                    <span className="schedule-photo-icon" aria-hidden="true">
+                      <Icon size={20} />
+                    </span>
+                  </div>
+
+                  <div className="schedule-photo-content">
+                    <div className="schedule-time-line">
+                      <PiClock size={16} aria-hidden="true" />
+                      <span>{s.time}</span>
+                    </div>
                     <h3>{s.what}</h3>
                     <p>{s.note}</p>
+                    <span className="schedule-card-arrow">
+                      Xem chi tiết <PiArrowRight size={14} aria-hidden="true" />
+                    </span>
                   </div>
-                  <Icon className="stack-icon" aria-hidden="true" />
-                  <span className="stack-dim" aria-hidden="true" />
-                </article>
+                </>
+              );
+
+              if (isExternal) {
+                return (
+                  <a
+                    key={i}
+                    href={target}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`schedule-photo-card is-link${s.main ? " is-featured" : ""}`}
+                  >
+                    {inner}
+                  </a>
+                );
+              }
+
+              return (
+                <Link
+                  key={i}
+                  to={target}
+                  className={`schedule-photo-card is-link${s.main ? " is-featured" : ""}`}
+                >
+                  {inner}
+                </Link>
               );
             })}
           </div>

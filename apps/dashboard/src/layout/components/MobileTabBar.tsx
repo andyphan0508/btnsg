@@ -22,6 +22,7 @@ import {
   FiTarget,
   FiUserCheck,
   FiUsers,
+  FiVideo,
   FiX,
 } from 'react-icons/fi';
 import { PROFILE_ROLE_LABELS } from '@btnsg/shared';
@@ -48,6 +49,7 @@ const MORE_TABS: TabItem[] = [
   { to: '/so-ghi-chep', label: 'Bài giảng & ghi chép', icon: FiBookOpen },
   { to: '/email-bdh', label: 'Email BĐH', icon: FiMail },
   { to: '/dang-bai', label: 'Đăng bài Tin tức', icon: FiFileText },
+  { to: '/video', label: 'Đăng Video', icon: FiVideo },
   { to: '/khoanh-khac', label: 'Khoảnh khắc', icon: FiImage },
   { to: '/thong-bao-day', label: 'Thông báo đẩy', icon: FiSend },
 ];
@@ -60,9 +62,14 @@ const WEB_TABS: TabItem[] = [
   { to: '/thong-bao-day', label: 'Đẩy tin', icon: FiSend },
 ];
 
-const ADMIN_TABS: TabItem[] = [
-  { to: '/trinh-dieu-chinh/hoat-dong', label: 'Mục vụ & Sinh hoạt', icon: FiLayers },
+const ADJUSTER_TABS: TabItem[] = [
+  { to: '/trinh-dieu-chinh/chu-de', label: 'Chủ đề năm & Bài hát', icon: FiMusic },
+  { to: '/trinh-dieu-chinh/sinh-hoat', label: 'Nhịp sinh hoạt', icon: FiCalendar },
+  { to: '/trinh-dieu-chinh/muc-vu', label: 'Trang Mục vụ', icon: FiLayers },
   { to: '/website', label: 'Website', icon: FiGlobe },
+];
+
+const ADMIN_TABS: TabItem[] = [
   { to: '/tai-khoan', label: 'Quản lý tài khoản', icon: FiUserCheck },
 ];
 
@@ -94,8 +101,10 @@ const MobileTabBar = () => {
   }, [sheetOpen]);
 
   const mainTabs = INTERNAL_ENABLED ? MAIN_TABS : WEB_TABS;
-  const moreTabs = INTERNAL_ENABLED ? MORE_TABS : MORE_TABS.filter((tab) => tab.to === '/chuong-trinh');
-  const moreItems = isAdmin ? [...moreTabs, ...ADMIN_TABS] : moreTabs;
+  const moreTabs = INTERNAL_ENABLED
+    ? MORE_TABS
+    : MORE_TABS.filter((tab) => tab.to === '/chuong-trinh' || tab.to === '/video');
+  const moreItems = isAdmin ? [...moreTabs, ...ADJUSTER_TABS, ...ADMIN_TABS] : [...moreTabs, ...ADJUSTER_TABS];
   const isOnMoreScreen = moreItems.some((item) => item.to === location.pathname);
 
   return (

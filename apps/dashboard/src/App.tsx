@@ -24,6 +24,8 @@ import ScheduleScreen from './screens/Schedule';
 import TasksScreen from './screens/Tasks';
 import WebsiteScreen from './screens/Website';
 import ShowcaseEditorScreen from './screens/ShowcaseEditor';
+import ThemeYearEditorScreen from './screens/ThemeYearEditor';
+import VideosScreen from './screens/Videos';
 
 export default function App() {
   return (
@@ -55,12 +57,19 @@ export default function App() {
               <Route path="/chuong-trinh/:id" element={<ProgramEditorScreen />} />
               <Route path="/so-ghi-chep" element={<NotebookScreen />} />
               <Route path="/dang-bai" element={<NewsScreen />} />
+              <Route path="/video" element={<VideosScreen />} />
               <Route path="/khoanh-khac" element={<MomentsScreen />} />
               <Route path="/thong-bao-day" element={<PushNotifyScreen />} />
+              <Route path="/website" element={<WebsiteScreen />} />
+              <Route path="/trinh-dieu-chinh/chu-de" element={<ThemeYearEditorScreen />} />
+              <Route path="/trinh-dieu-chinh/sinh-hoat" element={<ShowcaseEditorScreen mode="schedule" />} />
+              <Route path="/trinh-dieu-chinh/muc-vu" element={<ShowcaseEditorScreen mode="ministry" />} />
+              <Route
+                path="/trinh-dieu-chinh/hoat-dong"
+                element={<Navigate to="/trinh-dieu-chinh/sinh-hoat" replace />}
+              />
               <Route element={<RequireAdmin />}>
                 <Route path="/tai-khoan" element={<AccountsScreen />} />
-                <Route path="/website" element={<WebsiteScreen />} />
-                <Route path="/trinh-dieu-chinh/hoat-dong" element={<ShowcaseEditorScreen />} />
               </Route>
             </Route>
           </Route>

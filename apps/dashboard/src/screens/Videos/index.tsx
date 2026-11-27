@@ -42,7 +42,9 @@ type VideoItem = {
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
+// Giữ mọi ô khác của mục (vd title_en/description_en nhập ở chế độ English) — không xoá khi lưu lại.
 const normalizeVideoRow = (raw: SiteRecord, idx: number): VideoItem => ({
+  ...raw,
   id: String(raw.id || `vid-${Date.now()}-${idx}`),
   title: String(raw.title || ''),
   url: String(raw.url || ''),

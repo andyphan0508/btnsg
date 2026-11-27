@@ -50,7 +50,7 @@ export function t(vi, vars) {
 export function setLang(next) {
   if (next === lang || (next !== "vi" && next !== "en")) return;
   lang = next;
-  save(next);
+  if (window.parent === window) save(next);
   document.documentElement.lang = next;
   // Bỏ ?lang= khỏi URL để link đang mở không ghim ngược lựa chọn vừa đổi.
   const url = new URL(window.location.href);

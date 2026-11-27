@@ -897,8 +897,11 @@ const normalizeValue = (spec: SiteField, value: unknown, fallback: unknown): unk
 
 export const enKey = (name: string): string => `${name}_en`;
 
+/** Ô chữ nhưng là mã / ngày / giờ / số / email / đường dẫn — dùng chung cho cả hai ngôn ngữ. */
+const SHARED_TEXT_FIELDS = new Set(['id', 'date', 'time', 'num', 'email', 'link', 'ctaUrl']);
+
 export const isTranslatable = (spec: SiteField): boolean =>
-  !spec.options && (spec.type === 'text' || spec.type === 'textarea' || spec.type === 'rich' || spec.type === 'lines');
+  !spec.options && !SHARED_TEXT_FIELDS.has(spec.name) && (spec.type === 'text' || spec.type === 'textarea' || spec.type === 'rich' || spec.type === 'lines');
 
 const isFilled = (value: unknown): boolean => (Array.isArray(value) ? value.length > 0 : value != null && value !== '');
 

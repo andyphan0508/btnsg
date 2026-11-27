@@ -240,10 +240,7 @@ code {
   font-size: 1.04em;
   letter-spacing: -0.015em;
   padding-right: 0.06em;
-  background: var(--grad-text);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--accent);
 }
 
 .text-sun {

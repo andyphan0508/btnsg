@@ -10,7 +10,16 @@ export function parseMarkdown(text) {
   // bỏ thẻ, giữ chữ bên trong, để người xem không thấy mã HTML trơ.
   const lines = String(text || '')
     .replace(/\r\n/g, '\n')
-    .replace(/<\/?(aside|div|span|section|details|summary)\b[^>]*>|<br\s*\/?>/gi, '\n')
+    // Không đụng vào khối code ``` và `code` trong dòng; thẻ khối → xuống dòng, <span> → bỏ hẳn (giữ cùng dòng).
+    .split(/(```[\s\S]*?```|`[^`\n]*`)/)
+    .map((part, i) =>
+      i % 2
+        ? part
+        : part
+            .replace(/<\/?(aside|div|section|details|summary)\b[^>]*>|<br\s*\/?>/gi, '\n')
+            .replace(/<\/?span\b[^>]*>/gi, ''),
+    )
+    .join('')
     .split('\n')
   const blocks = []
   let index = 0

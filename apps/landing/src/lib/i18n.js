@@ -41,9 +41,15 @@ document.documentElement.lang = lang;
 
 export const getLang = () => lang;
 
-/** main.jsx chờ bảng dịch (nếu mở bằng tiếng Anh) rồi mới vẽ lần đầu. */
+/** main.jsx chờ bảng dịch (nếu mở bằng tiếng Anh) rồi mới vẽ lần đầu. Tải hỏng (vd file cũ sau deploy)
+ * → vẫn vẽ, chữ hiện tiếng Việt, thay vì trang trắng. */
 export const langReady =
-  lang === "en" ? loadEn().then(() => listeners.forEach((notify) => notify(lang))) : Promise.resolve();
+  lang === "en"
+    ? loadEn().then(
+        () => listeners.forEach((notify) => notify(lang)),
+        () => {},
+      )
+    : Promise.resolve();
 
 /**
  * Chữ giao diện theo ngôn ngữ đang chọn. Khoá là câu tiếng Việt; `{tên}` được điền từ vars.
@@ -56,7 +62,13 @@ export function t(vi, vars) {
 
 export async function setLang(next) {
   if (next === lang || (next !== "vi" && next !== "en")) return;
-  if (next === "en") await loadEn();
+  if (next === "en") {
+    try {
+      await loadEn();
+    } catch {
+      return; // không tải được bảng dịch → giữ tiếng Việt
+    }
+  }
   if (next === lang) return;
   lang = next;
   if (window.parent === window) save(next);

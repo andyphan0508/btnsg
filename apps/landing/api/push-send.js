@@ -22,7 +22,7 @@ const BATCH_SIZE = 100;
 
 /** Số dòng đọc mỗi lượt và số endpoint mỗi lệnh DELETE/PATCH (giữ URL không quá dài). */
 const PAGE_SIZE = 1000;
-const CHUNK = 50;
+const CHUNK = 20;
 
 const jsonHeaders = {
   'Content-Type': 'application/json',

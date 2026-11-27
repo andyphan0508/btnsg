@@ -198,7 +198,7 @@ function SermonList() {
           {!loading && !error && sermons.length === 0 && (
             <EmptyState
               icon="sermons"
-              eyebrow={t("Lưu trữ Lời Chúa")}
+              eyebrow={t("Kho bài giảng")}
               title={t("Chưa có bài giảng nào được chia sẻ")}
               description={t("Các bài giảng và bản ghi âm trong các buổi nhóm Ban Thanh Niên sẽ sớm được cập nhật tại đây.")}
               action={{ label: t("Xem lịch sinh hoạt"), to: "/sinh-hoat", icon: "arrow" }}

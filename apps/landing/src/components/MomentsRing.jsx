@@ -61,7 +61,7 @@ export default function MomentsRing() {
             compact
             eyebrow={t("Thư viện ảnh")}
             title={t("Khoảnh khắc sắp được chia sẻ")}
-            description={t("Những bức ảnh thờ phượng, sinh hoạt và phục vụ của Ban Thanh Niên sẽ sớm hiện diện tại đây.")}
+            description={t("Những hình ảnh thờ phượng, sinh hoạt và phục vụ của Ban Thanh Niên sẽ sớm được cập nhật tại đây.")}
             action={{ label: t("Mở thư viện ảnh"), to: "/thu-vien", icon: "arrow" }}
           />
         ) : !loaded ? (

@@ -100,7 +100,7 @@ export default function Videos() {
             title={videos.length === 0 ? t("Chưa có video nào được đăng tải") : t("Không tìm thấy video phù hợp")}
             description={
               videos.length === 0
-                ? t("Ban Điều Hành sẽ cập nhật các video thờ phượng, lời chứng và dã ngoại tại đây sớm nhất.")
+                ? t("Ban Điều Hành sẽ sớm cập nhật các video thờ phượng, lời chứng và dã ngoại tại đây.")
                 : t("Thử chọn chuyên mục khác hoặc xóa từ khóa tìm kiếm.")
             }
           />

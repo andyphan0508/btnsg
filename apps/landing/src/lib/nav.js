@@ -30,7 +30,7 @@ export const sheetNav = [
   { to: "/gioi-thieu", label: "Giới thiệu", desc: "Lịch sử & con số của Ban" },
   { to: "/chu-de", label: "Chủ đề năm", desc: "Câu gốc và định hướng năm nay" },
   { to: "/muc-vu", label: "Mục vụ", desc: "Các mảng phục vụ thường niên" },
-  { to: "/bai-giang", label: "Bài giảng", desc: "Lưu giữ Lời Chúa đã chia sẻ" },
+  { to: "/bai-giang", label: "Bài giảng", desc: "Bài giảng đã chia sẻ tại Ban" },
   { to: "/video", label: "Video", desc: "Thờ phượng, lời chứng & sinh hoạt" },
   { to: "/lien-he", label: "Liên hệ", desc: "Địa chỉ, bản đồ, kết nối" },
 ];

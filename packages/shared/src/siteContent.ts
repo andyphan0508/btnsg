@@ -273,22 +273,22 @@ export const SITE_PAGES: SitePage[] = [
         ],
         defaults: {
           manifesto:
-            'Ban Thanh Niên {logo} là mái nhà của những người trẻ cùng *thờ phượng Chúa,* học Lời Ngài, nâng đỡ nhau qua từng mùa của cuộc sống và phục vụ bằng âm nhạc, truyền giảng, thiện nguyện — với một sứ mệnh: *tất cả vì người chưa được cứu.*',
+            'Ban Thanh Niên {logo} là mái nhà của những người trẻ cùng *thờ phượng Chúa,* học Lời Ngài, nâng đỡ nhau và phục vụ qua âm nhạc, truyền giảng, công tác xã hội, với một sứ mệnh: *tất cả vì người chưa được cứu.*',
           manifestoLink: 'Đọc câu chuyện hơn 80 năm',
           bentoTitle: 'Một nơi để bạn *thuộc về*',
           bentoLead:
             'Từ câu Kinh Thánh định hướng cả năm đến những buổi nhóm mỗi tuần — đây là nhịp sống của Ban Thanh Niên.',
           bentoScheduleNote: 'Nhóm thờ phượng tại Lầu 2, số 161 Đề Thám, Quận 1.',
           bentoNews: 'Thông báo & bài viết mới',
-          bentoGalleryTitle: 'Hành trình thắp sáng niềm tin',
+          bentoGalleryTitle: 'Thư viện ảnh',
           bentoGalleryNote: 'Những khoảnh khắc thờ phượng, nhóm lại và phục vụ.',
           ministriesTitle: 'Được gây dựng để *đi ra*',
           ministriesLead:
             'Sáu mảng mục vụ giúp người trẻ trưởng thành trong đức tin, gắn kết tình thân và mang Tin Lành đến cho thành phố.',
           scheduleTitle: 'Nhịp sinh hoạt *mỗi tuần*',
           scheduleLead: 'Lần đầu đến? Hãy bắt đầu với buổi thờ phượng chiều Chúa Nhật — luôn có người chào đón bạn.',
-          ringTitle: 'Những ngày *ta có nhau*',
-          ringCaption: 'Mỗi bức ảnh là một câu chuyện về sự thờ phượng, tình thân và phục vụ.',
+          ringTitle: 'Những ngày *có nhau*',
+          ringCaption: 'Ảnh từ các buổi thờ phượng, sinh hoạt và phục vụ của Ban.',
           ctaTitle: 'Hẹn gặp bạn {anh} Chúa Nhật này.',
         },
       },
@@ -655,7 +655,7 @@ export const SITE_PAGES: SitePage[] = [
           ...pageHero('Kết nối cùng chúng mình', 'Địa chỉ nhà thờ, bản đồ chỉ đường và các kênh liên lạc của Ban Thanh Niên.'),
           title: 'Ghé thăm & *kết nối*',
           lead: 'Bạn muốn nhắn tin cho chúng mình? Bấm nút tin nhắn ở góc phải màn hình để trò chuyện hoặc đăng ký tham gia cùng Ban nhé.',
-          followTitle: 'Kết nối cùng chúng mình',
+          followTitle: 'Theo dõi Ban Thanh Niên',
         },
       },
       {
@@ -664,7 +664,7 @@ export const SITE_PAGES: SitePage[] = [
         list: { itemLabel: 'địa chỉ', titleField: 'title' },
         fields: [field('title', 'Tên địa điểm'), field('desc', 'Địa chỉ', 'textarea')],
         defaults: [
-          { title: 'Hội Thánh Tin Lành Chi Hội Sài Gòn', desc: '155 Trần Hưng Đạo, Phường Cầu Ông Lãnh, TP. Hồ Chí Minh' },
+          { title: 'Hội Thánh Tin Lành Việt Nam – Chi Hội Sài Gòn', desc: '155 Trần Hưng Đạo, Phường Cầu Ông Lãnh, TP. Hồ Chí Minh' },
           { title: 'Phòng sinh hoạt Ban Thanh Niên', desc: 'Lầu 2, số 161 Đề Thám, Phường Cầu Ông Lãnh, TP. Hồ Chí Minh' },
         ],
       },
@@ -688,8 +688,8 @@ export const SITE_PAGES: SitePage[] = [
         hint: 'Ảnh đăng ở mục "Khoảnh khắc" — lọc được theo năm, album và tag.',
         fields: pageHeroFields(),
         defaults: pageHero(
-          'Hành trình thắp sáng niềm tin',
-          'Những hình ảnh chân thật trong sự thờ phượng, nhóm lại và phục vụ của Ban Thanh Niên HTTL Sài Gòn.',
+          'Thư viện ảnh',
+          'Hình ảnh thờ phượng, nhóm lại và phục vụ của Ban Thanh Niên HTTL Sài Gòn qua các năm.',
         ),
       },
     ],

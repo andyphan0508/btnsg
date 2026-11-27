@@ -134,18 +134,18 @@ export default function ContactFab() {
                       id="fab-name"
                       required
                       autoComplete="name"
-                      placeholder={t("Nhập họ và tên...")}
+                      placeholder={t("Nhập họ và tên…")}
                       value={formData.name}
                       onChange={update("name")}
                     />
                   </div>
                   <div className="field">
-                    <label htmlFor="fab-contact">{t("Email hoặc Số điện thoại")}</label>
+                    <label htmlFor="fab-contact">{t("Email hoặc số điện thoại")}</label>
                     <input
                       type="text"
                       id="fab-contact"
                       required
-                      placeholder={t("Email hoặc số điện thoại...")}
+                      placeholder={t("Email hoặc số điện thoại…")}
                       value={formData.contact}
                       onChange={update("contact")}
                     />
@@ -156,7 +156,7 @@ export default function ContactFab() {
                       id="fab-message"
                       rows="3"
                       required
-                      placeholder={t("Nội dung bạn muốn nhắn gửi...")}
+                      placeholder={t("Nội dung bạn muốn nhắn gửi…")}
                       value={formData.message}
                       onChange={update("message")}
                     />

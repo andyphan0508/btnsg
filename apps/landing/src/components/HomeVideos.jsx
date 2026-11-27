@@ -42,9 +42,9 @@ export default function HomeVideos() {
     <section className="section wrap editorial-section" aria-labelledby="home-videos-title">
       <div className="section-split-head">
         <div>
-          <h2 id="home-videos-title">{t("Nhìn lại những khoảnh khắc sống động")}</h2>
+          <h2 id="home-videos-title">{t("Video từ các buổi nhóm")}</h2>
           <p className="sub">
-            {t("Thờ phượng Chúa Nhật, các kỳ bồi linh, lời chứng thanh niên và hành trình phục vụ cộng đồng.")}
+            {t("Thờ phượng Chúa Nhật, các kỳ bồi linh, lời chứng của các bạn trẻ và công tác xã hội.")}
           </p>
         </div>
         <Link className="btn ghost" to="/video">

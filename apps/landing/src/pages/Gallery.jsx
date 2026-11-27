@@ -285,7 +285,7 @@ export default function Gallery() {
                   <PiMagnifyingGlass aria-hidden="true" />
                   <input
                     type="text"
-                    placeholder={t("Tìm khoảnh khắc, chương trình, tag...")}
+                    placeholder={t("Tìm khoảnh khắc, chương trình, tag…")}
                     aria-label={t("Tìm kiếm ảnh")}
                     value={searchQuery}
                     onChange={(e) => {

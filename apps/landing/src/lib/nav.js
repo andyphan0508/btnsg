@@ -1,4 +1,5 @@
-// Điều hướng gắn với các route trong App.jsx nên nằm trong code, không chỉnh từ dashboard.
+// Danh sách route mặc định gắn với App.jsx. Dashboard (content.navItems) có thể ẩn/đổi tên/sắp xếp lại;
+// Nav, Footer và BottomNav đều đọc navItems và chỉ dùng các mảng dưới đây khi navItems trống.
 
 /** Điều hướng chính — mỗi mục là một trang riêng (routing, không cuộn trong trang). */
 export const nav = [

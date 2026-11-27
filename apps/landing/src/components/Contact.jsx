@@ -1,3 +1,4 @@
+import { extProps } from "../lib/links.js";
 import { PiArrowUpRight, PiChatCircleDots, PiGlobe, PiMapPin } from "react-icons/pi";
 import { iconFor } from "../lib/icons.js";
 import { content } from "../lib/siteContent.js";
@@ -44,7 +45,7 @@ export default function Contact() {
                     const Icon = iconFor(l.icon);
                     return (
                       <li key={i}>
-                        <a href={l.href} target="_blank" rel="noopener noreferrer">
+                        <a href={l.href} {...extProps(l.href)}>
                           <Icon aria-hidden="true" />
                           {l.label}
                           <PiArrowUpRight className="contact-ext" aria-hidden="true" />

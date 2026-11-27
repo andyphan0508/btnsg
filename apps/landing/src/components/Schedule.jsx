@@ -5,6 +5,7 @@ import { cardImages, imageUrl, loadImages } from "../lib/gallery.js";
 import { iconFor } from "../lib/icons.js";
 import { content, heroImage } from "../lib/siteContent.js";
 import { Rich } from "../lib/rich.jsx";
+import { normLink, extProps } from "../lib/links.js";
 import EmptyState from "./EmptyState.jsx";
 
 const defaultScheduleLink = (what = "", main = false) => {
@@ -63,8 +64,7 @@ export default function Schedule() {
             {schedule.map((s, i) => {
               const Icon = iconFor(s.icon);
               const bgUrl = photos[i] ? imageUrl(photos[i], 1200) : heroImage();
-              const target = String(s.link || "").trim() || defaultScheduleLink(s.what, s.main);
-              const isExternal = /^https?:\/\//i.test(target);
+              const { external: isExternal, href: target } = normLink(s.link || defaultScheduleLink(s.what, s.main));
               const inner = (
                 <>
                   {bgUrl && (
@@ -105,8 +105,7 @@ export default function Schedule() {
                   <a
                     key={i}
                     href={target}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    {...extProps(target)}
                     className={`schedule-photo-card is-link${s.main ? " is-featured" : ""}`}
                   >
                     {inner}

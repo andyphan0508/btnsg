@@ -4,9 +4,9 @@ import { PiArrowRight, PiArrowUpRight } from "react-icons/pi";
 import { cardImages, loadImages } from "../lib/gallery.js";
 import { content } from "../lib/siteContent.js";
 import { Rich } from "../lib/rich.jsx";
+import { normLink, extProps } from "../lib/links.js";
 import MediaTile from "./MediaTile.jsx";
 
-const isExternal = (url = "") => /^https?:\/\//i.test(url);
 
 /**
  * Hiển thị các khối thông tin bổ sung được quản trị viên thêm từ Dashboard → Website → Cấu trúc web.
@@ -36,6 +36,7 @@ const CustomBlocks = ({ page }) => {
         {blocks.map((block, i) => {
           const photo = photos[i];
           const hasCta = Boolean(block.ctaLabel && block.ctaUrl);
+          const cta = normLink(block.ctaUrl);
           return (
             <article className={`custom-block glass${photo ? " has-media" : ""}`} key={`${block.title}-${i}`}>
               {photo && (
@@ -61,18 +62,17 @@ const CustomBlocks = ({ page }) => {
                   </div>
                 )}
                 {hasCta &&
-                  (isExternal(block.ctaUrl) ? (
+                  (cta.external ? (
                     <a
-                      href={block.ctaUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      href={cta.href}
+                      {...extProps(cta.href)}
                       className="btn btn-sun btn-sm"
                     >
                       {block.ctaLabel}
                       <PiArrowUpRight aria-hidden="true" />
                     </a>
                   ) : (
-                    <Link to={block.ctaUrl} className="btn btn-sun btn-sm">
+                    <Link to={cta.href} className="btn btn-sun btn-sm">
                       {block.ctaLabel}
                       <PiArrowRight aria-hidden="true" />
                     </Link>

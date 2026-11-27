@@ -6,7 +6,12 @@
 
 /** Tách toàn bộ văn bản Markdown thành mảng block token. */
 export function parseMarkdown(text) {
-  const lines = String(text || '').replace(/\r\n/g, '\n').split('\n')
+  // Nội dung dán từ Notion hay kèm thẻ khối (<aside>, <div>, <br />…) mà bộ đọc này không vẽ —
+  // bỏ thẻ, giữ chữ bên trong, để người xem không thấy mã HTML trơ.
+  const lines = String(text || '')
+    .replace(/\r\n/g, '\n')
+    .replace(/<\/?(aside|div|span|section|details|summary)\b[^>]*>|<br\s*\/?>/gi, '\n')
+    .split('\n')
   const blocks = []
   let index = 0
 

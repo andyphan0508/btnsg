@@ -7,7 +7,8 @@ import ShareBar from "../components/ShareBar.jsx";
 import EmptyState from "../components/EmptyState.jsx";
 import { ArticleSkeleton } from "../components/Skeleton.jsx";
 import { driveImage } from "../lib/gallery.js";
-import { fetchPost, formatNewsDate, readNewsCache, subscribeWindowFocus } from "../lib/news.js";
+import NewsCard from "../components/NewsCard.jsx";
+import { fetchPost, fetchPosts, formatNewsDate, readNewsCache, subscribeWindowFocus } from "../lib/news.js";
 
 const estimateReadMinutes = (content) => {
   const plain = stripHtmlToText(content || "");
@@ -45,6 +46,32 @@ export default function NewsPost() {
     return subscribeWindowFocus(() => loadPost(true));
   }, [postId]);
 
+  const [others, setOthers] = useState(() => readNewsCache("list") || []);
+  useEffect(() => {
+    let alive = true;
+    fetchPosts()
+      .then((list) => alive && setOthers(list))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!post?.title) return undefined;
+    const previous = document.title;
+    document.title = `${post.title} — Tin tức`;
+    return () => {
+      document.title = previous;
+    };
+  }, [post?.title]);
+
+  // Danh sách đã sắp mới → cũ: bài "trước" là bài cũ hơn, "sau" là bài mới hơn.
+  const idx = others.findIndex((p) => p.id === postId);
+  const newerPost = idx > 0 ? others[idx - 1] : null;
+  const olderPost = idx >= 0 ? others[idx + 1] : null;
+  const moreOthers = others.filter((p) => p.id !== postId).slice(0, 3);
+
   const imageMap = {};
   for (const image of post?.images || []) {
     const name = image.name.normalize("NFC").toLowerCase();
@@ -65,9 +92,11 @@ export default function NewsPost() {
         <EmptyState
           icon="error"
           variant="error"
-          eyebrow="Không tìm thấy bài viết"
+          eyebrow="Tin tức"
           title="Chưa thể mở bài viết này"
-          description={postError}
+          description={
+            postError === "Không tìm thấy bài viết." ? "Bài viết có thể đã được gỡ hoặc đường dẫn bị sai." : postError
+          }
           action={{ label: "Tất cả tin tức", to: "/tin-tuc", icon: "back" }}
           secondaryAction={{ label: "Thử lại", onClick: onRetry, icon: "retry" }}
         />
@@ -76,8 +105,8 @@ export default function NewsPost() {
         <EmptyState
           icon="news"
           eyebrow="Tin tức"
-          title="Bài viết chưa có nội dung"
-          description="Bài viết này có thể đã được gỡ bỏ hoặc chưa được xuất bản."
+          title="Không tìm thấy bài viết"
+          description="Bài viết có thể đã được gỡ hoặc đường dẫn bị sai."
           action={{ label: "Tất cả tin tức", to: "/tin-tuc", icon: "back" }}
         />
       )}
@@ -105,7 +134,7 @@ export default function NewsPost() {
           </header>
 
           {post.cover && !post.demo && (
-            <img className="article-cover" src={driveImage(post.cover, 1600)} alt={post.title} decoding="async" />
+            <img className="article-cover" src={driveImage(post.cover, 1600)} alt="" decoding="async" />
           )}
 
           <Markdown content={post.content} imageMap={imageMap} coverId={post.cover} />
@@ -122,6 +151,24 @@ export default function NewsPost() {
               label="Chia sẻ bài viết"
             />
           </footer>
+
+          {(newerPost || olderPost) && (
+            <nav className="article-pager" aria-label="Bài trước và bài sau">
+              {olderPost ? <Link to={`/tin-tuc/${olderPost.id}`}>← Bài trước</Link> : <span />}
+              {newerPost && <Link to={`/tin-tuc/${newerPost.id}`}>Bài sau →</Link>}
+            </nav>
+          )}
+
+          {moreOthers.length > 0 && (
+            <section aria-labelledby="more-posts">
+              <h2 id="more-posts">Bài viết khác</h2>
+              <div className="news-grid">
+                {moreOthers.map((p, i) => (
+                  <NewsCard key={p.id} post={p} index={i} />
+                ))}
+              </div>
+            </section>
+          )}
         </article>
       )}
     </main>

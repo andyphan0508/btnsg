@@ -20,6 +20,8 @@ async function getJson(url) {
 
 const YOUTUBE = /(?:youtube\.com\/(?:watch\?v=|live\/|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/;
 
+const PAGE_LINK = /^https:\/\/(?:[\w-]+\.)*(?:drive\.google|docs\.google|dropbox|facebook|fb\.watch|zalo|spotify|soundcloud|vimeo|tiktok)\./i;
+
 /** Nghe bài giảng: link YouTube → nhúng trình phát; file audio (kho ảnh hoặc link MP3) → <audio>. */
 function SermonPlayer({ url, title }) {
   if (!url) return null;
@@ -38,6 +40,16 @@ function SermonPlayer({ url, title }) {
     );
   }
   if (!/^https:\/\//i.test(url)) return null;
+  // Link trang (Drive, Facebook, ...) không phát trực tiếp được → chỉ hiện nút mở link.
+  if (PAGE_LINK.test(url)) {
+    return (
+      <p>
+        <a className="btn btn-glass" href={url} target="_blank" rel="noopener noreferrer">
+          Mở link bài giảng
+        </a>
+      </p>
+    );
+  }
   return (
     <div className="sermon-player glass">
       <p className="sermon-player-label">
@@ -47,6 +59,31 @@ function SermonPlayer({ url, title }) {
         <a href={url}>Tải audio bài giảng</a>
       </audio>
     </div>
+  );
+}
+
+/** Thẻ bài giảng trong lưới (danh sách và "Bài giảng khác"). */
+function SermonCard({ sermon, index = 0 }) {
+  return (
+    <Link
+        to={`/bai-giang/${sermon.id}`}
+      className="news-card glass sfx-rise"
+      style={{ "--i": index % 3 }}
+    >
+      <div className="news-body">
+        <SermonMeta sermon={sermon} className="news-meta" />
+        <h3 className="news-title">{sermon.title}</h3>
+        {sermon.excerpt && (
+          <p className="news-desc">
+            {sermon.excerpt.length >= 195 ? `${sermon.excerpt}…` : sermon.excerpt}
+          </p>
+        )}
+        <span className="news-more">
+          Đọc bài giảng
+          <PiArrowRight aria-hidden="true" />
+        </span>
+      </div>
+    </Link>
   );
 }
 
@@ -239,26 +276,7 @@ function SermonList() {
               ) : (
                 <div className="news-grid">
                   {filtered.map((sermon, i) => (
-                    <Link
-                      key={sermon.id}
-                      to={`/bai-giang/${sermon.id}`}
-                      className="news-card glass sfx-rise"
-                      style={{ "--i": i % 3 }}
-                    >
-                      <div className="news-body">
-                        <SermonMeta sermon={sermon} className="news-meta" />
-                        <h3 className="news-title">{sermon.title}</h3>
-                        {sermon.excerpt && (
-                          <p className="news-desc">
-                            {sermon.excerpt.length >= 195 ? `${sermon.excerpt}…` : sermon.excerpt}
-                          </p>
-                        )}
-                        <span className="news-more">
-                          Đọc bài giảng
-                          <PiArrowRight aria-hidden="true" />
-                        </span>
-                      </div>
-                    </Link>
+                    <SermonCard key={sermon.id} sermon={sermon} index={i} />
                   ))}
                 </div>
               )}
@@ -273,6 +291,24 @@ function SermonList() {
 function SermonDetail({ id }) {
   const [sermon, setSermon] = useState(null);
   const [error, setError] = useState(null);
+  const [all, setAll] = useState([]);
+
+  useEffect(() => {
+    getJson("/api/library?t=sermons")
+      .then((data) => setAll(Array.isArray(data?.sermons) ? data.sermons : []))
+      .catch(() => {});
+  }, []);
+
+  // 3 bài gần ngày nhất với bài đang xem.
+  const nearby = useMemo(() => {
+    if (!sermon) return [];
+    const t = Date.parse(sermon.date) || 0;
+    const dist = (s) => Math.abs((Date.parse(s.date) || 0) - t);
+    return all
+      .filter((s) => s.id !== sermon.id)
+      .sort((a, b) => dist(a) - dist(b))
+      .slice(0, 3);
+  }, [all, sermon]);
 
   const shareUrl = typeof window !== "undefined" ? window.location.href : "";
 
@@ -343,6 +379,22 @@ function SermonDetail({ id }) {
               label="Chia sẻ bài giảng"
             />
           </footer>
+
+          {nearby.length > 0 && (
+            <section aria-labelledby="more-sermons">
+              <h2 id="more-sermons">Bài giảng khác</h2>
+              <div className="news-grid">
+                {nearby.map((s, i) => (
+                  <SermonCard key={s.id} sermon={s} index={i} />
+                ))}
+              </div>
+            </section>
+          )}
+
+          <div className="related-links">
+            <Link to="/chu-de" className="chip">Chủ đề năm</Link>
+            <Link to="/video" className="chip">Video thờ phượng</Link>
+          </div>
         </article>
       )}
     </main>

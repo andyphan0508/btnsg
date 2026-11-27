@@ -33,7 +33,14 @@ export default function BottomNav() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [theme, toggleTheme] = useTheme();
   const location = useLocation();
-  const { general } = content;
+  const { general, navItems } = content;
+  // Dashboard có thể ẩn/đổi tên mục: ẩn mục bị tắt, nhãn dài lấy từ navItems (nhãn ngắn của thanh dưới giữ nguyên).
+  const navConfig = Array.isArray(navItems) ? navItems : [];
+  const isShown = (item) => navConfig.find((n) => n.to === item.to)?.visible !== false;
+  const barItems = bottomNav.filter(isShown);
+  const sheetItems = sheetNav
+    .filter(isShown)
+    .map((item) => ({ ...item, label: navConfig.find((n) => n.to === item.to)?.label || item.label }));
   useScrollLock(sheetOpen);
 
   useEffect(() => {
@@ -113,7 +120,7 @@ export default function BottomNav() {
             </div>
 
             <div className="bnav-links">
-              {sheetNav.map((item) => (
+              {sheetItems.map((item) => (
                 <NavLink
                   key={item.to}
                   to={item.to}
@@ -136,8 +143,7 @@ export default function BottomNav() {
               <a
                 className="bnav-action"
                 href={general.facebook}
-                target="_blank"
-                rel="noopener noreferrer"
+                {...extProps(general.facebook)}
               >
                 <PiFacebookLogo />
                 <span>Fanpage</span>
@@ -148,7 +154,7 @@ export default function BottomNav() {
       </AnimatePresence>
 
       <nav className="bottom-nav glass is-solid" aria-label="Điều hướng nhanh">
-        <div className="bnav-side">{bottomNav.slice(0, 2).map(renderItem)}</div>
+        <div className="bnav-side">{barItems.slice(0, 2).map(renderItem)}</div>
 
         <button
           type="button"
@@ -160,7 +166,7 @@ export default function BottomNav() {
           <img src={logoImg} alt="" />
         </button>
 
-        <div className="bnav-side">{bottomNav.slice(2).map(renderItem)}</div>
+        <div className="bnav-side">{barItems.slice(2).map(renderItem)}</div>
       </nav>
     </>
   );

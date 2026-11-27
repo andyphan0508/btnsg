@@ -36,7 +36,17 @@ export default function VideoDetail() {
   );
 
   const video = videos.find((v) => v.id === videoId);
-  const related = videos.filter((v) => v.id !== videoId).slice(0, 3);
+  // Cùng chuyên mục trước, rồi theo ngày mới nhất.
+  const related = video
+    ? videos
+        .filter((v) => v.id !== videoId)
+        .sort(
+          (a, b) =>
+            Number(b.category === video.category) - Number(a.category === video.category) ||
+            b.date.localeCompare(a.date),
+        )
+        .slice(0, 3)
+    : [];
   const siteTitle = content.general?.seoTitle || "Ban Thanh Niên HTTL Sài Gòn";
 
   useEffect(() => {
@@ -83,6 +93,18 @@ export default function VideoDetail() {
         />
       </section>
 
+      <p className="video-detail-top">
+        <a
+          href={video.embed.canonicalUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="chip video-ext-link"
+        >
+          <span>Mở trên {video.embed.platformLabel}</span>
+          <PiArrowUpRight size={14} aria-hidden="true" />
+        </a>
+      </p>
+
       <article className="video-detail-card">
         <div className="video-detail-meta">
           <span className="pill">{video.category}</span>
@@ -96,15 +118,6 @@ export default function VideoDetail() {
               <span>{dateLabel}</span>
             </span>
           )}
-          <a
-            href={video.embed.canonicalUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="chip video-ext-link"
-          >
-            <span>Mở trên {video.embed.platformLabel}</span>
-            <PiArrowUpRight size={14} aria-hidden="true" />
-          </a>
         </div>
 
         <h1 className="video-detail-title">{video.title}</h1>
@@ -160,6 +173,9 @@ export default function VideoDetail() {
                 </div>
               </Link>
             ))}
+          </div>
+          <div className="related-links">
+            <Link to="/bai-giang" className="chip">Bài giảng</Link>
           </div>
         </section>
       )}

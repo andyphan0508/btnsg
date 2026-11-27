@@ -1,3 +1,4 @@
+import { extProps } from "../lib/links.js";
 import { Link } from "react-router-dom";
 import { PiArrowUp, PiArrowUpRight, PiChatCircleDots } from "react-icons/pi";
 import PushToggle from "./PushToggle.jsx";
@@ -45,7 +46,7 @@ export default function Footer() {
               const Icon = iconFor(l.icon);
               return (
                 <li key={i}>
-                  <a href={l.href} target="_blank" rel="noopener noreferrer" aria-label={l.label}>
+                  <a href={l.href} {...extProps(l.href)} aria-label={l.label}>
                     <Icon aria-hidden="true" />
                     {l.short}
                     <PiArrowUpRight className="footer-ext" aria-hidden="true" />

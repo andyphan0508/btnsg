@@ -1,3 +1,4 @@
+import { extProps } from "../lib/links.js";
 import { useEffect, useState } from "react";
 import {
   PiArrowRight,
@@ -109,7 +110,7 @@ export default function ContactFab() {
               </div>
 
               <div className="fab-body">
-                <a className="fab-fb" href={general.facebook} target="_blank" rel="noopener noreferrer">
+                <a className="fab-fb" href={general.facebook} {...extProps(general.facebook)}>
                   <span className="fab-fb-icon">
                     <PiFacebookLogo />
                   </span>

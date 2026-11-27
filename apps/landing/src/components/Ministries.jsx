@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { PiArrowRight } from "react-icons/pi";
 import MediaTile from "./MediaTile.jsx";
+import { normLink, extProps } from "../lib/links.js";
 import EmptyState from "./EmptyState.jsx";
 import { iconFor } from "../lib/icons.js";
 import { content } from "../lib/siteContent.js";
@@ -57,8 +58,7 @@ export default function Ministries() {
           <div className="ministries-editorial-grid">
             {ministries.map((m, i) => {
               const Icon = iconFor(m.icon);
-              const target = String(m.link || "").trim() || "/muc-vu";
-              const isExternal = /^https?:\/\//i.test(target);
+              const { external: isExternal, href: target } = normLink(m.link || "/muc-vu");
               const isSelfPage = !isExternal && pathname === target;
 
               const inner = (
@@ -99,8 +99,7 @@ export default function Ministries() {
                   <a
                     key={i}
                     href={target}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    {...extProps(target)}
                     className="ministry-photo-card is-link"
                   >
                     {inner}

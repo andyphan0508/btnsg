@@ -6085,3 +6085,27 @@ img.media-tile:not([data-loaded]) {
   padding-left: 1.25rem;
   border-left: 3px solid var(--accent);
 }
+
+/* Bài trước / Bài sau và khối "khác" cuối trang chi tiết */
+.article-pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 32px;
+  font-weight: 600;
+}
+.article-pager a {
+  color: var(--orange, inherit);
+}
+.article > section {
+  margin-top: 40px;
+}
+.article > section > h2 {
+  margin-bottom: 16px;
+}
+.related-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}

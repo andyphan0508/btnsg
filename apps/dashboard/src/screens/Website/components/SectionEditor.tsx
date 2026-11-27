@@ -75,7 +75,7 @@ const SectionEditor = ({ section, lang, value, isDirty, onChange, onOpenMomentsP
   const restoreDefaults = async () => {
     const ok = await confirm({
       title: 'Khôi phục mặc định',
-      message: `Điền lại nội dung mặc định cho "${section.label}"? (Chỉ áp dụng khi bấm Lưu.)`,
+      message: `Điền lại nội dung mặc định cho "${section.label}"? Thay đổi chưa lưu ở mục này sẽ mất (chỉ áp dụng khi bấm Lưu).`,
       confirmLabel: 'Khôi phục',
     });
     if (!ok) return;

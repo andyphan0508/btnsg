@@ -57,7 +57,7 @@ const ImportExcelModal = ({ isOpen, isImporting, importError, onClose, onImport 
       onClose={handleClose}
       footer={
         <>
-          <button type="button" className="btn btn-ghost" onClick={handleClose}>Huỷ</button>
+          <button type="button" className="btn btn-ghost" onClick={handleClose}>Hủy</button>
           <button
             type="button"
             className="btn btn-primary"

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
-import { FiBookOpen, FiExternalLink, FiFileText, FiMusic, FiSave, FiUploadCloud, FiX } from 'react-icons/fi';
+import { FiBookOpen, FiExternalLink, FiFileText, FiMusic, FiUploadCloud, FiX } from 'react-icons/fi';
 import { mergeSiteContent, toSiteImageUrl, type SiteRecord } from '@btnsg/shared';
 import { LANDING_URL, siteContentApi } from '../../api/siteContentApi';
 import { useAuth } from '../../auth/AuthContext';
@@ -7,6 +7,7 @@ import { uploadSiteImage } from '../../lib/images';
 import { isSupabaseConfigured } from '../../lib/supabase';
 import { useDialog } from '../../ui/DialogProvider';
 import LoadingState from '../../ui/LoadingState';
+import SaveBar from '../../ui/SaveBar';
 
 const sameValue = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -124,12 +125,6 @@ const ThemeYearEditorScreen = () => {
               <FiExternalLink /> Xem trên web
             </a>
           )}
-          <button type="button" className="btn btn-ghost" disabled={!isDirty || isSaving} onClick={handleDiscard}>
-            Hủy thay đổi
-          </button>
-          <button type="button" className="btn btn-primary" disabled={!isDirty || isSaving} onClick={handleSave}>
-            <FiSave /> {isSaving ? 'Đang lưu…' : isDirty ? 'Lưu thay đổi' : 'Đã lưu'}
-          </button>
         </div>
       </div>
 
@@ -331,6 +326,7 @@ const ThemeYearEditorScreen = () => {
           </aside>
         </div>
       )}
+      {draft && <SaveBar dirtyCount={isDirty ? 1 : 0} isSaving={isSaving} onSave={handleSave} onDiscard={handleDiscard} saveLabel="Lưu thay đổi" />}
     </div>
   );
 };

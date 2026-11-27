@@ -6,7 +6,6 @@ import {
   FiExternalLink,
   FiImage,
   FiPlus,
-  FiSave,
   FiTrash2,
   FiUploadCloud,
 } from 'react-icons/fi';
@@ -27,6 +26,7 @@ import { uploadSiteImage } from '../../lib/images';
 import { isSupabaseConfigured } from '../../lib/supabase';
 import { useDialog } from '../../ui/DialogProvider';
 import LoadingState from '../../ui/LoadingState';
+import SaveBar from '../../ui/SaveBar';
 import Modal from '../../ui/Modal';
 import CardEditModal, { type ShowcaseItemMode } from './components/CardEditModal';
 
@@ -307,12 +307,6 @@ const ShowcaseEditorScreen = ({ mode }: ShowcaseEditorProps) => {
               <FiExternalLink /> Xem trên web
             </a>
           )}
-          <button type="button" className="btn btn-ghost" disabled={dirtyKeys.length === 0 || isSaving} onClick={handleDiscard}>
-            Hủy thay đổi
-          </button>
-          <button type="button" className="btn btn-primary" disabled={dirtyKeys.length === 0 || isSaving} onClick={handleSaveChanges}>
-            <FiSave /> {isSaving ? 'Đang lưu…' : dirtyKeys.length > 0 ? `Lưu thay đổi (${dirtyKeys.length})` : 'Đã lưu'}
-          </button>
         </div>
       </div>
 
@@ -630,6 +624,7 @@ const ShowcaseEditorScreen = ({ mode }: ShowcaseEditorProps) => {
           )}
         </div>
       )}
+      {draftContent && <SaveBar dirtyCount={dirtyKeys.length} isSaving={isSaving} onSave={handleSaveChanges} onDiscard={handleDiscard} saveLabel={`Lưu thay đổi (${dirtyKeys.length})`} />}
 
       <CardEditModal
         isOpen={modalState !== null}

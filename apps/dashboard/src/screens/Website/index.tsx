@@ -8,6 +8,7 @@ import { TAG_DATALIST_ID } from './components/FieldInput';
 import { useAuth } from '../../auth/AuthContext';
 import LoadingState from '../../ui/LoadingState';
 import { useDialog } from '../../ui/DialogProvider';
+import SaveBar from '../../ui/SaveBar';
 import Modal from '../../ui/Modal';
 import PreviewFrame from './components/PreviewFrame';
 import SectionEditor, { type EditLang } from './components/SectionEditor';
@@ -165,15 +166,6 @@ const WebsiteScreen = () => {
             Chỉnh chữ, ảnh, menu và cấu trúc các trang của website — xem trước trực tiếp trước khi lưu.
           </p>
         </div>
-        <div className="cell-actions">
-          {dirtyKeys.size > 0 && <span className="badge badge-amber website-unsaved">● Chưa lưu ({dirtyKeys.size} mục)</span>}
-          <button type="button" className="btn btn-ghost" disabled={dirtyKeys.size === 0 || isSaving} onClick={handleDiscard}>
-            Huỷ thay đổi
-          </button>
-          <button type="button" className="btn btn-primary" disabled={dirtyKeys.size === 0 || isSaving} onClick={saveChanges}>
-            {isSaving ? 'Đang lưu…' : dirtyKeys.size > 0 ? `Lưu ${dirtyKeys.size} mục` : 'Đã lưu'}
-          </button>
-        </div>
       </div>
 
       <datalist id={TAG_DATALIST_ID}>
@@ -267,6 +259,7 @@ const WebsiteScreen = () => {
             </div>
             <PreviewFrame path={activePage.path} lang={editLang} content={cleanDraft} />
           </div>
+          <SaveBar dirtyCount={dirtyKeys.size} isSaving={isSaving} onSave={saveChanges} onDiscard={handleDiscard} />
         </>
       )}
 

@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { FiArrowLeft, FiEye, FiImage, FiPlus, FiSave, FiSend, FiShare2 } from 'react-icons/fi';
+import { FiArrowLeft, FiExternalLink, FiEye, FiImage, FiPlus, FiSave, FiShare2 } from 'react-icons/fi';
 import { isHtmlContent, markdownToBasicHtml, stripHtmlToText } from '@btnsg/shared';
 import { momentsApi, type Moment } from '../../api/momentsApi';
+import { LANDING_URL } from '../../api/siteContentApi';
 import { newsApi, type NewsImage, type NewsPostMeta } from '../../api/newsApi';
 import { useDialog } from '../../ui/DialogProvider';
 import FacebookShareModal, { PUBLIC_LANDING_URL } from '../../ui/FacebookShareModal';
 import Modal from '../../ui/Modal';
 import RichTextEditor, { type RichEditorApi } from '../../ui/RichTextEditor';
 import StorageBanner from '../../ui/StorageBanner';
+import { useDirtyGuard } from '../../utils/useDirtyGuard';
 import { compressImage, type CompressedImage } from '../../utils/imageCompress';
 import NewsImagePicker from './components/NewsImagePicker';
 import NewsMarkdownPreview from './components/NewsMarkdownPreview';
@@ -55,6 +57,10 @@ const NewsScreen = () => {
   const [shareTarget, setShareTarget] = useState<NewsPostMeta | null>(null);
 
   // Khoảnh khắc gallery picker modal
+  const { dirty, markClean, confirmLeave } = useDirtyGuard(
+    JSON.stringify([title, date, published, description, contentHtml, coverName, images.length, existingImages.length]),
+  );
+
   const [momentsPickerMode, setMomentsPickerMode] = useState<'content' | 'cover' | null>(null);
   const [momentsList, setMomentsList] = useState<Moment[]>([]);
   const [momentsLoading, setMomentsLoading] = useState<boolean>(false);
@@ -100,6 +106,7 @@ const NewsScreen = () => {
     setCoverName('');
     setPublishError(null);
     setLastSavedPost(null);
+    markClean();
   };
 
   const openNewEditor = () => {
@@ -148,6 +155,7 @@ const NewsScreen = () => {
       setExistingImages(full.images || []);
       const coverImage = (full.images || []).find((img) => img.id === full.cover);
       setCoverName(coverImage?.name ?? full.cover ?? '');
+      markClean();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (error) {
       setPublishError(error instanceof Error ? error.message : String(error));
@@ -205,6 +213,7 @@ const NewsScreen = () => {
       setCoverName(coverImg?.name ?? full.cover ?? '');
       savedMeta.cover = full.cover;
       setLastSavedPost(savedMeta);
+      markClean();
 
       notify(
         published
@@ -368,7 +377,7 @@ const NewsScreen = () => {
 
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           {viewMode === 'editor' ? (
-            <button type="button" className="btn btn-outline" onClick={() => setViewMode('list')}>
+            <button type="button" className="btn btn-outline" onClick={() => confirmLeave() && setViewMode('list')}>
               <FiArrowLeft /> Tất cả bài viết ({posts.length})
             </button>
           ) : (
@@ -411,6 +420,16 @@ const NewsScreen = () => {
                 <button type="button" className="btn btn-primary btn-sm" onClick={() => setShareTarget(lastSavedPost)}>
                   <FiShare2 /> Chia sẻ lên Facebook ngay
                 </button>
+                {lastSavedPost.published && LANDING_URL && (
+                  <a
+                    href={`${LANDING_URL}/tin-tuc/${lastSavedPost.id}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-outline btn-sm"
+                  >
+                    <FiExternalLink /> Xem trên web
+                  </a>
+                )}
                 <button type="button" className="btn btn-outline btn-sm" onClick={openNewEditor}>
                   + Viết bài khác
                 </button>
@@ -465,6 +484,11 @@ const NewsScreen = () => {
                         Bản nháp
                       </button>
                     </div>
+                    <p className="website-hint" style={{ marginTop: 6 }}>
+                      {published
+                        ? 'Công khai: bài hiện trên website ngay sau khi lưu.'
+                        : 'Bản nháp: chỉ lưu lại, chưa hiện trên website.'}
+                    </p>
                   </div>
 
                   <div className="field" style={{ margin: 0 }}>
@@ -474,26 +498,6 @@ const NewsScreen = () => {
 
                   {publishError && <div className="form-error">{publishError}</div>}
                   {isPublishing && publishProgress && <div className="cell-muted">{publishProgress}</div>}
-
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    style={{ width: '100%' }}
-                    disabled={isPublishing || isCompressing}
-                    onClick={submitPost}
-                  >
-                    {isPublishing ? (
-                      'Đang xử lý…'
-                    ) : editingPostId ? (
-                      <>
-                        <FiSave /> Cập nhật bài viết
-                      </>
-                    ) : (
-                      <>
-                        <FiSend /> {published ? 'Đăng bài lên web' : 'Lưu bản nháp'}
-                      </>
-                    )}
-                  </button>
 
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
                     <button
@@ -591,6 +595,16 @@ const NewsScreen = () => {
                 onInsertImage={insertImageIntoEditor}
               />
             </aside>
+          </div>
+
+          <div className="sticky-actions">
+            <span className={dirty ? 'save-state dirty' : 'save-state'}>{dirty ? '● Chưa lưu' : '✓ Đã lưu'}</span>
+            <button type="button" className="btn btn-ghost" onClick={() => confirmLeave() && setViewMode('list')}>
+              Hủy
+            </button>
+            <button type="button" className="btn btn-primary" disabled={isPublishing || isCompressing} onClick={submitPost}>
+              <FiSave /> {isPublishing ? 'Đang xử lý…' : 'Lưu bài'}
+            </button>
           </div>
         </>
       )}

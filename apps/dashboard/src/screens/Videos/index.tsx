@@ -19,6 +19,7 @@ import { useDialog } from '../../ui/DialogProvider';
 import FacebookShareModal, { PUBLIC_LANDING_URL } from '../../ui/FacebookShareModal';
 import LoadingState from '../../ui/LoadingState';
 import Modal from '../../ui/Modal';
+import { useDirtyGuard } from '../../utils/useDirtyGuard';
 
 const VIDEO_CATEGORIES = [
   'Sinh hoạt & Thông công',
@@ -80,6 +81,12 @@ const VideosScreen = () => {
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [draft, setDraft] = useState<VideoItem>(emptyDraft());
   const [shareVideo, setShareVideo] = useState<VideoItem | null>(null);
+  /** Video vừa đăng / cập nhật — hiện thông báo kèm link xem trên web. */
+  const [postedVideo, setPostedVideo] = useState<VideoItem | null>(null);
+  const { markClean, confirmLeave } = useDirtyGuard(isModalOpen ? JSON.stringify(draft) : '');
+  const closeModal = () => {
+    if (confirmLeave()) setIsModalOpen(false);
+  };
 
   const fetchVideos = async () => {
     try {
@@ -134,12 +141,14 @@ const VideosScreen = () => {
   const openCreateModal = () => {
     setEditingIndex(null);
     setDraft(emptyDraft());
+    markClean();
     setIsModalOpen(true);
   };
 
   const openEditModal = (index: number) => {
     setEditingIndex(index);
     setDraft({ ...videos[index] });
+    markClean();
     setIsModalOpen(true);
   };
 
@@ -168,7 +177,11 @@ const VideosScreen = () => {
       next,
       editingIndex === null ? 'Đã đăng video mới lên Website!' : 'Đã cập nhật thông tin video.',
     );
-    if (ok) setIsModalOpen(false);
+    if (ok) {
+      markClean();
+      setIsModalOpen(false);
+      setPostedVideo(cleanItem);
+    }
   };
 
   const handleDelete = async (index: number) => {
@@ -222,6 +235,25 @@ const VideosScreen = () => {
           </button>
         </div>
       </div>
+
+      {postedVideo && (
+        <div className="wp-saved-banner">
+          <span>
+            Đã lưu video <strong>{postedVideo.title}</strong>
+            {postedVideo.published ? '.' : ' (đang ẩn, chưa hiện trên website).'}
+          </span>
+          {postedVideo.published && (
+            <a
+              href={`${(LANDING_URL || PUBLIC_LANDING_URL).replace(/\/$/, '')}/video/${postedVideo.id}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-outline btn-sm"
+            >
+              <FiExternalLink /> Xem trên web
+            </a>
+          )}
+        </div>
+      )}
 
       <div className="toolbar">
         <div className="search-wrap" style={{ flex: 1, minWidth: 220 }}>
@@ -390,10 +422,10 @@ const VideosScreen = () => {
         size="lg"
         isOpen={isModalOpen}
         title={editingIndex === null ? 'Đăng Video mới (Link → iframe)' : 'Chỉnh sửa Video'}
-        onClose={() => setIsModalOpen(false)}
+        onClose={closeModal}
         footer={
           <>
-            <button type="button" className="btn btn-outline" onClick={() => setIsModalOpen(false)}>
+            <button type="button" className="btn btn-outline" onClick={closeModal}>
               Hủy
             </button>
             <button

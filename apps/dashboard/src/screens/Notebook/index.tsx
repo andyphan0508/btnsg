@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { isHtmlContent, markdownToBasicHtml, type Note, type NoteCategory } from '@btnsg/shared';
+import { LANDING_URL } from '../../api/siteContentApi';
+import { useDirtyGuard } from '../../utils/useDirtyGuard';
 import { noteApi } from '../../api/resourceApi';
 import { todayIsoDate } from '../../utils/format';
 import { useDialog } from '../../ui/DialogProvider';
@@ -12,7 +14,7 @@ import { deleteStoredUrl } from '../../lib/images';
 import NoteMetaForm from './components/NoteMetaForm';
 import NotePagination from './components/NotePagination';
 import NotePreview from './components/NotePreview';
-import { FiArrowLeft, FiCheck } from 'react-icons/fi';
+import { FiArrowLeft, FiCheck, FiExternalLink } from 'react-icons/fi';
 
 type ViewMode = 'list' | 'preview' | 'editor';
 
@@ -56,6 +58,12 @@ const NotebookScreen = () => {
   const [originalAudioUrl, setOriginalAudioUrl] = useState<string>('');
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
 
+  const { dirty, markClean, confirmLeave } = useDirtyGuard(
+    JSON.stringify([title, category, date, speaker, scripture, tagsText, content, published, audioUrl]),
+  );
+  /** Bài vừa lưu xong (hiện banner "Đã lưu" ở trang xem). */
+  const [justSavedId, setJustSavedId] = useState<string | null>(null);
+
   // State — lưu / xoá
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -93,6 +101,7 @@ const NotebookScreen = () => {
     setOriginalAudioUrl('');
     setEditingNoteId(null);
     setSaveError(null);
+    markClean();
   };
 
   const selectedNote = useMemo(
@@ -151,12 +160,14 @@ const NotebookScreen = () => {
 
   const openPreview = (note: Note): void => {
     setSelectedNoteId(note.id);
+    setJustSavedId(null);
     setViewMode('preview');
   };
 
   const openNewNote = (): void => {
     resetForm();
     setSelectedNoteId(null);
+    setJustSavedId(null);
     setViewMode('editor');
   };
 
@@ -174,6 +185,8 @@ const NotebookScreen = () => {
     setAudioUrl(selectedNote.audioUrl || '');
     setOriginalAudioUrl(selectedNote.audioUrl || '');
     setSaveError(null);
+    setJustSavedId(null);
+    markClean();
     setViewMode('editor');
   };
 
@@ -183,8 +196,9 @@ const NotebookScreen = () => {
     setViewMode('list');
   };
 
-  /** Huỷ soạn: quay lại trang xem (nếu đang sửa bài có sẵn) hoặc về danh sách (nếu đang tạo mới). */
+  /** Hủy soạn: quay lại trang xem (nếu đang sửa bài có sẵn) hoặc về danh sách (nếu đang tạo mới). */
   const cancelEditor = (): void => {
+    if (!confirmLeave()) return;
     resetForm();
     setViewMode(selectedNoteId ? 'preview' : 'list');
   };
@@ -214,13 +228,14 @@ const NotebookScreen = () => {
 
       const saved = editingNoteId ? await noteApi.update(editingNoteId, payload) : await noteApi.create(payload);
       if (originalAudioUrl && originalAudioUrl !== payload.audioUrl) {
-        // ponytail: file vừa tải lên rồi bấm Huỷ không lưu sẽ nằm lại trong kho (chỉ tốn dung lượng).
+        // ponytail: file vừa tải lên rồi bấm Hủy không lưu sẽ nằm lại trong kho (chỉ tốn dung lượng).
         await deleteStoredUrl(originalAudioUrl).catch(() => {});
       }
 
       await loadNotes();
       resetForm();
       setSelectedNoteId(saved.id);
+      setJustSavedId(saved.id);
       setViewMode('preview');
     } catch (error) {
       setSaveError(error instanceof Error ? error.message : String(error));
@@ -342,11 +357,12 @@ const NotebookScreen = () => {
 
           {saveError && <div className="form-error">{saveError}</div>}
 
-          <div style={styles.actionRow}>
-            <button type="button" className="btn btn-outline btn-sm" onClick={cancelEditor}>
-              Huỷ
+          <div className="sticky-actions">
+            <span className={dirty ? 'save-state dirty' : 'save-state'}>{dirty ? '● Chưa lưu' : '✓ Đã lưu'}</span>
+            <button type="button" className="btn btn-outline" onClick={cancelEditor}>
+              Hủy
             </button>
-            <button type="button" className="btn btn-primary btn-sm" disabled={isSaving} onClick={submitNote}>
+            <button type="button" className="btn btn-primary" disabled={isSaving} onClick={submitNote}>
               {isSaving ? 'Đang lưu…' : <><FiCheck /> Lưu</>}
             </button>
           </div>
@@ -365,6 +381,22 @@ const NotebookScreen = () => {
             </button>
           </div>
         </div>
+
+        {justSavedId === selectedNoteId && selectedNote && (
+          <div className="wp-saved-banner">
+            <span>Đã lưu.</span>
+            {selectedNote.category === 'bai_giang' && selectedNote.published && LANDING_URL && (
+              <a
+                href={`${LANDING_URL}/bai-giang/${selectedNote.id}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-outline btn-sm"
+              >
+                <FiExternalLink /> Xem trên web
+              </a>
+            )}
+          </div>
+        )}
 
         {selectedNote ? (
           <NotePreview note={selectedNote} onEdit={openEditFromPreview} />
@@ -442,5 +474,4 @@ const styles = {
   column: { display: 'flex', flexDirection: 'column' as const, gap: 16 },
   backBtn: { padding: '4px 10px 4px 4px', marginBottom: 8 },
   contentCard: { flex: 1 },
-  actionRow: { display: 'flex', justifyContent: 'flex-end', gap: 8 },
 };

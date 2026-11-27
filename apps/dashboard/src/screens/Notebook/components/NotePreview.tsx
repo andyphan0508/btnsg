@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { NOTE_CATEGORY_LABELS, stripHtmlToText, type Note } from '@btnsg/shared';
+import { LANDING_URL } from '../../../api/siteContentApi';
 import FacebookShareModal, { PUBLIC_LANDING_URL } from '../../../ui/FacebookShareModal';
 import MarkdownView from '../../../ui/MarkdownView';
 import { formatDate } from '../../../utils/format';
-import { FiBookOpen, FiCalendar, FiEdit3, FiShare2, FiUser } from 'react-icons/fi';
+import { FiBookOpen, FiCalendar, FiEdit3, FiExternalLink, FiShare2, FiUser } from 'react-icons/fi';
 
 type NotePreviewProps = {
   note: Note;
@@ -24,6 +25,16 @@ const NotePreview = ({ note, onEdit }: NotePreviewProps) => {
   return (
     <div className="card" style={styles.page}>
       <div style={styles.editRow}>
+        {note.category === 'bai_giang' && note.published && LANDING_URL && (
+          <a
+            href={`${LANDING_URL}/bai-giang/${note.id}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-outline btn-sm"
+          >
+            <FiExternalLink /> Xem trên web
+          </a>
+        )}
         {note.category === 'bai_giang' && note.published && (
           <button type="button" className="btn btn-outline btn-sm" onClick={() => setIsShareOpen(true)}>
             <FiShare2 /> Chia sẻ Facebook

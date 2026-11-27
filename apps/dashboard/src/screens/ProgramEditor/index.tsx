@@ -142,7 +142,12 @@ const ProgramEditorScreen = () => {
       <div className="page-head">
         <div>
           <Link to="/chuong-trinh" className="program-back"><FiArrowLeft /> Tất cả chương trình</Link>
-          <h2>{isNew ? 'Chương trình mới' : `Chương trình ${formatDate(draft.date)}`}</h2>
+          <h2>
+            {isNew ? 'Chương trình mới' : `Chương trình ${formatDate(draft.date)}`}{' '}
+            <span className={`badge ${savedProgram?.published ? 'badge-green' : 'badge-grey'}`}>
+              {savedProgram?.published ? 'Đã công bố' : 'Nháp'}
+            </span>
+          </h2>
           <p className="page-sub">Điền từng mục theo thứ tự buổi nhóm. Thánh Ca chỉ cần chọn số bài.</p>
         </div>
       </div>
@@ -181,22 +186,25 @@ const ProgramEditorScreen = () => {
             <label className="field-label">Tiêu đề</label>
             <input className="input" placeholder="Trống: “Chúa Nhật dd/mm/yyyy”" value={draft.title} onChange={(e) => update({ title: e.target.value })} />
           </div>
-          <div className="program-status">
-            <span className={`badge ${savedProgram?.published ? 'badge-green' : 'badge-grey'}`}>
-              {savedProgram ? (savedProgram.published ? 'Đã công bố' : 'Bản nháp') : 'Chưa lưu'}
-            </span>
-            {isDirty && <span className="badge badge-amber">Có thay đổi chưa lưu</span>}
-          </div>
+          {isDirty && (
+            <div className="program-status">
+              <span className="badge badge-amber">Có thay đổi chưa lưu</span>
+            </div>
+          )}
           {message && <div className={message.ok ? 'program-ok' : 'form-error'}>{message.text}</div>}
-          <button type="button" className="btn btn-primary" disabled={isSaving} onClick={() => save(true)}>
-            {isSaving ? 'Đang lưu…' : 'Lưu & công bố'}
-          </button>
-          <button type="button" className="btn btn-ghost" disabled={isSaving} onClick={() => save(false)}>Lưu nháp</button>
           {!isNew && <button type="button" className="btn btn-danger" onClick={remove}>Xoá chương trình</button>}
           <p className="cell-muted program-hint">
             OpenPresenter tải bản đã công bố qua <code>{SYNC_URL}</code>
           </p>
         </aside>
+      </div>
+
+      <div className="sticky-actions">
+        <button type="button" className="btn btn-ghost" disabled={isSaving} onClick={() => save(false)}>Lưu nháp</button>
+        <button type="button" className="btn btn-primary" disabled={isSaving} onClick={() => save(true)}>
+          {isSaving ? 'Đang lưu…' : 'Lưu & công bố'}
+        </button>
+        <span className="save-hint">Đã công bố: hiện trên OpenPresenter. Nháp: chỉ lưu, chưa trình chiếu.</span>
       </div>
     </div>
   );

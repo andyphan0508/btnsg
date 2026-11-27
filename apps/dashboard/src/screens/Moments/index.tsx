@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent, DragEvent } from 'react';
-import { FiCalendar, FiCheckSquare, FiEdit2, FiImage, FiPlus, FiSearch, FiTag, FiTrash2, FiUploadCloud, FiX } from 'react-icons/fi';
+import { FiCalendar, FiCheckSquare, FiEdit2, FiExternalLink, FiImage, FiPlus, FiSearch, FiTag, FiTrash2, FiUploadCloud, FiX } from 'react-icons/fi';
 import { formatWeekLabel, getIsoWeekInfo, getWeekKey, type Program } from '@btnsg/shared';
 import { momentsApi, parseTags, type Moment } from '../../api/momentsApi';
+import { LANDING_URL } from '../../api/siteContentApi';
 import { programApi } from '../../api/resourceApi';
 import { isSupabaseConfigured } from '../../lib/supabase';
 import { fetchSupabaseExtraBytes, usesR2 } from '../../lib/images';
@@ -614,6 +615,16 @@ const MomentsScreen = () => {
                   {progress.failed.length > 0 && ` · ${progress.failed.length} lỗi`}
                   {!isUploading && progress.failed.length === 0 && ' · Xong!'}
                 </span>
+              </div>
+            )}
+            {progress && !isUploading && progress.done > progress.failed.length && (
+              <div className="wp-saved-banner" style={{ marginTop: 12, marginBottom: 0 }}>
+                <span>Đã đăng {progress.done - progress.failed.length} ảnh.</span>
+                {LANDING_URL && (
+                  <a href={`${LANDING_URL}/thu-vien`} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm">
+                    <FiExternalLink /> Xem trên web
+                  </a>
+                )}
               </div>
             )}
             {progress && progress.failed.length > 0 && (

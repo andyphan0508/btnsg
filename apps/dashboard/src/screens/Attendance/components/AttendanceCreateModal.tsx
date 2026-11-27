@@ -50,7 +50,7 @@ const AttendanceCreateModal = ({
       onClose={onClose}
       footer={
         <>
-          <button type="button" className="btn btn-ghost" onClick={onClose}>Huỷ</button>
+          <button type="button" className="btn btn-ghost" onClick={onClose}>Hủy</button>
           <button
             type="button"
             className="btn btn-primary"

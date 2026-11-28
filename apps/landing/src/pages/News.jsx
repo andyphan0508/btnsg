@@ -35,7 +35,7 @@ export default function News({ category = 'tin-tuc' }) {
 
   useEffect(() => {
     loadPosts(Boolean(cachedPosts))
-    // Mỗi lần focus lại tab → gọi Apps Script làm mới danh sách ngầm.
+    // Mỗi lần focus lại tab → làm mới danh sách ngầm.
     return subscribeWindowFocus(() => loadPosts(true))
   }, [])
 

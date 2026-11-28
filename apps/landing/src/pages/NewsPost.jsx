@@ -77,13 +77,6 @@ export default function NewsPost({ category = "tin-tuc" }) {
   const olderPost = idx >= 0 ? others[idx + 1] : null;
   const moreOthers = others.filter((p) => p.id !== postId).slice(0, 3);
 
-  const imageMap = {};
-  for (const image of post?.images || []) {
-    const name = image.name.normalize("NFC").toLowerCase();
-    imageMap[name] = image.id;
-    imageMap[name.replace(/\.[a-z0-9]+$/i, "")] = image.id;
-  }
-
   const onRetry = () => {
     setIsLoadingPost(true);
     setPostError(null);
@@ -152,7 +145,7 @@ export default function NewsPost({ category = "tin-tuc" }) {
             <img className="article-cover" src={driveImage(post.cover, 1600)} alt="" decoding="async" />
           )}
 
-          <Markdown content={post.content} imageMap={imageMap} coverId={post.cover} />
+          <Markdown content={post.content} coverId={post.cover} />
 
           <TagChips tags={post.tags} />
 

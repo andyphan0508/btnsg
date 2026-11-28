@@ -2,6 +2,7 @@
  * Vercel Serverless Function — proxy có cache CDN cho Google Apps Script (thư viện ảnh, tin tức).
  *
  * GET /api/feed?src=gallery            → JSON của VITE_GALLERY_SCRIPT_URL
+ * (news: chỉ còn dùng cho công cụ nhập bài cũ ở dashboard — xoá được sau khi nhập xong.)
  * GET /api/feed?src=news               → danh sách bài (VITE_NEWS_SCRIPT_URL)
  * GET /api/feed?src=news&post=<id>     → một bài viết
  *
@@ -19,6 +20,8 @@ const SOURCES = {
 const POST_ID = /^[\w-]{10,100}$/;
 
 export default async function handler(req, res) {
+  // Dữ liệu công khai, chỉ đọc — dashboard (khác domain) đọc tin cũ để nhập sang Supabase.
+  res.setHeader('Access-Control-Allow-Origin', '*');
   if (req.method !== 'GET') return res.status(405).json({ error: 'Chỉ hỗ trợ GET' });
 
   const source = SOURCES[req.query.src];

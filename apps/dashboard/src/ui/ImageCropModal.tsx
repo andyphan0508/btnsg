@@ -13,6 +13,8 @@ const ASPECT_PRESETS: AspectPreset[] = [
   { id: '16:9', label: '16:9 (Rộng)', ratio: 16 / 9 },
   { id: '4:3', label: '4:3 (Chuẩn)', ratio: 4 / 3 },
   { id: '1:1', label: '1:1 (Vuông)', ratio: 1 },
+  { id: '3:4', label: '3:4 (Chân dung)', ratio: 3 / 4 },
+  { id: '4:5', label: '4:5', ratio: 4 / 5 },
   { id: '21:9', label: '21:9 (Banner)', ratio: 21 / 9 },
 ];
 
@@ -20,6 +22,8 @@ type ImageCropModalProps = {
   isOpen: boolean;
   imageSrc: string | null;
   initialAspect?: number;
+  /** Khoá tỉ lệ ở initialAspect (ảnh chân dung phải cùng một khung). */
+  lockAspect?: boolean;
   fileName?: string;
   onClose: () => void;
   onConfirm: (croppedFile: File) => Promise<void> | void;
@@ -31,6 +35,7 @@ const ImageCropModal = ({
   isOpen,
   imageSrc,
   initialAspect = 16 / 10,
+  lockAspect = false,
   fileName = 'cropped-image.webp',
   onClose,
   onConfirm,
@@ -136,7 +141,8 @@ const ImageCropModal = ({
       const srcW = Math.min(natSize.w - srcX, stageSize.w / layout.scale);
       const srcH = Math.min(natSize.h - srcY, stageSize.h / layout.scale);
 
-      const outW = Math.max(320, Math.min(1800, Math.round(srcW)));
+      // Ảnh dọc: tối đa 900x1200 (~150-250KB WebP) cho thẻ chân dung.
+      const outW = Math.max(320, Math.min(aspect < 1 ? 900 : 1800, Math.round(srcW)));
       const outH = Math.max(180, Math.round(outW / aspect));
 
       const canvas = document.createElement('canvas');
@@ -199,7 +205,7 @@ const ImageCropModal = ({
           <span className="cell-muted" style={{ fontSize: '0.82rem', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
             <FiCrop /> Tỉ lệ khung:
           </span>
-          {ASPECT_PRESETS.map((preset) => (
+          {ASPECT_PRESETS.filter((preset) => !lockAspect || Math.abs(initialAspect - preset.ratio) < 0.02).map((preset) => (
             <button
               key={preset.id}
               type="button"

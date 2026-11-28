@@ -18,6 +18,8 @@ export type SiteField = {
   type: SiteFieldType;
   options?: SiteOption[];
   hint?: string;
+  /** Trường ảnh: khoá tỉ lệ cắt (rộng/cao), VD 3/4 cho ảnh chân dung. */
+  aspect?: number;
 };
 
 export type SiteRecord = Record<string, unknown>;
@@ -374,7 +376,12 @@ export const SITE_PAGES: SitePage[] = [
         label: 'Ban Điều Hành',
         hint: 'Người đầu danh sách được hiển thị to nhất (Trưởng Ban).',
         list: { itemLabel: 'thành viên', titleField: 'name' },
-        fields: [field('name', 'Họ tên'), field('role', 'Chức vụ'), field('duties', 'Nhiệm vụ (mỗi dòng một nhiệm vụ)', 'lines')],
+        fields: [field('name', 'Họ tên'), field('role', 'Chức vụ'), field('duties', 'Nhiệm vụ (mỗi dòng một nhiệm vụ)', 'lines'),
+          field('photo', 'Ảnh chân dung (dọc 3:4)', 'image', {
+            hint: 'Ảnh dọc, khuôn mặt ở 1/3 trên. Bấm tải ảnh để cắt đúng khung 3:4.',
+            aspect: 3 / 4,
+          }),
+        ],
         defaults: [
           { name: 'Hoàng Nguyễn Phương Uyên', role: 'Trưởng Ban', duties: ['Ủy viên Linh vụ', 'Ủy viên Nhóm nhỏ'] },
           { name: 'Trần Nhật Kỳ', role: 'Phó Ban', duties: ['Ủy viên Công tác Xã hội', 'Quản lý Nhà sinh viên'] },

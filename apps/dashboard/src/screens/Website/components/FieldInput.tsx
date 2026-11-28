@@ -159,6 +159,8 @@ const FieldInput = ({ field, value, onChange, onOpenMomentsPicker }: FieldInputP
           isOpen={cropState !== null}
           imageSrc={cropState?.src ?? null}
           fileName={cropState?.fileName}
+          initialAspect={field.aspect}
+          lockAspect={field.aspect !== undefined}
           onClose={closeCropModal}
           onConfirm={handleConfirmCrop}
         />

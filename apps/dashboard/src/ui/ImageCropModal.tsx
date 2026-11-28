@@ -136,10 +136,15 @@ const ImageCropModal = ({
     try {
       setIsExporting(true);
       setCropError(null);
-      const srcX = Math.max(0, -layout.left / layout.scale);
-      const srcY = Math.max(0, -layout.top / layout.scale);
-      const srcW = Math.min(natSize.w - srcX, stageSize.w / layout.scale);
-      const srcH = Math.min(natSize.h - srcY, stageSize.h / layout.scale);
+      // Vùng cắt luôn đúng tỉ lệ đích (lấy theo bề ngang khung, cắt quanh tâm khung) — không bao giờ kéo giãn ảnh,
+      // kể cả khi khung hiển thị lệch tỉ lệ vài px.
+      const fit = Math.min(1, natSize.w / (stageSize.w / layout.scale), natSize.h / (stageSize.w / layout.scale / aspect));
+      const srcW = (stageSize.w / layout.scale) * fit;
+      const srcH = srcW / aspect;
+      const centerX = (stageSize.w / 2 - layout.left) / layout.scale;
+      const centerY = (stageSize.h / 2 - layout.top) / layout.scale;
+      const srcX = clamp(centerX - srcW / 2, 0, natSize.w - srcW);
+      const srcY = clamp(centerY - srcH / 2, 0, natSize.h - srcH);
 
       // Ảnh dọc: tối đa 900x1200 (~150-250KB WebP) cho thẻ chân dung.
       const outW = Math.max(320, Math.min(aspect < 1 ? 900 : 1800, Math.round(srcW)));
@@ -224,7 +229,8 @@ const ImageCropModal = ({
           <div
             ref={stageRef}
             className="crop-stage"
-            style={{ aspectRatio: String(aspect) }}
+            // Khung phải đúng tỉ lệ đã chọn: CSS giới hạn cao 400px → khung dọc thì thu hẹp bề ngang theo.
+            style={{ aspectRatio: String(aspect), width: `min(100%, ${Math.round(400 * aspect)}px)` }}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}

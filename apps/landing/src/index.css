@@ -5397,6 +5397,9 @@ img.media-tile:not([data-loaded]) {
 
 .hero-theme--centered .hero-visual,
 .page-hero--centered .hero-visual {
+  /* .page-hero .hero-visual (ảnh nhỏ ≤24rem, đẩy sang phải) dành cho preset 2 cột — căn giữa thì ảnh rộng, ở giữa. */
+  justify-self: center;
+  max-width: none;
   width: min(820px, 100%);
 }
 

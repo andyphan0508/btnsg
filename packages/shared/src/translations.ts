@@ -257,6 +257,9 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   "Video thờ phượng, lời chứng và sinh hoạt của Ban Thanh Niên, ghi lại qua từng chương trình và từng năm.": "Worship, testimony and activity videos from the Youth Group, recorded at each event over the years.",
   "Các bài giảng đã được chia sẻ tại Ban Thanh Niên, để bạn đọc lại và suy ngẫm.": "Sermons shared at the Youth Group, for you to read again and reflect on.",
   /* ---------- Chữ giao diện (UI) ---------- */
+  "Bài đọc": "Reading",
+  "Tĩnh nguyện": "Devotionals",
+  "Mỗi ngày một đoạn Kinh Thánh và vài dòng suy ngẫm để đọc chậm, cầu nguyện và sống theo Lời Chúa.": "A short Bible passage and a few lines of reflection each day — read slowly, pray, and live by God's Word.",
   "Mở trang bằng Safari hoặc Chrome để nhận thông báo": "Open this page in Safari or Chrome to get notifications",
   "Sao chép link": "Copy link",
   "Đã sao chép": "Copied",

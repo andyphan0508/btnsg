@@ -86,6 +86,7 @@ export const SITE_LINK_OPTIONS: SiteOption[] = [
   { value: '/sinh-hoat', label: 'Trang Sinh hoạt (/sinh-hoat)' },
   { value: '/muc-vu', label: 'Trang Mục vụ (/muc-vu)' },
   { value: '/bai-giang', label: 'Trang Bài giảng (/bai-giang)' },
+  { value: '/tinh-nguyen', label: 'Trang Tĩnh nguyện (/tinh-nguyen)' },
   { value: '/video', label: 'Thư viện Video (/video)' },
   { value: '/tin-tuc', label: 'Tin tức & Chia sẻ (/tin-tuc)' },
   { value: '/thu-vien', label: 'Thư viện ảnh (/thu-vien)' },
@@ -709,6 +710,20 @@ export const SITE_PAGES: SitePage[] = [
     ],
   },
   {
+    id: 'devotions',
+    label: 'Tĩnh nguyện',
+    path: '/tinh-nguyen',
+    sections: [
+      {
+        key: 'devotionsPage',
+        label: 'Trang Tĩnh nguyện',
+        hint: 'Bài tĩnh nguyện soạn ở màn hình "Tĩnh nguyện" (đăng bài, chọn chuyên mục Tĩnh nguyện).',
+        fields: pageHeroFields(),
+        defaults: pageHero('Tĩnh nguyện', 'Mỗi ngày một đoạn Kinh Thánh và vài dòng suy ngẫm để đọc chậm, cầu nguyện và sống theo Lời Chúa.'),
+      },
+    ],
+  },
+  {
     id: 'videos',
     label: 'Video',
     path: '/video',
@@ -741,6 +756,7 @@ export const SITE_PAGES: SitePage[] = [
           field('date', 'Ngày đăng (YYYY-MM-DD)'),
           field('description', 'Mô tả ngắn', 'textarea'),
           field('featured', 'Nổi bật trên Trang chủ', 'checkbox'),
+          field('highlight', 'Video lớn của khối nổi bật (chỉ chọn 1)', 'checkbox'),
           field('published', 'Công khai trên Website', 'checkbox'),
         ],
         defaults: [],
@@ -804,12 +820,16 @@ export const SITE_PAGES: SitePage[] = [
               { value: '/muc-vu', label: 'Mục vụ (/muc-vu)' },
               { value: '/tin-tuc', label: 'Tin tức (/tin-tuc)' },
               { value: '/bai-giang', label: 'Bài giảng (/bai-giang)' },
+              { value: '/tinh-nguyen', label: 'Tĩnh nguyện (/tinh-nguyen)' },
               { value: '/video', label: 'Video (/video)' },
               { value: '/thu-vien', label: 'Thư viện ảnh (/thu-vien)' },
               { value: '/lien-he', label: 'Liên hệ (/lien-he)' },
             ],
           }),
           field('label', 'Tên hiển thị'),
+          field('group', 'Nhóm menu thả xuống', 'text', {
+            hint: 'Các mục cùng tên nhóm gộp thành một menu thả xuống (VD: "Bài đọc"). Để trống = mục riêng.',
+          }),
           field('visible', 'Hiển thị trên menu', 'checkbox'),
         ],
         defaults: [
@@ -817,8 +837,9 @@ export const SITE_PAGES: SitePage[] = [
           { to: '/chu-de', label: 'Chủ đề năm', visible: true },
           { to: '/sinh-hoat', label: 'Sinh hoạt', visible: true },
           { to: '/muc-vu', label: 'Mục vụ', visible: true },
-          { to: '/tin-tuc', label: 'Tin tức', visible: true },
-          { to: '/bai-giang', label: 'Bài giảng', visible: true },
+          { to: '/tin-tuc', label: 'Tin tức', group: 'Bài đọc', visible: true },
+          { to: '/bai-giang', label: 'Bài giảng', group: 'Bài đọc', visible: true },
+          { to: '/tinh-nguyen', label: 'Tĩnh nguyện', group: 'Bài đọc', visible: true },
           { to: '/video', label: 'Video', visible: true },
           { to: '/thu-vien', label: 'Thư viện ảnh', visible: true },
           { to: '/lien-he', label: 'Liên hệ', visible: true },
@@ -898,7 +919,8 @@ const normalizeValue = (spec: SiteField, value: unknown, fallback: unknown): unk
 export const enKey = (name: string): string => `${name}_en`;
 
 /** Ô chữ nhưng là mã / ngày / giờ / số / email / đường dẫn — dùng chung cho cả hai ngôn ngữ. */
-const SHARED_TEXT_FIELDS = new Set(['id', 'date', 'time', 'num', 'email', 'link', 'ctaUrl']);
+// group (nhóm menu) dùng làm khoá gộp menu thả xuống → không dịch tại chỗ; landing hiển thị t(group).
+const SHARED_TEXT_FIELDS = new Set(['id', 'date', 'time', 'num', 'email', 'link', 'ctaUrl', 'group']);
 
 export const isTranslatable = (spec: SiteField): boolean =>
   !spec.options && !SHARED_TEXT_FIELDS.has(spec.name) && (spec.type === 'text' || spec.type === 'textarea' || spec.type === 'rich' || spec.type === 'lines');
@@ -988,7 +1010,21 @@ export const mergeSiteContent = (saved: unknown): SiteContent => {
           visible: true,
         });
       }
-      content[section.key] = list;
+      if (section.key === 'navItems' && Array.isArray(value) && !list.some((row) => row.to === '/tinh-nguyen')) {
+        // Menu đã lưu trước khi có Tĩnh nguyện: thêm mục sau Bài giảng; chưa ai đặt nhóm nào thì gộp
+        // Tin tức · Bài giảng · Tĩnh nguyện thành "Bài đọc" (đã có nhóm → giữ nguyên lựa chọn của admin).
+        const grouped = list.some((row) => String(row.group || '').trim());
+        if (!grouped) for (const row of list) if (row.to === '/tin-tuc' || row.to === '/bai-giang') row.group = 'Bài đọc';
+        const after = list.findIndex((row) => row.to === '/bai-giang');
+        list.splice(after >= 0 ? after + 1 : list.length, 0, {
+          to: '/tinh-nguyen',
+          label: 'Tĩnh nguyện',
+          group: grouped ? '' : 'Bài đọc',
+          visible: true,
+        });
+      }
+      // Mục chèn thêm ở trên là object tay → chuẩn hoá lại để ghép nhiều lần vẫn ra cùng kết quả.
+      content[section.key] = list.map((item) => normalizeRecord(section, item, blankSiteItem(section)));
     } else {
       content[section.key] = normalizeRecord(section, value, section.defaults as SiteRecord);
     }

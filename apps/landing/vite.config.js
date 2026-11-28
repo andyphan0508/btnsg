@@ -15,6 +15,7 @@ const ROUTE_SECTIONS = {
   'tin-tuc': 'newsPage',
   'thu-vien': 'galleryPage',
   'bai-giang': 'sermonsPage',
+  'tinh-nguyen': 'devotionsPage',
   'video': 'videosPage',
 }
 

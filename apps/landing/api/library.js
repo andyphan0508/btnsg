@@ -4,8 +4,8 @@
  * GET /api/library?t=moments          → { images: [{ id, name, album, date, src, thumb, w, h, tags }] }
  * GET /api/library?t=sermons          → { sermons: [{ id, title, date, speaker, scripture, tags, excerpt }] }
  * GET /api/library?t=sermons&id=<id>  → { sermon: { id, title, date, speaker, scripture, tags, content } }
- * GET /api/library?t=posts            → { posts: [{ id, title, date, description, cover }] }
- * GET /api/library?t=posts&id=<id>    → { post: { id, title, date, description, cover, content, images: [] } }
+ * GET /api/library?t=posts[&cat=tin-tuc|tinh-nguyen] → { posts: [{ id, title, date, description, cover, category, tags, scripture }] }
+ * GET /api/library?t=posts&id=<id>    → { post: { …như trên, content, images: [] } }
  *
  * Đọc bằng anon key (RLS chỉ lộ ảnh + bài giảng đã công khai). CDN của Vercel giữ bản sao
  * nên Supabase chỉ bị gọi khoảng 1 lần/phút dù đông người; ảnh mới hiện ra sau tối đa ~1 phút.
@@ -18,6 +18,9 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SERMON_FIELDS = 'id,title,date,speaker,scripture,tags,content,audio_url';
 const SERMON_FILTER = 'published=is.true&category=eq.bai_giang';
 const POST_LIST_FIELDS = 'id,title,date,description,cover';
+/** Cột từ migration 0012 — chưa chạy thì PostgREST trả 400, đọc lại kiểu cũ (mọi bài là Tin tức). */
+const POST_NEW_FIELDS = 'category,tags,scripture';
+const POST_CATEGORIES = new Set(['tin-tuc', 'tinh-nguyen']);
 const POST_ORDER = 'order=date.desc.nullslast,created_at.desc';
 
 /** Đoạn mở đầu dạng chữ thường (bỏ thẻ HTML và ký hiệu Markdown) cho thẻ trong danh sách. */
@@ -37,6 +40,7 @@ export default async function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Chỉ hỗ trợ GET' });
 
   const { t, id } = req.query;
+  const cat = POST_CATEGORIES.has(req.query.cat) ? req.query.cat : '';
   const url = (process.env.SUPABASE_URL || '').trim().replace(/\/$/, '');
   const key = process.env.SUPABASE_ANON_KEY;
   if (!url || !key) {
@@ -54,9 +58,9 @@ export default async function handler(req, res) {
     // Dùng select('*') để tương thích ngược dù đã chạy migration 0011 (program_id, program_title) hay chưa.
     query = 'moments?select=*&order=taken_on.desc.nullslast,created_at.desc';
   } else if (t === 'posts' && id === undefined) {
-    query = `posts?select=${POST_LIST_FIELDS}&published=is.true&${POST_ORDER}`;
+    query = `posts?select=${POST_LIST_FIELDS},${POST_NEW_FIELDS}&published=is.true${cat ? `&category=eq.${cat}` : ''}&${POST_ORDER}`;
   } else if (t === 'posts' && UUID.test(id)) {
-    query = `posts?select=${POST_LIST_FIELDS},content&published=is.true&id=eq.${id}`;
+    query = `posts?select=${POST_LIST_FIELDS},${POST_NEW_FIELDS},content&published=is.true&id=eq.${id}`;
   } else if (t === 'sermons' && id === undefined) {
     query = `notes?select=${SERMON_FIELDS}&${SERMON_FILTER}&order=date.desc.nullslast,created_at.desc`;
   } else if (t === 'sermons' && UUID.test(id)) {
@@ -66,12 +70,22 @@ export default async function handler(req, res) {
   }
 
   try {
-    const response = await fetch(`${url}/rest/v1/${query}`, {
-      headers: { apikey: key, Authorization: `Bearer ${key}` },
-    });
+    const read = (path) => fetch(`${url}/rest/v1/${path}`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
+    let response = await read(query);
+    let legacyPosts = false;
+    if (t === 'posts' && response.status === 400) {
+      // Chưa chạy migration 0012: đọc cột cũ, coi mọi bài là Tin tức (Tĩnh nguyện chưa có bài nào).
+      legacyPosts = true;
+      response = await read(
+        query.replace(`,${POST_NEW_FIELDS}`, '').replace(/&category=eq\.[\w-]+/, ''),
+      );
+    }
     // Chưa chạy migration 0008/0009 (chưa có bảng) = chưa có ảnh → trả rỗng, landing dùng nguồn cũ.
     if (!response.ok && response.status !== 404) throw new Error(`Supabase lỗi ${response.status}`);
-    const rows = response.ok ? await response.json() : [];
+    let rows = response.ok ? await response.json() : [];
+    if (legacyPosts) {
+      rows = cat === 'tinh-nguyen' ? [] : rows.map((row) => ({ ...row, category: 'tin-tuc', tags: [], scripture: '' }));
+    }
 
     let body;
     if (t === 'moments') {

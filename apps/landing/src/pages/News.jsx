@@ -10,9 +10,11 @@ import { NewsSkeleton } from '../components/Skeleton.jsx'
 import { fetchPosts, readNewsCache, subscribeWindowFocus } from '../lib/news.js'
 import { content } from '../lib/siteContent.js'
 
-export default function News() {
+export default function News({ category = 'tin-tuc' }) {
+  const isDevotions = category === 'tinh-nguyen'
+  const page = (isDevotions ? content.devotionsPage : content.newsPage) || {}
   // Vẽ ngay từ cache trình duyệt (nếu có), rồi fetch bản mới phía sau cập nhật đè.
-  const [cachedPosts] = useState(() => readNewsCache('list'))
+  const [cachedPosts] = useState(() => readNewsCache(`list:${category}`))
   const [posts, setPosts] = useState(cachedPosts || [])
   const [isLoadingPosts, setIsLoadingPosts] = useState(!cachedPosts)
   const [postsError, setPostsError] = useState(null)
@@ -21,7 +23,7 @@ export default function News() {
   // silent = làm mới ngầm (đã có bài trên màn hình): lỗi lẻ tẻ không cần làm phiền người xem.
   const loadPosts = async (silent) => {
     try {
-      const data = await fetchPosts(silent)
+      const data = await fetchPosts(category, silent)
       setPosts(data)
       setPostsError(null)
     } catch (error) {
@@ -58,10 +60,10 @@ export default function News() {
   return (
     <>
       <PageHero
-        title={content.newsPage.pageTitle}
-        lead={content.newsPage.pageLead}
-        image={content.newsPage.pageImage}
-        theme={content.newsPage.pageHeroTheme}
+        title={page.pageTitle}
+        lead={page.pageLead}
+        image={page.pageImage}
+        theme={page.pageHeroTheme}
       />
       <main className="section section-tight">
         <div className="wrap">
@@ -80,9 +82,13 @@ export default function News() {
           {ready && posts.length === 0 && (
             <EmptyState
               icon="news"
-              eyebrow={t('Tin tức & bài viết')}
-              title={t('Chưa có bài viết nào được đăng tải')}
-              description={t('Các thông báo mới nhất và bài viết về hoạt động của Ban Thanh Niên sẽ sớm được chia sẻ tại đây.')}
+              eyebrow={isDevotions ? t('Tĩnh nguyện') : t('Tin tức & bài viết')}
+              title={isDevotions ? t('Chưa có bài tĩnh nguyện nào được đăng tải') : t('Chưa có bài viết nào được đăng tải')}
+              description={
+                isDevotions
+                  ? t('Những đoạn Kinh Thánh và suy ngẫm mới sẽ sớm được chia sẻ tại đây.')
+                  : t('Các thông báo mới nhất và bài viết về hoạt động của Ban Thanh Niên sẽ sớm được chia sẻ tại đây.')
+              }
               action={{ label: t('Xem lịch sinh hoạt'), to: '/sinh-hoat', icon: 'arrow' }}
               secondaryAction={{ label: t('Về trang chủ'), to: '/' }}
             />

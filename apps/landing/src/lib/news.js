@@ -10,6 +10,13 @@ const NEWS_FEED = import.meta.env.DEV ? NEWS_URL : '/api/feed?src=news'
 
 export const isNewsConfigured = Boolean(NEWS_URL)
 const POSTS_FEED = '/api/library?t=posts'
+/** Chuyên mục bài viết: khoá ↔ đường dẫn trang. Bài thiếu category (API cũ, bài Drive) = Tin tức. */
+export const CATEGORIES = {
+  'tin-tuc': { path: '/tin-tuc', label: 'Tin tức' },
+  'tinh-nguyen': { path: '/tinh-nguyen', label: 'Tĩnh nguyện' },
+}
+export const postPath = (post) => `${(CATEGORIES[post.category] || CATEGORIES['tin-tuc']).path}/${post.id}`
+const withDefaults = (post) => ({ ...post, category: post.category in CATEGORIES ? post.category : 'tin-tuc', tags: post.tags || [] })
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 /** Bài Supabase có id dạng UUID; bài Drive dùng id folder Drive. */
 const isLibraryPost = (postId) => UUID.test(postId)
@@ -105,18 +112,23 @@ async function fetchJson(url, quiet) {
   return data
 }
 
-/** Danh sách bài viết (metadata), gộp bài Supabase + bài Drive cũ, sắp mới → cũ. */
-export async function fetchPosts(quiet) {
+/** Danh sách bài viết (metadata), gộp bài Supabase + bài Drive cũ (Tin tức), sắp mới → cũ. category '' = tất cả. */
+export async function fetchPosts(category = '', quiet) {
+  const wantsDrive = isNewsConfigured && category !== 'tinh-nguyen'
   const [library, drive] = await Promise.all([
-    getLibrary(POSTS_FEED, quiet),
-    isNewsConfigured ? fetchJson(NEWS_FEED, quiet).catch((error) => ({ error })) : { posts: [] },
+    getLibrary(category ? `${POSTS_FEED}&cat=${category}` : POSTS_FEED, quiet),
+    wantsDrive ? fetchJson(NEWS_FEED, quiet).catch((error) => ({ error })) : { posts: [] },
   ])
   const libraryPosts = Array.isArray(library?.posts) ? library.posts : []
   // Drive lỗi mà Supabase cũng không có bài → báo lỗi như trước; có bài Supabase thì vẫn hiện.
   if (drive.error && libraryPosts.length === 0) throw drive.error
   const drivePosts = Array.isArray(drive.posts) ? drive.posts : []
-  const posts = [...libraryPosts, ...drivePosts].sort((a, b) => (b.date || '').localeCompare(a.date || ''))
-  writeNewsCache('list', posts)
+  // API cũ bỏ qua &cat= → lọc lại phía client.
+  const posts = [...libraryPosts, ...drivePosts]
+    .map(withDefaults)
+    .filter((post) => !category || post.category === category)
+    .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+  writeNewsCache(`list:${category || 'all'}`, posts)
   return posts
 }
 
@@ -126,12 +138,14 @@ export async function fetchPost(postId, quiet) {
   if (isLibraryPost(postId)) {
     const data = await getLibrary(`${POSTS_FEED}&id=${postId}`, quiet)
     if (!data?.post) throw new Error(t('Không tìm thấy bài viết.'))
-    writeNewsCache(`post:${postId}`, data.post)
-    return data.post
+    const post = withDefaults(data.post)
+    writeNewsCache(`post:${postId}`, post)
+    return post
   }
   if (!isNewsConfigured) throw new Error(t('Không tìm thấy bài viết.'))
   const separator = NEWS_FEED.includes('?') ? '&' : '?'
-  const post = await fetchJson(`${NEWS_FEED}${separator}post=${encodeURIComponent(postId)}`, quiet)
+  const raw = await fetchJson(`${NEWS_FEED}${separator}post=${encodeURIComponent(postId)}`, quiet)
+  const post = raw && raw.id ? withDefaults(raw) : raw
   if (post && post.id) writeNewsCache(`post:${post.id}`, post)
   return post
 }

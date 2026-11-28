@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { Link } from "react-router-dom";
 import { PiArrowSquareOut, PiCalendarBlank, PiCaretLeft, PiCaretRight, PiTag, PiX } from "react-icons/pi";
 import { m, AnimatePresence } from "motion/react";
 import MediaTile from "./MediaTile.jsx";
@@ -67,10 +68,10 @@ export default function Lightbox({ images = [], index, onClose, onNavigate }) {
                   </span>
                 )}
                 {Array.isArray(image?.tags) &&
-                  image.tags.slice(0, 3).map((t) => (
-                    <span key={t} className="lightbox-meta-pill">
-                      <PiTag size={13} /> {t}
-                    </span>
+                  image.tags.slice(0, 3).map((tag) => (
+                    <Link key={tag} to={`/the/${encodeURIComponent(tag)}`} className="lightbox-meta-pill" onClick={onClose}>
+                      <PiTag size={13} /> {tag}
+                    </Link>
                   ))}
               </div>
             </div>

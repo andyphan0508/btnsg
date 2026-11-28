@@ -34,7 +34,7 @@ export default function Gallery() {
   const [year, setYear] = useState("");
   const [week, setWeek] = useState("");
   const [program, setProgram] = useState("");
-  const [tag, setTag] = useState("");
+  const [tag, setTag] = useState(() => new URLSearchParams(window.location.search).get("tag") || ""); // /thu-vien?tag=… từ trang Thẻ
   const [sortMode, setSortMode] = useState("newest"); // "newest" | "oldest" | "program"
   const [viewMode, setViewMode] = useState("grid"); // "grid" | "list" | "week" | "program"
 

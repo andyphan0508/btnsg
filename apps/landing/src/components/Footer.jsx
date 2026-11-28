@@ -2,7 +2,7 @@ import { extProps } from "../lib/links.js";
 import { Link } from "react-router-dom";
 import { PiArrowUp, PiArrowUpRight, PiChatCircleDots } from "react-icons/pi";
 import PushToggle from "./PushToggle.jsx";
-import { nav } from "../lib/nav.js";
+import { groupNav, nav } from "../lib/nav.js";
 import { iconFor } from "../lib/icons.js";
 import { content } from "../lib/siteContent.js";
 import { openContactPanel } from "../lib/contact.js";
@@ -12,8 +12,10 @@ import logoImg from "../assets/logobtnsg.webp";
 import { t } from "../lib/i18n.js";
 export default function Footer() {
   const { general, links, church, navItems } = content;
-  const visibleNav =
-    Array.isArray(navItems) && navItems.length > 0 ? navItems.filter((item) => item.visible !== false && item.to) : nav;
+  // Liệt kê phẳng nhưng theo đúng thứ tự menu (mục cùng nhóm đứng cạnh nhau).
+  const visibleNav = groupNav(
+    Array.isArray(navItems) && navItems.length > 0 ? navItems.filter((item) => item.visible !== false && item.to) : nav,
+  ).flatMap((entry) => entry.items);
 
   return (
     <footer className="footer">

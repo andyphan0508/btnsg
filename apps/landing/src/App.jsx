@@ -26,6 +26,7 @@ const pages = {
   Gallery: () => import("./pages/Gallery.jsx"),
   News: () => import("./pages/News.jsx"),
   NewsPost: () => import("./pages/NewsPost.jsx"),
+  Tag: () => import("./pages/Tag.jsx"),
   Sermons: () => import("./pages/Sermons.jsx"),
   Videos: () => import("./pages/Videos.jsx"),
   VideoDetail: () => import("./pages/VideoDetail.jsx"),
@@ -38,6 +39,7 @@ const ContactPage = lazy(() => trackLoad(pages.ContactPage()));
 const Gallery = lazy(() => trackLoad(pages.Gallery()));
 const News = lazy(() => trackLoad(pages.News()));
 const NewsPost = lazy(() => trackLoad(pages.NewsPost()));
+const Tag = lazy(() => trackLoad(pages.Tag()));
 const Sermons = lazy(() => trackLoad(pages.Sermons()));
 const Videos = lazy(() => trackLoad(pages.Videos()));
 const VideoDetail = lazy(() => trackLoad(pages.VideoDetail()));
@@ -79,6 +81,9 @@ export default function App() {
               <Route path="/thu-vien" element={<Gallery />} />
               <Route path="/tin-tuc" element={<News />} />
               <Route path="/tin-tuc/:postId" element={<NewsPost />} />
+              <Route path="/tinh-nguyen" element={<News category="tinh-nguyen" />} />
+              <Route path="/tinh-nguyen/:postId" element={<NewsPost category="tinh-nguyen" />} />
+              <Route path="/the/:tag" element={<Tag />} />
               <Route path="/bai-giang" element={<Sermons />} />
               <Route path="/bai-giang/:sermonId" element={<Sermons />} />
               <Route path="/video" element={<Videos />} />

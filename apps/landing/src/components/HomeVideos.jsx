@@ -7,6 +7,25 @@ import { useSiteContent } from "../lib/siteContent.js";
 import ShareBar from "./ShareBar.jsx";
 
 import { t } from "../lib/i18n.js";
+// Ô poster: ảnh bìa + nút phát + chuyên mục/ngày/tiêu đề; bấm sang trang chi tiết.
+function VideoTile({ item, big }) {
+  return (
+    <Link to={`/video/${item.id}`} className={`hv-tile${big ? " is-big" : ""}`}>
+      {item.embed.thumbnailUrl && <img src={item.embed.thumbnailUrl} alt="" loading="lazy" />}
+      <span className="video-poster-play is-sm">
+        <PiPlayFill size={20} />
+      </span>
+      <span className="hv-tile-info">
+        <span className="hv-tile-meta">
+          <span className="pill">{t(item.category)}</span>
+          {item.date && <span>{formatNewsDate(item.date) || item.date}</span>}
+        </span>
+        <strong>{item.title}</strong>
+      </span>
+    </Link>
+  );
+}
+
 export default function HomeVideos() {
   const content = useSiteContent();
   const [playingId, setPlayingId] = useState(null);
@@ -22,11 +41,45 @@ export default function HomeVideos() {
       date: String(v.date || ""),
       description: String(v.description || ""),
       featured: Boolean(v.featured),
+      highlight: Boolean(v.highlight),
       embed: parseVideoEmbed(String(v.url || "")),
     }))
     .filter((v) => v.embed && v.title);
 
   if (published.length === 0) return null;
+
+  const byDate = (x, y) => y.date.localeCompare(x.date);
+  const feat = published.filter((v) => v.featured).sort(byDate);
+  if (feat.length > 0) {
+    // Video lớn: highlight > nổi bật đầu tiên; 4 video nhỏ: nổi bật còn lại, thiếu thì bù video mới nhất.
+    const big = feat.find((v) => v.highlight) || feat[0];
+    const others = published.filter((v) => v !== big).sort((x, y) => Number(y.featured) - Number(x.featured) || byDate(x, y));
+    return (
+      <section className="section wrap editorial-section" aria-labelledby="home-videos-title">
+        <div className="section-split-head">
+          <div>
+            <h2 id="home-videos-title">{t("Video từ các buổi nhóm")}</h2>
+            <p className="sub">
+              {t("Thờ phượng Chúa Nhật, các kỳ bồi linh, lời chứng của các bạn trẻ và công tác xã hội.")}
+            </p>
+          </div>
+          <Link className="btn ghost" to="/video">
+            {t("Xem toàn bộ video")} <PiArrowRight size={16} />
+          </Link>
+        </div>
+        <div className={`hv-feat${others.length === 0 ? " is-single" : ""}`}>
+          <VideoTile item={big} big />
+          {others.length > 0 && (
+            <div className="hv-feat-side">
+              {others.slice(0, 4).map((v) => (
+                <VideoTile key={v.id} item={v} />
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+    );
+  }
 
   const sorted = [
     ...published.filter((v) => v.featured),

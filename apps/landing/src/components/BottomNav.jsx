@@ -12,7 +12,7 @@ import {
   PiFacebookLogo,
 } from "react-icons/pi";
 import { m, AnimatePresence } from "motion/react";
-import { bottomNav, sheetNav } from "../lib/nav.js";
+import { bottomNav, groupNav, sheetNav } from "../lib/nav.js";
 import { content } from "../lib/siteContent.js";
 import { extProps } from "../lib/links.js";
 import { useTheme } from "../lib/theme.js";
@@ -42,7 +42,10 @@ export default function BottomNav() {
   const barItems = bottomNav.filter(isShown);
   const sheetItems = sheetNav
     .filter(isShown)
-    .map((item) => ({ ...item, label: navConfig.find((n) => n.to === item.to)?.label || item.label }));
+    .map((item) => {
+      const cfg = navConfig.find((n) => n.to === item.to);
+      return { ...item, label: cfg?.label || item.label, group: cfg?.group };
+    });
   useScrollLock(sheetOpen);
 
   useEffect(() => {
@@ -122,18 +125,23 @@ export default function BottomNav() {
             </div>
 
             <div className="bnav-links">
-              {sheetItems.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  className={({ isActive }) => `bnav-link${isActive ? " active" : ""}`}
-                >
-                  <span>
-                    <strong>{t(item.label)}</strong>
-                    <small>{t(item.desc)}</small>
-                  </span>
-                  <PiCaretRight aria-hidden="true" />
-                </NavLink>
+              {groupNav(sheetItems).map(({ group, items }) => (
+                <div key={group || items[0].to} className="bnav-group">
+                  {group && <h3 className="bnav-group-title">{t(group)}</h3>}
+                  {items.map((item) => (
+                    <NavLink
+                      key={item.to}
+                      to={item.to}
+                      className={({ isActive }) => `bnav-link${isActive ? " active" : ""}`}
+                    >
+                      <span>
+                        <strong>{t(item.label)}</strong>
+                        <small>{t(item.desc)}</small>
+                      </span>
+                      <PiCaretRight aria-hidden="true" />
+                    </NavLink>
+                  ))}
+                </div>
               ))}
             </div>
 

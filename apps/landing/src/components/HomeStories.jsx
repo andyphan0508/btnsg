@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { PiArrowRight, PiCalendarBlank } from "react-icons/pi";
 import { stripHtmlToText } from "@btnsg/shared";
 import { driveImage } from "../lib/gallery.js";
-import { fetchPosts, formatNewsDate, prefetchPost, readNewsCache } from "../lib/news.js";
+import { CATEGORIES, fetchPosts, formatNewsDate, postPath, prefetchPost, readNewsCache } from "../lib/news.js";
 
 import { t } from "../lib/i18n.js";
 const excerptOf = (post) => {
@@ -14,12 +14,12 @@ const excerptOf = (post) => {
 };
 
 export default function HomeStories() {
-  const [posts, setPosts] = useState(() => readNewsCache("list") || []);
-  const [loading, setLoading] = useState(() => !readNewsCache("list"));
+  const [posts, setPosts] = useState(() => readNewsCache("list:all") || []);
+  const [loading, setLoading] = useState(() => !readNewsCache("list:all"));
 
   useEffect(() => {
     let alive = true;
-    fetchPosts()
+    fetchPosts("")
       .then((list) => {
         if (!alive) return;
         setPosts(Array.isArray(list) ? list : []);
@@ -64,7 +64,7 @@ export default function HomeStories() {
             return (
               <article key={post.id} className="story-card">
                 <Link
-                  to={`/tin-tuc/${post.id}`}
+                  to={postPath(post)}
                   className="story-card-media"
                   onMouseEnter={() => prefetchPost(post.id)}
                 >
@@ -80,21 +80,24 @@ export default function HomeStories() {
                   )}
                 </Link>
                 <div className="story-card-body">
-                  {dateLabel && (
-                    <div className="story-card-meta">
-                      <PiCalendarBlank size={14} />
-                      <span>{dateLabel}</span>
-                    </div>
-                  )}
+                  <div className="story-card-meta">
+                    <span className="story-chip">{t(CATEGORIES[post.category].label)}</span>
+                    {dateLabel && (
+                      <>
+                        <PiCalendarBlank size={14} />
+                        <span>{dateLabel}</span>
+                      </>
+                    )}
+                  </div>
                   <h3 className="story-card-title">
-                    <Link to={`/tin-tuc/${post.id}`} onMouseEnter={() => prefetchPost(post.id)}>
+                    <Link to={postPath(post)} onMouseEnter={() => prefetchPost(post.id)}>
                       {post.title}
                     </Link>
                   </h3>
                   <p className="story-card-excerpt">{excerptOf(post)}</p>
                   <Link
                     className="story-card-more"
-                    to={`/tin-tuc/${post.id}`}
+                    to={postPath(post)}
                     onMouseEnter={() => prefetchPost(post.id)}
                   >
                     {t("Đọc tiếp")} <PiArrowRight size={15} />

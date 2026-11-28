@@ -4,6 +4,7 @@ import { PiArrowLeft, PiArrowRight, PiBookOpenText, PiCalendarBlank, PiHeadphone
 import { getIsoWeekInfo, getWeekKey } from "@btnsg/shared";
 import Markdown from "../components/Markdown.jsx";
 import PageHero from "../components/PageHero.jsx";
+import TagChips from "../components/TagChips.jsx";
 import ShareBar from "../components/ShareBar.jsx";
 import EmptyState from "../components/EmptyState.jsx";
 import { ArticleSkeleton, SermonListSkeleton } from "../components/Skeleton.jsx";
@@ -23,7 +24,7 @@ async function getJson(url) {
 // Danh sách bài giảng dùng chung cho trang danh sách & chi tiết (mở lại/quay lại không gọi lại mạng trong 60 giây).
 let sermonsPromise = null;
 let sermonsAt = 0;
-const loadSermonList = () => {
+export const loadSermonList = () => {
   if (!sermonsPromise || Date.now() - sermonsAt > 60_000) {
     sermonsAt = Date.now();
     sermonsPromise = getJson("/api/library?t=sermons").catch((err) => {
@@ -79,7 +80,7 @@ function SermonPlayer({ url, title }) {
 }
 
 /** Thẻ bài giảng trong lưới (danh sách và "Bài giảng khác"). */
-function SermonCard({ sermon, index = 0 }) {
+export function SermonCard({ sermon, index = 0 }) {
   return (
     <Link
         to={`/bai-giang/${sermon.id}`}
@@ -383,6 +384,8 @@ function SermonDetail({ id }) {
           <SermonPlayer url={sermon.audio_url} title={sermon.title} />
 
           <Markdown content={sermon.content} />
+
+          <TagChips tags={sermon.tags} />
 
           <footer className="article-foot">
             <Link to="/bai-giang" className="btn btn-glass">

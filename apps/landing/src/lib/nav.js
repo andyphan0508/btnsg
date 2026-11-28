@@ -7,8 +7,9 @@ export const nav = [
   { to: "/chu-de", label: "Chủ đề năm" },
   { to: "/sinh-hoat", label: "Sinh hoạt" },
   { to: "/muc-vu", label: "Mục vụ" },
-  { to: "/tin-tuc", label: "Tin tức" },
-  { to: "/bai-giang", label: "Bài giảng" },
+  { to: "/tin-tuc", label: "Tin tức", group: "Bài đọc" },
+  { to: "/bai-giang", label: "Bài giảng", group: "Bài đọc" },
+  { to: "/tinh-nguyen", label: "Tĩnh nguyện", group: "Bài đọc" },
   { to: "/video", label: "Video" },
   { to: "/thu-vien", label: "Thư viện ảnh" },
   { to: "/lien-he", label: "Liên hệ" },
@@ -31,6 +32,19 @@ export const sheetNav = [
   { to: "/chu-de", label: "Chủ đề năm", desc: "Câu gốc và định hướng năm nay" },
   { to: "/muc-vu", label: "Mục vụ", desc: "Các mảng phục vụ thường niên" },
   { to: "/bai-giang", label: "Bài giảng", desc: "Bài giảng đã chia sẻ tại Ban" },
+  { to: "/tinh-nguyen", label: "Tĩnh nguyện", desc: "Lời Chúa mỗi ngày để đọc chậm và cầu nguyện" },
   { to: "/video", label: "Video", desc: "Thờ phượng, lời chứng & sinh hoạt" },
   { to: "/lien-he", label: "Liên hệ", desc: "Địa chỉ, bản đồ, kết nối" },
 ];
+
+/** Gộp các mục cùng `group` thành một nhóm đặt tại vị trí mục đầu tiên: [{ group: '' | 'Bài đọc', items }]. */
+export function groupNav(items) {
+  const entries = [];
+  for (const item of items) {
+    const group = String(item.group || "").trim();
+    const found = group && entries.find((e) => e.group === group);
+    if (found) found.items.push(item);
+    else entries.push({ group, items: [item] });
+  }
+  return entries;
+}

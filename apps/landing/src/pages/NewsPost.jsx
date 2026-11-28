@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import { PiArrowLeft, PiCalendarBlank, PiClock } from "react-icons/pi";
+import { Link, Navigate, useParams } from "react-router-dom";
+import { PiArrowLeft, PiBookOpenText, PiCalendarBlank, PiClock } from "react-icons/pi";
 import { stripHtmlToText } from "@btnsg/shared";
 import Markdown from "../components/Markdown.jsx";
 import ShareBar from "../components/ShareBar.jsx";
@@ -8,7 +8,8 @@ import EmptyState from "../components/EmptyState.jsx";
 import { ArticleSkeleton } from "../components/Skeleton.jsx";
 import { driveImage } from "../lib/gallery.js";
 import NewsCard from "../components/NewsCard.jsx";
-import { fetchPost, fetchPosts, formatNewsDate, readNewsCache, subscribeWindowFocus } from "../lib/news.js";
+import TagChips from "../components/TagChips.jsx";
+import { CATEGORIES, fetchPost, fetchPosts, formatNewsDate, postPath, readNewsCache, subscribeWindowFocus } from "../lib/news.js";
 
 import { t, getLang } from "../lib/i18n.js";
 const estimateReadMinutes = (content) => {
@@ -18,7 +19,10 @@ const estimateReadMinutes = (content) => {
   return Math.max(1, Math.round(words / 200));
 };
 
-export default function NewsPost() {
+export default function NewsPost({ category = "tin-tuc" }) {
+  const { path: basePath, label } = CATEGORIES[category];
+  const isDevotions = category === "tinh-nguyen";
+  const allLabel = isDevotions ? t("Tất cả bài tĩnh nguyện") : t("Tất cả tin tức");
   const { postId } = useParams();
   const [post, setPost] = useState(() => readNewsCache(`post:${postId}`));
   const [isLoadingPost, setIsLoadingPost] = useState(!post);
@@ -47,21 +51,21 @@ export default function NewsPost() {
     return subscribeWindowFocus(() => loadPost(true));
   }, [postId]);
 
-  const [others, setOthers] = useState(() => readNewsCache("list") || []);
+  const [others, setOthers] = useState(() => readNewsCache(`list:${category}`) || []);
   useEffect(() => {
     let alive = true;
-    fetchPosts()
+    fetchPosts(category)
       .then((list) => alive && setOthers(list))
       .catch(() => {});
     return () => {
       alive = false;
     };
-  }, []);
+  }, [category]);
 
   useEffect(() => {
     if (!post?.title) return undefined;
     const previous = document.title;
-    document.title = `${post.title} — ${t("Tin tức")}`;
+    document.title = `${post.title} — ${t(label)}`;
     return () => {
       document.title = previous;
     };
@@ -93,30 +97,33 @@ export default function NewsPost() {
         <EmptyState
           icon="error"
           variant="error"
-          eyebrow={t("Tin tức")}
+          eyebrow={t(label)}
           title={t("Chưa thể mở bài viết này")}
           description={
             postError === t("Không tìm thấy bài viết.") ? t("Bài viết có thể đã được gỡ hoặc đường dẫn bị sai.") : postError
           }
-          action={{ label: t("Tất cả tin tức"), to: "/tin-tuc", icon: "back" }}
+          action={{ label: allLabel, to: basePath, icon: "back" }}
           secondaryAction={{ label: t("Thử lại"), onClick: onRetry, icon: "retry" }}
         />
       )}
       {!isLoadingPost && !postError && !post && (
         <EmptyState
           icon="news"
-          eyebrow={t("Tin tức")}
+          eyebrow={t(label)}
           title={t("Không tìm thấy bài viết")}
           description={t("Bài viết có thể đã được gỡ hoặc đường dẫn bị sai.")}
-          action={{ label: t("Tất cả tin tức"), to: "/tin-tuc", icon: "back" }}
+          action={{ label: allLabel, to: basePath, icon: "back" }}
         />
       )}
 
-      {!isLoadingPost && !postError && post && (
+      {/* Bài thuộc chuyên mục khác (mở nhầm đường dẫn) → chuyển sang đúng đường dẫn. */}
+      {!isLoadingPost && !postError && post && (post.category || "tin-tuc") !== category && <Navigate to={postPath(post)} replace />}
+
+      {!isLoadingPost && !postError && post && (post.category || "tin-tuc") === category && (
         <article className="article">
-          <Link to="/tin-tuc" className="chip">
+          <Link to={basePath} className="chip">
             <PiArrowLeft aria-hidden="true" />
-            <span>{t("Tất cả tin tức")}</span>
+            <span>{allLabel}</span>
           </Link>
 
           <header className="article-head">
@@ -131,6 +138,12 @@ export default function NewsPost() {
               </span>
               {getLang() === "en" && <span className="lang-note">{t("Nội dung bằng tiếng Việt")}</span>}
             </div>
+            {post.scripture && (
+              <p className="article-scripture">
+                <PiBookOpenText aria-hidden="true" />
+                {post.scripture}
+              </p>
+            )}
             <h1 className="article-title">{post.title}</h1>
             {post.description && <p className="article-desc">{post.description}</p>}
           </header>
@@ -141,8 +154,10 @@ export default function NewsPost() {
 
           <Markdown content={post.content} imageMap={imageMap} coverId={post.cover} />
 
+          <TagChips tags={post.tags} />
+
           <footer className="article-foot">
-            <Link to="/tin-tuc" className="btn btn-glass">
+            <Link to={basePath} className="btn btn-glass">
               <PiArrowLeft aria-hidden="true" />
               <span>{t("Xem các bài viết khác")}</span>
             </Link>
@@ -156,8 +171,8 @@ export default function NewsPost() {
 
           {(newerPost || olderPost) && (
             <nav className="article-pager" aria-label={t("Bài trước và bài sau")}>
-              {olderPost ? <Link to={`/tin-tuc/${olderPost.id}`}>{t("← Bài trước")}</Link> : <span />}
-              {newerPost && <Link to={`/tin-tuc/${newerPost.id}`}>{t("Bài sau →")}</Link>}
+              {olderPost ? <Link to={postPath(olderPost)}>{t("← Bài trước")}</Link> : <span />}
+              {newerPost && <Link to={postPath(newerPost)}>{t("Bài sau →")}</Link>}
             </nav>
           )}
 

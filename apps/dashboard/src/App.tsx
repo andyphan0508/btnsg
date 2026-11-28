@@ -62,6 +62,7 @@ export default function App() {
               <Route path="/chuong-trinh/:id" element={<ProgramEditorScreen />} />
               <Route path="/so-ghi-chep" element={<NotebookScreen />} />
               <Route path="/dang-bai" element={<NewsScreen />} />
+              <Route path="/tinh-nguyen-bai" element={<NewsScreen key="tn" />} />
               <Route path="/video" element={<VideosScreen />} />
               <Route path="/khoanh-khac" element={<MomentsScreen />} />
               <Route path="/thong-bao-day" element={<PushNotifyScreen />} />

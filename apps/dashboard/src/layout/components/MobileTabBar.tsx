@@ -58,6 +58,7 @@ const WEB_TABS: TabItem[] = [
 ];
 
 const POST_MORE: TabItem[] = [
+  { to: '/tinh-nguyen-bai', label: 'Tĩnh nguyện', icon: FiBookOpen },
   { to: '/video', label: 'Video', icon: FiVideo },
   { to: '/thong-bao-day', label: 'Thông báo đẩy', icon: FiSend },
 ];

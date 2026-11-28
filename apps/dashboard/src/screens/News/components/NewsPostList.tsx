@@ -1,12 +1,13 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { FiEdit2, FiExternalLink, FiFileText, FiSearch, FiShare2, FiTrash2 } from 'react-icons/fi';
-import type { NewsPostMeta } from '../../../api/newsApi';
+import { POST_CATEGORY_LABEL, postPath, type NewsPostMeta, type PostCategory } from '../../../api/newsApi';
 import { PUBLIC_LANDING_URL } from '../../../ui/FacebookShareModal';
 import EmptyState from '../../../ui/EmptyState';
 import LoadingState from '../../../ui/LoadingState';
 
 type NewsPostListProps = {
   posts: NewsPostMeta[];
+  initialCategory: 'all' | PostCategory;
   isLoading: boolean;
   error: string | null;
   editingPostId: string | null;
@@ -24,6 +25,7 @@ const formatDate = (isoDate: string): string => {
 
 const NewsPostList = ({
   posts,
+  initialCategory,
   isLoading,
   error,
   editingPostId,
@@ -34,19 +36,23 @@ const NewsPostList = ({
 }: NewsPostListProps) => {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'published' | 'draft'>('all');
+  const [categoryFilter, setCategoryFilter] = useState<'all' | PostCategory>(initialCategory);
+  // Đổi giữa /dang-bai và /tinh-nguyen-bai: cùng component nên đồng bộ lại bộ lọc.
+  useEffect(() => setCategoryFilter(initialCategory), [initialCategory]);
 
   const filteredPosts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return posts.filter((post) => {
       if (statusFilter === 'published' && !post.published) return false;
       if (statusFilter === 'draft' && post.published) return false;
+      if (categoryFilter !== 'all' && post.category !== categoryFilter) return false;
       if (q) {
-        const hay = `${post.title} ${post.description} ${post.date}`.toLowerCase();
+        const hay = `${post.title} ${post.description} ${post.date} ${post.tags.join(' ')}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [posts, searchQuery, statusFilter]);
+  }, [posts, searchQuery, statusFilter, categoryFilter]);
 
   const publishedCount = useMemo(() => posts.filter((p) => p.published).length, [posts]);
   const draftCount = posts.length - publishedCount;
@@ -88,6 +94,19 @@ const NewsPostList = ({
         </div>
       </div>
 
+      <div className="segmented" role="group" aria-label="Lọc chuyên mục" style={{ marginBottom: 12 }}>
+        {(['all', 'tin-tuc', 'tinh-nguyen'] as const).map((value) => (
+          <button
+            key={value}
+            type="button"
+            className={categoryFilter === value ? 'active' : undefined}
+            onClick={() => setCategoryFilter(value)}
+          >
+            {value === 'all' ? 'Tất cả' : POST_CATEGORY_LABEL[value]}
+          </button>
+        ))}
+      </div>
+
       <div className="toolbar" style={{ marginBottom: 14 }}>
         <div style={{ position: 'relative', flex: '1 1 240px' }}>
           <FiSearch
@@ -116,7 +135,7 @@ const NewsPostList = ({
       {!isLoading && !error && filteredPosts.length > 0 && (
         <div className="wp-post-list">
           {filteredPosts.map((post) => {
-            const publicUrl = `${PUBLIC_LANDING_URL}/tin-tuc/${post.id}`;
+            const publicUrl = `${PUBLIC_LANDING_URL}${postPath(post)}`;
             return (
               <div
                 key={post.id}
@@ -142,6 +161,12 @@ const NewsPostList = ({
                     <span className={`badge ${post.published ? 'badge-green' : 'badge-grey'}`}>
                       {post.published ? 'Công khai' : 'Bản nháp'}
                     </span>
+                    <span className="badge badge-grey">{POST_CATEGORY_LABEL[post.category]}</span>
+                    {post.tags.map((tag) => (
+                      <span key={tag} className="cell-muted" style={{ fontSize: '0.78rem' }}>
+                        #{tag}
+                      </span>
+                    ))}
                   </div>
                   <div className="cell-muted" style={{ fontSize: '0.82rem', marginTop: 2 }}>
                     {formatDate(post.date)}

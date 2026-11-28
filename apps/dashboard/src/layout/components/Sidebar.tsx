@@ -157,6 +157,16 @@ const WORK_NAV: NavItem[] = [
     ),
   },
   {
+    to: '/tinh-nguyen-bai',
+    label: 'Tĩnh nguyện',
+    icon: (
+      <svg {...ICON_PROPS}>
+        <path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z" />
+        <path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z" />
+      </svg>
+    ),
+  },
+  {
     to: '/video',
     label: 'Video',
     icon: (
@@ -193,7 +203,7 @@ const ALL_NAV = [...MAIN_NAV, ...WORK_NAV];
 const pick = (paths: string[]) => paths.map((to) => ALL_NAV.find((item) => item.to === to)!);
 
 /** Nhóm "Đăng hàng tuần" và "Thờ phượng" — dùng cho website, luôn hiện. */
-const POST_NAV = pick(['/dang-bai', '/video', '/khoanh-khac', '/so-ghi-chep', '/thong-bao-day']);
+const POST_NAV = pick(['/dang-bai', '/tinh-nguyen-bai', '/video', '/khoanh-khac', '/so-ghi-chep', '/thong-bao-day']);
 const WORSHIP_NAV = pick(['/chuong-trinh']);
 const WEB_PATHS = new Set([...POST_NAV, ...WORSHIP_NAV].map((item) => item.to));
 

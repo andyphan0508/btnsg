@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FiArrowLeft, FiExternalLink, FiEye, FiImage, FiPlus, FiSave, FiShare2 } from 'react-icons/fi';
-import { isHtmlContent, markdownToBasicHtml, stripHtmlToText } from '@btnsg/shared';
-import { momentsApi, type Moment } from '../../api/momentsApi';
+import { useLocation } from 'react-router-dom';
+import { isHtmlContent, markdownToBasicHtml, normalizeTag, sameTag, stripHtmlToText } from '@btnsg/shared';
+import { momentsApi, parseTags, type Moment } from '../../api/momentsApi';
+import { noteApi } from '../../api/resourceApi';
 import { LANDING_URL } from '../../api/siteContentApi';
-import { newsApi, type NewsImage, type NewsPostMeta } from '../../api/newsApi';
+import { newsApi, postPath, type NewsImage, type NewsPostMeta, type PostCategory } from '../../api/newsApi';
 import { useDialog } from '../../ui/DialogProvider';
 import FacebookShareModal, { PUBLIC_LANDING_URL } from '../../ui/FacebookShareModal';
 import Modal from '../../ui/Modal';
@@ -23,6 +25,8 @@ type ViewMode = 'list' | 'editor';
 
 const NewsScreen = () => {
   const { confirm, notify } = useDialog();
+  // /tinh-nguyen-bai: cùng màn hình, danh sách lọc sẵn Tĩnh nguyện và bài mới mặc định Tĩnh nguyện.
+  const defaultCategory: PostCategory = useLocation().pathname.startsWith('/tinh-nguyen') ? 'tinh-nguyen' : 'tin-tuc';
   const editorApiRef = useRef<RichEditorApi | null>(null);
   const coverFileInputRef = useRef<HTMLInputElement>(null);
 
@@ -39,6 +43,10 @@ const NewsScreen = () => {
   const [date, setDate] = useState<string>(todayIso());
   const [published, setPublished] = useState<boolean>(true);
   const [description, setDescription] = useState<string>('');
+  const [category, setCategory] = useState<PostCategory>(defaultCategory);
+  const [scripture, setScripture] = useState<string>('');
+  const [tagsText, setTagsText] = useState<string>('');
+  const [tagPool, setTagPool] = useState<string[]>([]);
   const [contentHtml, setContentHtml] = useState<string>('');
   const [images, setImages] = useState<CompressedImage[]>([]);
   const [existingImages, setExistingImages] = useState<NewsImage[]>([]);
@@ -58,7 +66,7 @@ const NewsScreen = () => {
 
   // Khoảnh khắc gallery picker modal
   const { dirty, markClean, confirmLeave } = useDirtyGuard(
-    JSON.stringify([title, date, published, description, contentHtml, coverName, images.length, existingImages.length]),
+    JSON.stringify([title, date, published, description, category, scripture, tagsText, contentHtml, coverName, images.length, existingImages.length]),
   );
 
   const leaveToList = () => {
@@ -106,6 +114,9 @@ const NewsScreen = () => {
     setDate(todayIso());
     setPublished(true);
     setDescription('');
+    setCategory(defaultCategory);
+    setScripture('');
+    setTagsText('');
     setContentHtml('');
     setImages([]);
     setExistingImages([]);
@@ -155,6 +166,9 @@ const NewsScreen = () => {
       setDate(full.date || todayIso());
       setPublished(full.published);
       setDescription(full.description || '');
+      setCategory(full.category);
+      setScripture(full.scripture);
+      setTagsText(full.tags.join(', '));
       const rawContent = full.content || '';
       setContentHtml(isHtmlContent(rawContent) ? rawContent : markdownToBasicHtml(rawContent));
       setImages([]);
@@ -188,6 +202,9 @@ const NewsScreen = () => {
         markdown: contentHtml.trim(),
         cover: coverName,
         published,
+        category,
+        tags: parseTags(tagsText),
+        scripture: category === 'tinh-nguyen' ? scripture : '',
       };
 
       const savedId = await newsApi.savePost(
@@ -206,6 +223,9 @@ const NewsScreen = () => {
         description: input.description,
         cover: coverUrl,
         published,
+        category: input.category,
+        tags: input.tags,
+        scripture: input.scripture,
       };
 
       // Tải lại bài đã lưu để đồng bộ URL ảnh thật vào editor (có thể bấm Chia sẻ Facebook ngay)
@@ -280,6 +300,28 @@ const NewsScreen = () => {
   useEffect(() => {
     loadPosts();
   }, []);
+
+  // Gợi ý tag: bài viết + ảnh (Khoảnh khắc) + bài giảng; lỗi thì chỉ còn gợi ý từ bài viết.
+  useEffect(() => {
+    if (viewMode !== 'editor' || !newsApi.isConfigured()) return;
+    Promise.all([momentsApi.list().catch(() => []), noteApi.getList().catch(() => [])]).then(([moments, notes]) => {
+      setTagPool([...moments.flatMap((m) => m.tags), ...notes.flatMap((n) => n.tags)]);
+    });
+  }, [viewMode]);
+
+  const tagSuggestions = useMemo(() => {
+    const out: string[] = [];
+    for (const tag of [...posts.flatMap((p) => p.tags), ...tagPool].map(normalizeTag)) {
+      if (tag && !out.some((t) => sameTag(t, tag))) out.push(tag);
+    }
+    return out.sort((a, b) => a.localeCompare(b, 'vi'));
+  }, [posts, tagPool]);
+
+  const activeTags = parseTags(tagsText);
+  const toggleTag = (tag: string) => {
+    const has = activeTags.some((t) => sameTag(t, tag));
+    setTagsText((has ? activeTags.filter((t) => !sameTag(t, tag)) : [...activeTags, tag]).join(', '));
+  };
 
   // 5. Handlers
   const addImages = async (files: FileList): Promise<void> => {
@@ -366,6 +408,9 @@ const NewsScreen = () => {
       description: description.trim(),
       cover: coverUrl,
       published,
+      category,
+      tags: parseTags(tagsText),
+      scripture,
     });
   };
 
@@ -374,7 +419,7 @@ const NewsScreen = () => {
     <div>
       <div className="page-head">
         <div>
-          <h2>{viewMode === 'list' ? 'Quản lý Tin tức & Bài viết' : editingPostId ? 'Chỉnh sửa bài viết' : 'Soạn bài viết mới'}</h2>
+          <h2>{viewMode === 'list' ? (defaultCategory === 'tinh-nguyen' ? 'Quản lý Tĩnh nguyện' : 'Quản lý Tin tức & Bài viết') : editingPostId ? 'Chỉnh sửa bài viết' : 'Soạn bài viết mới'}</h2>
           <p className="page-sub">
             Soạn thảo trực quan: định dạng phông chữ, cỡ chữ, căn lề, chèn ảnh linh hoạt, xem trước
             và chia sẻ trực tiếp lên Facebook.
@@ -405,6 +450,7 @@ const NewsScreen = () => {
       {viewMode === 'list' ? (
         <NewsPostList
           posts={posts}
+          initialCategory={defaultCategory === 'tinh-nguyen' ? 'tinh-nguyen' : 'all'}
           isLoading={isLoadingPosts}
           error={postsError}
           editingPostId={editingPostId}
@@ -428,7 +474,7 @@ const NewsScreen = () => {
                 </button>
                 {lastSavedPost.published && LANDING_URL && (
                   <a
-                    href={`${LANDING_URL}/tin-tuc/${lastSavedPost.id}`}
+                    href={`${LANDING_URL}${postPath(lastSavedPost)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="btn btn-outline btn-sm"
@@ -495,6 +541,56 @@ const NewsScreen = () => {
                         ? 'Công khai: bài hiện trên website ngay sau khi lưu.'
                         : 'Bản nháp: chỉ lưu lại, chưa hiện trên website.'}
                     </p>
+                  </div>
+
+                  <div className="field" style={{ margin: 0 }}>
+                    <label className="field-label">Chuyên mục</label>
+                    <select className="input" value={category} onChange={(e) => setCategory(e.target.value as PostCategory)}>
+                      <option value="tin-tuc">Tin tức</option>
+                      <option value="tinh-nguyen">Tĩnh nguyện</option>
+                    </select>
+                  </div>
+
+                  {category === 'tinh-nguyen' && (
+                    <div className="field" style={{ margin: 0 }}>
+                      <label className="field-label">Câu Kinh Thánh</label>
+                      <input
+                        className="input"
+                        value={scripture}
+                        placeholder="VD: Thi Thiên 23:1-3"
+                        onChange={(e) => setScripture(e.target.value)}
+                      />
+                    </div>
+                  )}
+
+                  <div className="field" style={{ margin: 0 }}>
+                    <label className="field-label">Thẻ (tag), cách nhau bằng dấu phẩy</label>
+                    <input
+                      className="input"
+                      list="news-tag-suggestions"
+                      value={tagsText}
+                      placeholder="VD: Trại hè, Thờ phượng"
+                      onChange={(e) => setTagsText(e.target.value)}
+                    />
+                    <datalist id="news-tag-suggestions">
+                      {tagSuggestions.map((tag) => (
+                        <option key={tag} value={[...activeTags, tag].join(', ')} label={tag} />
+                      ))}
+                    </datalist>
+                    {tagSuggestions.length > 0 && (
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
+                        {tagSuggestions.slice(0, 12).map((tag) => (
+                          <button
+                            key={tag}
+                            type="button"
+                            className={`btn btn-sm ${activeTags.some((t) => sameTag(t, tag)) ? 'btn-primary' : 'btn-outline'}`}
+                            onClick={() => toggleTag(tag)}
+                          >
+                            #{tag}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
 
                   <div className="field" style={{ margin: 0 }}>
@@ -673,7 +769,7 @@ const NewsScreen = () => {
       <FacebookShareModal
         isOpen={shareTarget !== null}
         onClose={() => setShareTarget(null)}
-        url={shareTarget ? `${PUBLIC_LANDING_URL}/tin-tuc/${shareTarget.id}` : PUBLIC_LANDING_URL}
+        url={shareTarget ? `${PUBLIC_LANDING_URL}${postPath(shareTarget)}` : PUBLIC_LANDING_URL}
         title={shareTarget?.title ?? ''}
         description={shareTarget?.description ?? ''}
         coverUrl={shareTarget?.cover ?? ''}

@@ -37,6 +37,7 @@ type VideoItem = {
   date: string;
   description: string;
   featured: boolean;
+  highlight: boolean;
   published: boolean;
 };
 
@@ -52,6 +53,7 @@ const normalizeVideoRow = (raw: SiteRecord, idx: number): VideoItem => ({
   date: String(raw.date || todayIso()),
   description: String(raw.description || ''),
   featured: Boolean(raw.featured),
+  highlight: Boolean(raw.highlight) && Boolean(raw.featured),
   published: raw.published === undefined ? true : Boolean(raw.published),
 });
 
@@ -63,6 +65,7 @@ const emptyDraft = (): VideoItem => ({
   date: todayIso(),
   description: '',
   featured: false,
+  highlight: false,
   published: true,
 });
 
@@ -173,10 +176,12 @@ const VideosScreen = () => {
       description: draft.description.trim(),
       date: draft.date.trim() || todayIso(),
     };
+    cleanItem.highlight = cleanItem.highlight && cleanItem.featured;
+    const base = cleanItem.highlight ? videos.map((v) => ({ ...v, highlight: false })) : videos;
     const next =
       editingIndex === null
-        ? [cleanItem, ...videos]
-        : videos.map((v, i) => (i === editingIndex ? cleanItem : v));
+        ? [cleanItem, ...base]
+        : base.map((v, i) => (i === editingIndex ? cleanItem : v));
     const ok = await persistVideos(
       next,
       editingIndex === null ? 'Đã đăng video mới lên Website!' : 'Đã cập nhật thông tin video.',
@@ -202,7 +207,9 @@ const VideosScreen = () => {
   };
 
   const toggleFlag = async (index: number, field: 'published' | 'featured') => {
-    const next = videos.map((v, i) => (i === index ? { ...v, [field]: !v[field] } : v));
+    const next = videos.map((v, i) =>
+      i === index ? { ...v, [field]: !v[field], ...(field === 'featured' && v.featured ? { highlight: false } : {}) } : v,
+    );
     await persistVideos(
       next,
       field === 'published'
@@ -213,6 +220,15 @@ const VideosScreen = () => {
           ? 'Đã ghim video nổi bật lên Trang chủ.'
           : 'Đã bỏ ghim nổi bật.',
     );
+  };
+
+  // Chọn đúng 1 video lớn; tự bật nổi bật. Bấm lại để bỏ.
+  const setHighlight = async (index: number) => {
+    const on = !videos[index].highlight;
+    const next = videos.map((v, i) =>
+      i === index ? { ...v, highlight: on, featured: on || v.featured } : { ...v, highlight: false },
+    );
+    await persistVideos(next, on ? 'Đã đặt làm video lớn ở Trang chủ.' : 'Đã bỏ video lớn.');
   };
 
   return (
@@ -239,6 +255,11 @@ const VideosScreen = () => {
           </button>
         </div>
       </div>
+
+      <p className="page-sub" style={{ marginBottom: 12 }}>
+        Tick Nổi bật để đưa video lên khối nổi bật ở Trang chủ (tối đa 1 video lớn + 4 video nhỏ). Chọn Video lớn cho video
+        muốn hiện to nhất.
+      </p>
 
       {postedVideo && (
         <div className="wp-saved-banner">
@@ -351,6 +372,7 @@ const VideosScreen = () => {
                     <span className="badge badge-info">{parsed?.platformLabel || 'Video'}</span>
                     <span className="badge badge-muted">{item.category}</span>
                     {item.featured && <span className="badge badge-warn">Nổi bật Trang chủ</span>}
+                    {item.highlight && <span className="badge badge-brand">Video lớn</span>}
                     {!item.published && <span className="badge badge-danger">Đang ẩn</span>}
                   </div>
                   <h3 className="video-admin-title">{item.title}</h3>
@@ -370,6 +392,17 @@ const VideosScreen = () => {
                       <FiStar style={{ color: item.featured ? 'var(--brand)' : undefined }} />
                       {item.featured ? 'Nổi bật' : 'Ghim'}
                     </button>
+                    {item.featured && (
+                      <button
+                        type="button"
+                        className="btn btn-outline btn-sm"
+                        disabled={isSaving}
+                        onClick={() => setHighlight(index)}
+                        title="Video hiện to nhất ở khối nổi bật (chỉ 1)"
+                      >
+                        {item.highlight ? 'Bỏ video lớn' : 'Đặt làm video lớn'}
+                      </button>
+                    )}
                     <button
                       type="button"
                       className="btn btn-outline btn-sm"
@@ -520,6 +553,16 @@ const VideosScreen = () => {
                   onChange={(e) => setDraft((prev) => ({ ...prev, featured: e.target.checked }))}
                 />
                 <span>Ghim nổi bật trên Trang chủ</span>
+              </label>
+              <label className="check-inline">
+                <input
+                  type="checkbox"
+                  checked={draft.highlight}
+                  onChange={(e) =>
+                    setDraft((prev) => ({ ...prev, highlight: e.target.checked, featured: e.target.checked || prev.featured }))
+                  }
+                />
+                <span>Video lớn (hiện to nhất, chỉ 1)</span>
               </label>
             </div>
           </div>

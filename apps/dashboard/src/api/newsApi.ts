@@ -6,6 +6,13 @@ import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { deleteImages, imageUrl, uploadImage } from '../lib/images';
 import { compressImage, type CompressedImage } from '../utils/imageCompress';
 
+export type PostCategory = 'tin-tuc' | 'tinh-nguyen';
+
+export const POST_CATEGORY_LABEL: Record<PostCategory, string> = { 'tin-tuc': 'Tin tức', 'tinh-nguyen': 'Tĩnh nguyện' };
+
+/** Đường dẫn bài trên web theo chuyên mục. */
+export const postPath = (post: { id: string; category: PostCategory }): string => `/${post.category}/${post.id}`;
+
 export type NewsPostMeta = {
   id: string;
   title: string;
@@ -14,6 +21,10 @@ export type NewsPostMeta = {
   /** Link ảnh bìa ('' nếu không có). */
   cover: string;
   published: boolean;
+  category: PostCategory;
+  tags: string[];
+  /** Câu Kinh Thánh (Tĩnh nguyện), '' nếu không có. */
+  scripture: string;
 };
 
 /** Ảnh đã nằm trên Storage: id = link công khai (dùng thẳng làm src). */
@@ -36,6 +47,9 @@ export type NewsPostInput = {
   /** Tên ảnh được chọn làm bìa (ảnh mới hoặc ảnh đã có), '' = không bìa, hoặc URL trực tiếp. */
   cover: string;
   published?: boolean;
+  category: PostCategory;
+  tags: string[];
+  scripture: string;
 };
 
 type StoredImage = { name: string; url: string; path: string; previewUrl?: string };
@@ -47,6 +61,9 @@ type PostRow = {
   description: string;
   cover: string;
   published?: boolean | null;
+  category?: PostCategory | null;
+  tags?: string[] | null;
+  scripture?: string | null;
   content?: string;
   images?: StoredImage[];
 };
@@ -63,7 +80,15 @@ const toMeta = (row: PostRow): NewsPostMeta => ({
   description: row.description,
   cover: row.cover,
   published: row.published ?? true,
+  category: row.category ?? 'tin-tuc',
+  tags: row.tags ?? [],
+  scripture: row.scripture ?? '',
 });
+
+const BASE_COLS = 'id,title,date,description,cover,published';
+const NEW_COLS = 'category,tags,scripture';
+// Chưa chạy migration 0012 thì Supabase báo lỗi nhắc tên các cột mới → đọc/ghi lại không có chúng.
+const missingNewCols = (error: { message: string } | null): boolean => !!error && /category|tags|scripture/.test(error.message);
 
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -91,23 +116,24 @@ export const newsApi = {
   isConfigured: (): boolean => isSupabaseConfigured,
 
   fetchPosts: async (): Promise<NewsPostMeta[]> => {
-    const { data, error } = await client()
-      .from('posts')
-      .select('id,title,date,description,cover,published')
-      .order('date', { ascending: false, nullsFirst: false })
-      .order('created_at', { ascending: false });
+    const query = (cols: string) =>
+      client()
+        .from('posts')
+        .select(cols)
+        .order('date', { ascending: false, nullsFirst: false })
+        .order('created_at', { ascending: false });
+    let { data, error } = await query(`${BASE_COLS},${NEW_COLS}`);
+    if (missingNewCols(error)) ({ data, error } = await query(BASE_COLS));
     if (error) throw new Error(error.message);
-    return (data as PostRow[]).map(toMeta);
+    return (data as unknown as PostRow[]).map(toMeta);
   },
 
   fetchPost: async (postId: string): Promise<NewsPostFull> => {
-    const { data, error } = await client()
-      .from('posts')
-      .select('id,title,date,description,cover,published,content,images')
-      .eq('id', postId)
-      .single();
+    const query = (cols: string) => client().from('posts').select(cols).eq('id', postId).single();
+    let { data, error } = await query(`${BASE_COLS},${NEW_COLS},content,images`);
+    if (missingNewCols(error)) ({ data, error } = await query(`${BASE_COLS},content,images`));
     if (error) throw new Error(error.message);
-    const row = data as PostRow;
+    const row = data as unknown as PostRow;
     return {
       ...toMeta(row),
       content: row.content ?? '',
@@ -173,7 +199,16 @@ export const newsApi = {
     };
 
     onProgress(postId ? 'Đang cập nhật bài viết…' : 'Đang đăng bài viết…');
-    const { error } = await client().from('posts').upsert(row);
+    let { error } = await client()
+      .from('posts')
+      .upsert({ ...row, category: input.category, tags: input.tags, scripture: input.scripture.trim() });
+    if (missingNewCols(error)) {
+      if (input.category === 'tinh-nguyen') {
+        await deleteImages(uploaded.map((u) => u.path));
+        throw new Error('Cần chạy migration 0012 trong Supabase trước khi đăng Tĩnh nguyện.');
+      }
+      ({ error } = await client().from('posts').upsert(row));
+    }
     if (error) {
       await deleteImages(uploaded.map((u) => u.path));
       throw new Error(error.message);

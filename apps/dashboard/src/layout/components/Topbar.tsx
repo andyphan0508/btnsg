@@ -14,6 +14,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/ke-hoach': 'Kế hoạch',
   '/email-bdh': 'Gửi email Ban Điều Hành',
   '/dang-bai': 'Tin tức',
+  '/tinh-nguyen-bai': 'Tĩnh nguyện',
   '/video': 'Video',
   '/khoanh-khac': 'Ảnh – Khoảnh khắc',
   '/chuong-trinh': 'Chương trình thờ phượng',

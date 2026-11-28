@@ -1,6 +1,6 @@
 // Đăng bài Tin tức lên Supabase (bảng posts — supabase/migrations/0009_posts.sql).
 // Ảnh trong bài đã nén sẵn ở trình duyệt, lưu trong kho ảnh (lib/images.ts) ở thư mục posts/<id bài>/.
-// Landing đọc qua /api/library?t=posts. Bài cũ trên Google Drive được nhập một lần bằng importDrivePosts.
+// Landing đọc qua /api/library?t=posts.
 
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { deleteImages, imageUrl, uploadImage } from '../lib/images';
@@ -221,64 +221,6 @@ export const newsApi = {
       throw new Error(error.message);
     }
     return id;
-  },
-
-  /** Nhập một lần bài cũ từ Google Drive (landing /api/feed?src=news). Bài đã có (cùng tiêu đề + ngày) thì bỏ qua. */
-  importDrivePosts: async (
-    onProgress: (message: string) => void,
-  ): Promise<{ imported: number; skipped: number; failed: string[] }> => {
-    const getJson = async (query: string) => {
-      const response = await fetch(`${LANDING_URL}/api/feed?src=news${query}`);
-      if (!response.ok) throw new Error(`Không đọc được bài cũ (HTTP ${response.status})`);
-      return response.json();
-    };
-    const legacy: LegacyPost[] = (await getJson('')).posts ?? [];
-    const have = new Set((await newsApi.fetchPosts()).map((post) => legacyKey(post.title, post.date)));
-    const result = { imported: 0, skipped: 0, failed: [] as string[] };
-
-    for (const [index, item] of legacy.entries()) {
-      if (have.has(legacyKey(item.title, item.date))) {
-        result.skipped += 1;
-        continue;
-      }
-      try {
-        onProgress(`Bài ${index + 1}/${legacy.length}: ${item.title}`);
-        const raw = await getJson(`&post=${encodeURIComponent(item.id)}`);
-        const post: LegacyPost = raw.post ?? raw;
-        const compressed: CompressedImage[] = [];
-        let cover = '';
-        for (const image of post.images ?? []) {
-          const response = await fetch(`https://lh3.googleusercontent.com/d/${image.id}=w1600`);
-          if (!response.ok) throw new Error(`Không tải được ảnh "${image.name}"`);
-          const name = /\.[a-z0-9]+$/i.test(image.name) ? image.name : `${image.name}.jpg`;
-          const done = await compressImage(new File([await response.blob()], name, { type: 'image/jpeg' }));
-          compressed.push(done);
-          if (image.id === post.cover) cover = done.name;
-        }
-        if (!cover) cover = compressed[0]?.name ?? '';
-        await newsApi.savePost(
-          null,
-          {
-            title: item.title,
-            date: item.date ?? post.date ?? '',
-            description: cleanLegacyText(post.description ?? item.description),
-            markdown: cleanLegacyText(post.content),
-            cover,
-            published: true,
-            category: 'tin-tuc',
-            tags: [],
-            scripture: '',
-          },
-          compressed,
-          [],
-          onProgress,
-        );
-        result.imported += 1;
-      } catch {
-        result.failed.push(item.title);
-      }
-    }
-    return result;
   },
 
   deletePost: async (postId: string): Promise<void> => {

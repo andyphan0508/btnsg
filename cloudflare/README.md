@@ -18,7 +18,7 @@ bằng tài khoản banthanhniensaigon@gmail.com, biến build lấy từ `apps/
   (`npx wrangler@4 pages secret put <TÊN> --project-name btnsg-landing`, rồi deploy lại):
   - landing: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (thông báo đẩy),
     `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `IMAGES_BASE_URL`,
-    `VITE_GALLERY_SCRIPT_URL`, `VITE_NEWS_SCRIPT_URL`
+    `VITE_GALLERY_SCRIPT_URL`
   - dashboard: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`
 
 ## Cách hoạt động

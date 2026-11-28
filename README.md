@@ -50,9 +50,8 @@ Các chức năng chính (mỗi màn hình là một thư mục trong `apps/dash
   (đủ 18 tuổi), báo trước 1 năm; lịch sử thay đổi danh sách trực quan.
 - **Email BĐH** — chọn template, điền trường là nội dung tự điền vào template (preview tức thì),
   gửi hàng loạt cho BĐH qua Google Apps Script; quản lý template ngay trên màn hình.
-- **Đăng bài Tin tức** — soạn bài Markdown có preview đúng giao diện landing, ảnh tự nén
-  (~1600px) rồi upload thẳng lên folder Tin Tức trên Google Drive qua Apps Script webhook
-  (`VITE_NEWS_SCRIPT_URL` kèm `?secret=`); hỗ trợ sửa/xoá bài, chọn ảnh bìa, chèn ảnh vào bài.
+- **Tin tức / Tĩnh nguyện** — soạn bài có preview đúng giao diện landing, chuyên mục + thẻ (tag),
+  câu Kinh Thánh cho bài tĩnh nguyện; ảnh tự nén rồi lưu ở kho R2, bài lưu ở Supabase (bảng `posts`).
 - **Tài khoản** (chỉ Quản trị) — duyệt tài khoản mới, phân quyền Quản trị / BĐH.
 - **Website** (chỉ Quản trị) — sửa toàn bộ nội dung landing (chữ từng trang, chủ đề năm, lịch tuần, Ban Điều Hành,
   mục vụ, tiểu ban, liên kết, địa chỉ, ảnh Hero, SEO) với khung xem trước trực tiếp; lưu vào bảng `site_content`,
@@ -130,13 +129,9 @@ Google Apps Script ([Gallery.gs](tools/apps-script/Gallery.gs)) — bỏ thêm �
 web tự cập nhật. Cấu hình `VITE_GALLERY_SCRIPT_URL`; bỏ trống thì hiển thị dữ liệu mẫu.
 Xem [DEPLOY.md](DEPLOY.md) Bước 2b.
 
-**Tin tức (Markdown + Google Drive, kiểu "WordPress mini"):** route `/tin-tuc` là trang
-danh sách bài viết, `/tin-tuc/:id` là trang đọc bài. Mỗi bài viết = **một folder con** trong
-folder "Tin tức" trên Drive, chứa 1 file `.md` (frontmatter `title/date/description/cover`
-+ nội dung Markdown) và các ảnh của bài — ảnh bìa tự nhận (`cover.*` hoặc ảnh đầu tiên),
-ảnh chèn trong bài viết bằng `![Chú thích](tên-ảnh.jpg)`. Dữ liệu qua Apps Script
-([News.gs](tools/apps-script/News.gs)), cấu hình `VITE_NEWS_SCRIPT_URL`; bỏ trống thì hiển
-thị dữ liệu mẫu. Xem [DEPLOY.md](DEPLOY.md) Bước 2c.
+**Tin tức & Tĩnh nguyện:** `/tin-tuc`, `/tinh-nguyen` (danh sách) và `/tin-tuc/:id`, `/tinh-nguyen/:id`
+(trang đọc); `/the/:tag` gom bài viết, bài giảng và ảnh cùng thẻ. Dữ liệu từ Supabase qua `/api/library?t=posts`.
+Xem [DEPLOY.md](DEPLOY.md) Bước 2c.
 
 **Thông báo đẩy (Web Push):** khách vào landing được mời *“Theo dõi Ban Thanh Niên?”*
 (`components/PushPrompt.jsx` — chỉ xin quyền khi người dùng bấm nút, bấm “Để sau” thì 7 ngày

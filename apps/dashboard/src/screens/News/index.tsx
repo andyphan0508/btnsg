@@ -35,8 +35,6 @@ const NewsScreen = () => {
   const [posts, setPosts] = useState<NewsPostMeta[]>([]);
   const [isLoadingPosts, setIsLoadingPosts] = useState<boolean>(true);
   const [postsError, setPostsError] = useState<string | null>(null);
-  const [isImporting, setIsImporting] = useState<boolean>(false);
-  const [importProgress, setImportProgress] = useState<string>('');
 
   // State — form soạn bài kiểu WordPress
   const [draftPostId, setDraftPostId] = useState<string>(() => crypto.randomUUID());
@@ -259,29 +257,6 @@ const NewsScreen = () => {
     }
   };
 
-  const importDrive = async (): Promise<void> => {
-    const confirmed = await confirm({
-      title: 'Nhập bài cũ từ Google Drive',
-      message: 'Sao chép các bài Tin tức cũ trên Google Drive (kèm ảnh) vào website. Bài đã nhập rồi sẽ được bỏ qua, nên bấm lại cũng không bị trùng.',
-      confirmLabel: 'Nhập bài',
-    });
-    if (!confirmed) return;
-    setIsImporting(true);
-    try {
-      const { imported, skipped, failed } = await newsApi.importDrivePosts(setImportProgress);
-      notify(
-        `Đã nhập ${imported} bài, bỏ qua ${skipped} bài đã có.${failed.length ? ` Lỗi: ${failed.join(', ')}.` : ''}`,
-        failed.length ? 'error' : 'ok',
-      );
-    } catch (error) {
-      notify(error instanceof Error ? error.message : String(error), 'error');
-    } finally {
-      setIsImporting(false);
-      setImportProgress('');
-      await loadPosts();
-    }
-  };
-
   const deletePost = async (post: NewsPostMeta): Promise<void> => {
     const confirmed = await confirm({
       title: 'Xóa bài viết',
@@ -458,11 +433,6 @@ const NewsScreen = () => {
             </button>
           ) : (
             <>
-              {LANDING_URL && (
-                <button type="button" className="btn btn-outline" disabled={isImporting} onClick={importDrive}>
-                  {isImporting ? importProgress || 'Đang nhập…' : 'Nhập bài cũ từ Google Drive'}
-                </button>
-              )}
               <button type="button" className="btn btn-primary" onClick={openNewEditor}>
                 <FiPlus /> Viết bài mới
               </button>

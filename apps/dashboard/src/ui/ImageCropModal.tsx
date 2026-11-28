@@ -68,9 +68,9 @@ const ImageCropModal = ({
     const measure = () => {
       const el = stageRef.current;
       if (!el) return;
-      const rect = el.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0) {
-        setStageSize({ w: rect.width, h: rect.height });
+      // clientWidth: vùng trong viền (ảnh định vị theo đó) và không bị co theo hiệu ứng scale lúc mở modal.
+      if (el.clientWidth > 0 && el.clientHeight > 0) {
+        setStageSize({ w: el.clientWidth, h: el.clientHeight });
       }
     };
     measure();

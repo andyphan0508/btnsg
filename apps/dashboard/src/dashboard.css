@@ -1213,7 +1213,7 @@ a:focus-visible, .btn:focus-visible, button:focus-visible, input:focus-visible, 
 .website-hint { font-size: 0.75rem; color: var(--ink-3); line-height: 1.5; margin: 4px 0 0; }
 .website-warn { font-size: 0.75rem; color: var(--red); }
 .website-image { display: flex; flex-direction: column; gap: 8px; }
-.website-image img { max-width: 220px; max-height: 140px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
+.website-image img { align-self: flex-start; max-width: 220px; max-height: 140px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
 .website-items { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
 .website-item { width: 100%; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
 .website-item > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px 8px 14px; cursor: pointer; list-style: none; }

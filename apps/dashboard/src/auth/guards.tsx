@@ -1,4 +1,5 @@
 import { Navigate, Outlet } from 'react-router-dom';
+import { INTERNAL_ENABLED } from '../lib/features';
 import { useAuth } from './AuthContext';
 
 const PendingApproval = () => {
@@ -32,7 +33,7 @@ export const RequireAuth = () => {
 /** Chỉ cho Quản trị viên (admin) đi tiếp. */
 export const RequireAdmin = () => {
   const { isAdmin } = useAuth();
-  if (!isAdmin) return <Navigate to="/" replace />;
+  if (!isAdmin) return <Navigate to={INTERNAL_ENABLED ? "/" : "/tong-quan"} replace />;
   return <Outlet />;
 };
 

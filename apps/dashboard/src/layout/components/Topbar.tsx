@@ -4,6 +4,8 @@ import { useAuth } from '../../auth/AuthContext';
 
 const PAGE_TITLES: Record<string, string> = {
   '/': 'Tổng quan',
+  '/tong-quan': 'Tổng quan',
+  '/lien-he': 'Liên hệ',
   '/thanh-vien': 'Quản lý thành viên & nhân sự',
   '/diem-danh': 'Điểm danh sinh hoạt',
   '/lich-sinh-hoat': 'Lịch sinh hoạt',

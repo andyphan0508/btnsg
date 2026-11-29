@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import type { IconType } from 'react-icons';
 import {
+  FiBarChart2,
   FiBell,
   FiBookOpen,
   FiMusic,
@@ -58,6 +59,8 @@ const WEB_TABS: TabItem[] = [
 ];
 
 const POST_MORE: TabItem[] = [
+  { to: '/tong-quan', label: 'Tổng quan', icon: FiBarChart2 },
+  { to: '/lien-he', label: 'Liên hệ', icon: FiMessageSquare },
   { to: '/tinh-nguyen-bai', label: 'Tĩnh nguyện', icon: FiBookOpen },
   { to: '/video', label: 'Video', icon: FiVideo },
   { to: '/thong-bao-day', label: 'Thông báo đẩy', icon: FiSend },

@@ -10,7 +10,7 @@ import { useDialog } from '../../ui/DialogProvider';
 import FacebookShareModal, { PUBLIC_LANDING_URL } from '../../ui/FacebookShareModal';
 import Modal from '../../ui/Modal';
 import RichTextEditor, { type RichEditorApi } from '../../ui/RichTextEditor';
-import StorageBanner from '../../ui/StorageBanner';
+import StorageBanner, { STORAGE_BLOCKED_TIP, useStorageBlocked } from '../../ui/StorageBanner';
 import { useDirtyGuard } from '../../utils/useDirtyGuard';
 import { compressImage, type CompressedImage } from '../../utils/imageCompress';
 import NewsImagePicker from './components/NewsImagePicker';
@@ -52,6 +52,7 @@ const NewsScreen = () => {
   const [existingImages, setExistingImages] = useState<NewsImage[]>([]);
   const [coverName, setCoverName] = useState<string>('');
   const [isCompressing, setIsCompressing] = useState<boolean>(false);
+  const storageBlocked = useStorageBlocked(posts.length);
 
   // State — lưu / preview / chia sẻ Facebook / chọn ảnh từ Khoảnh khắc
   const [isLoadingEditingPost, setIsLoadingEditingPost] = useState<boolean>(false);
@@ -641,6 +642,8 @@ const NewsScreen = () => {
                       <button
                         type="button"
                         className="btn btn-outline btn-sm"
+                        disabled={storageBlocked}
+                        title={storageBlocked ? STORAGE_BLOCKED_TIP : undefined}
                         onClick={() => coverFileInputRef.current?.click()}
                       >
                         Đổi ảnh
@@ -662,6 +665,8 @@ const NewsScreen = () => {
                     <button
                       type="button"
                       className="btn btn-outline btn-sm"
+                      disabled={storageBlocked}
+                      title={storageBlocked ? STORAGE_BLOCKED_TIP : undefined}
                       onClick={() => coverFileInputRef.current?.click()}
                     >
                       + Tải ảnh bìa
@@ -689,6 +694,7 @@ const NewsScreen = () => {
               </div>
 
               <NewsImagePicker
+                uploadBlocked={storageBlocked}
                 images={images}
                 existingImages={existingImages}
                 coverName={coverName}

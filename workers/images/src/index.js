@@ -6,6 +6,7 @@
  *   PUT    /<key>    upload (chỉ thành viên đã duyệt trên Supabase), có soft limit
  *   DELETE /<key>    xoá ảnh (chỉ thành viên đã duyệt)
  *   GET    /_usage   dung lượng / lượt ghi đã dùng để dashboard hiện cảnh báo
+ *   GET    /_list    liệt kê file (chỉ thành viên đã duyệt) để dọn ảnh không còn dùng
  *   cron (6 giờ/lần) đếm lại dung lượng thật, gửi email khi vượt 80% / 95%
  *
  * Vì sao không thể phát sinh phí (miễn là bucket KHÔNG bật r2.dev / custom domain public
@@ -225,6 +226,36 @@ async function handleDelete(env, key, cors) {
   return json({ ok: true }, 200, cors);
 }
 
+/**
+ * GET /_list?prefix=site/&cursor=… — liệt kê file (key, dung lượng, ngày tải) để dashboard tìm ảnh
+ * không còn dùng ở đâu và xoá cho nhẹ kho. Mỗi trang 1.000 file = 1 lượt ghi Class A → cộng vào bộ đếm.
+ */
+async function handleList(request, env, cors) {
+  const headers = { ...cors, 'Cache-Control': 'no-store' };
+  if (!(await isApproved(request, env))) {
+    return json({ error: 'Cần đăng nhập dashboard bằng tài khoản đã được duyệt.' }, 401, headers);
+  }
+  const params = new URL(request.url).searchParams;
+  const page = await env.BUCKET.list({
+    prefix: params.get('prefix') || undefined,
+    cursor: params.get('cursor') || undefined,
+    limit: 1000,
+  });
+  await updateUsage(env, (u) => {
+    u.writes += 1;
+  });
+  return json(
+    {
+      objects: page.objects
+        .filter((object) => object.key !== USAGE_KEY)
+        .map((object) => ({ key: object.key, size: object.size, uploaded: object.uploaded.toISOString() })),
+      cursor: page.truncated ? page.cursor : null,
+    },
+    200,
+    headers,
+  );
+}
+
 // Workers Free: tối đa 50 subrequest (mỗi lệnh R2 tính 1) mỗi lần chạy → mỗi lần cron chỉ đọc
 // tối đa 35 trang × 1.000 file (chừa chỗ cho bộ đếm, email, ping Supabase), lưu vị trí dở dang vào
 // bộ đếm và lần cron sau đọc tiếp.
@@ -284,6 +315,7 @@ export default {
     if (key === '_usage') {
       return json(summarize(await readUsage(env), env), 200, { ...cors, 'Cache-Control': 'no-store' });
     }
+    if (key === '_list') return handleList(request, env, cors);
     const kind = kindOf(key);
     if (!kind) return json({ error: 'Không tìm thấy' }, 404, cors);
 

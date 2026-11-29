@@ -199,13 +199,36 @@ const WORK_NAV: NavItem[] = [
   },
 ];
 
+const SITE_NAV: NavItem[] = [
+  {
+    to: '/tong-quan',
+    label: 'Tổng quan',
+    icon: (
+      <svg {...ICON_PROPS}>
+        <line x1="18" y1="20" x2="18" y2="10" />
+        <line x1="12" y1="20" x2="12" y2="4" />
+        <line x1="6" y1="20" x2="6" y2="14" />
+      </svg>
+    ),
+  },
+  {
+    to: '/lien-he',
+    label: 'Liên hệ',
+    icon: (
+      <svg {...ICON_PROPS}>
+        <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.2A8.4 8.4 0 1 1 21 11.5z" />
+      </svg>
+    ),
+  },
+];
+
 const ALL_NAV = [...MAIN_NAV, ...WORK_NAV];
 const pick = (paths: string[]) => paths.map((to) => ALL_NAV.find((item) => item.to === to)!);
 
 /** Nhóm "Đăng hàng tuần" và "Thờ phượng" — dùng cho website, luôn hiện. */
 const POST_NAV = pick(['/dang-bai', '/tinh-nguyen-bai', '/video', '/khoanh-khac', '/so-ghi-chep', '/thong-bao-day']);
 const WORSHIP_NAV = pick(['/chuong-trinh']);
-const WEB_PATHS = new Set([...POST_NAV, ...WORSHIP_NAV].map((item) => item.to));
+const WEB_PATHS = new Set([...SITE_NAV, ...POST_NAV, ...WORSHIP_NAV].map((item) => item.to));
 
 /** Tên khớp với tên trang trên website công khai. */
 const PAGES_NAV: NavItem[] = [
@@ -334,6 +357,8 @@ const Sidebar = () => {
             {WORK_NAV.filter((item) => !WEB_PATHS.has(item.to) && (FINANCE_ENABLED || item.to !== '/thu-chi')).map(renderLink)}
           </>
         )}
+        <div className="sidebar-section-label">Website</div>
+        {SITE_NAV.map(renderLink)}
         <div className="sidebar-section-label">Đăng hàng tuần</div>
         {POST_NAV.map(renderLink)}
         <div className="sidebar-section-label">Thờ phượng</div>

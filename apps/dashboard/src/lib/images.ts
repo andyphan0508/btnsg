@@ -4,6 +4,7 @@
 
 import { supabase } from './supabase';
 import { compressImage } from '../utils/imageCompress';
+import type { StoredFile } from './orphans';
 
 export const IMAGES_URL = ((import.meta.env.VITE_IMAGES_URL as string | undefined) ?? '').replace(/\/$/, '');
 export const usesR2 = IMAGES_URL !== '';
@@ -142,4 +143,28 @@ export async function fetchSupabaseExtraBytes(): Promise<number> {
     for (const file of data ?? []) total += Number(file.metadata?.size) || 0;
   }
   return total;
+}
+
+const MAX_LIST_PAGES = 20;
+
+/**
+ * Liệt kê file trong R2 (Worker /_list, 1.000 file/trang, mỗi trang tính 1 lượt ghi Class A).
+ * Dừng sau 20 trang; `truncated` = còn file chưa đọc. Chỉ dùng được khi có R2.
+ */
+export async function listStoredFiles(): Promise<{ files: StoredFile[]; truncated: boolean }> {
+  if (!usesR2) throw new Error('Chưa dùng kho R2.');
+  const authorization = await authHeader();
+  const files: StoredFile[] = [];
+  let cursor: string | null = null;
+  for (let page = 0; page < MAX_LIST_PAGES; page += 1) {
+    const response: Response = await fetch(`${IMAGES_URL}/_list${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`, {
+      headers: { Authorization: authorization },
+    });
+    if (!response.ok) throw await workerError(response);
+    const data = (await response.json()) as { objects: StoredFile[]; cursor: string | null };
+    files.push(...data.objects);
+    cursor = data.cursor;
+    if (!cursor) return { files, truncated: false };
+  }
+  return { files, truncated: true };
 }

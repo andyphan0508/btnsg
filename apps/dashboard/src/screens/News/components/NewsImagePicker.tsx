@@ -8,6 +8,7 @@ type NewsImagePickerProps = {
   existingImages: NewsImage[];
   coverName: string;
   isCompressing: boolean;
+  uploadBlocked?: boolean;
   onPickFiles: (files: FileList) => void;
   onRemoveImage: (name: string) => void;
   onSetCover: (name: string) => void;
@@ -20,6 +21,7 @@ const NewsImagePicker = ({
   existingImages,
   coverName,
   isCompressing,
+  uploadBlocked = false,
   onPickFiles,
   onRemoveImage,
   onSetCover,
@@ -86,7 +88,8 @@ const NewsImagePicker = ({
       <button
         type="button"
         className="btn btn-outline"
-        disabled={isCompressing}
+        disabled={isCompressing || uploadBlocked}
+        title={uploadBlocked ? 'Kho ảnh đã đầy 95% — tạm ngừng tải lên. Xem Tổng quan để dọn bớt.' : undefined}
         onClick={() => fileInputRef.current?.click()}
       >
         {isCompressing ? 'Đang nén ảnh…' : '+ Chọn ảnh (tự nén về ~1600px)'}

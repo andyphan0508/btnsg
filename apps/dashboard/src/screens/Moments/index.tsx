@@ -9,7 +9,7 @@ import { isSupabaseConfigured } from '../../lib/supabase';
 import { fetchSupabaseExtraBytes, usesR2 } from '../../lib/images';
 import { migrateImagesToR2 } from '../../api/imageMigration';
 import { useDialog } from '../../ui/DialogProvider';
-import StorageBanner from '../../ui/StorageBanner';
+import StorageBanner, { STORAGE_BLOCKED_TIP, useStorageBlocked } from '../../ui/StorageBanner';
 import EmptyState from '../../ui/EmptyState';
 import LoadingState from '../../ui/LoadingState';
 import MomentEditModal from './components/MomentEditModal';
@@ -71,6 +71,7 @@ const MomentsScreen = () => {
 
   // 2. Logic thuần
   const isUploading = progress !== null && progress.done < progress.total;
+  const storageBlocked = useStorageBlocked(moments.length);
   const usedBytes = useMemo(
     () => extraBytes + moments.reduce((sum, m) => sum + (m.bytes ?? ESTIMATED_MOMENT_BYTES), 0),
     [moments, extraBytes],
@@ -172,7 +173,7 @@ const MomentsScreen = () => {
 
   const uploadFiles = async (files: File[]): Promise<void> => {
     const images = files.filter(isImageFile);
-    if (images.length === 0 || isUploading) return;
+    if (images.length === 0 || isUploading || storageBlocked) return;
     const chosenProgram = programs.find((p) => p.id === selectedProgramId) ?? null;
     const programTitle = chosenProgram?.title || album.trim();
     const meta = {
@@ -590,9 +591,11 @@ const MomentsScreen = () => {
             <div
               role="button"
               tabIndex={0}
+              aria-disabled={storageBlocked}
+              title={storageBlocked ? STORAGE_BLOCKED_TIP : undefined}
               style={{ ...styles.dropZone, ...(isDragging ? styles.dropZoneActive : null) }}
-              onClick={() => !isUploading && fileInputRef.current?.click()}
-              onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && !isUploading && fileInputRef.current?.click()}
+              onClick={() => !isUploading && !storageBlocked && fileInputRef.current?.click()}
+              onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && !isUploading && !storageBlocked && fileInputRef.current?.click()}
               onDragOver={(e) => {
                 e.preventDefault();
                 setIsDragging(true);

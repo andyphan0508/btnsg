@@ -19,8 +19,8 @@ assert.equal(general.brand, 'BTN');
 assert.equal(general.facebook, '');
 assert.equal(general.mission, 'TẤT CẢ VÌ NGƯỜI CHƯA ĐƯỢC CỨU');
 assert.deepEqual(merged.board, [
-  { name: 'A', role: '', duties: ['x', 'y'] },
-  { name: '', role: '', duties: [] },
+  { name: 'A', role: '', duties: ['x', 'y'], photo: '' },
+  { name: '', role: '', duties: [], photo: '' },
 ]);
 assert.deepEqual(merged.links, SITE_SECTIONS.find((s) => s.key === 'links')!.defaults);
 assert.deepEqual(merged.stats, []);

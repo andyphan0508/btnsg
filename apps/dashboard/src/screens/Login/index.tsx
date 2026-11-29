@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Navigate } from 'react-router-dom';
+import { INTERNAL_ENABLED } from '../../lib/features';
 import logoImg from '../../assets/logobtnsg.jpg';
 import { useAuth } from '../../auth/AuthContext';
 
@@ -17,7 +18,7 @@ const LoginScreen = () => {
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
   if (loading) return null;
-  if (isDemo || isAuthenticated) return <Navigate to="/" replace />;
+  if (isDemo || isAuthenticated) return <Navigate to={INTERNAL_ENABLED ? "/" : "/tong-quan"} replace />;
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();

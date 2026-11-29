@@ -2696,6 +2696,102 @@ a.chip:hover {
   resize: vertical;
 }
 
+/* Hội thoại 2 chiều trong panel Kết nối */
+.fab-badge {
+  position: absolute;
+  top: 0.15rem;
+  right: 0.15rem;
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 50%;
+  background: #ff4d4f;
+  border: 2px solid var(--bg);
+}
+
+.fab-thread {
+  display: grid;
+  gap: 0.6rem;
+  margin-bottom: 0.9rem;
+}
+
+.fab-saved {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.75rem;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: var(--text-3);
+  overflow-wrap: anywhere;
+}
+
+.fab-saved button {
+  color: var(--accent);
+  text-decoration: underline;
+  font: inherit;
+  padding: 0;
+}
+
+.fab-msgs {
+  display: grid;
+  gap: 0.5rem;
+  max-height: 16rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.25rem;
+}
+
+.fab-msg {
+  max-width: 85%;
+  padding: 0.55rem 0.8rem;
+  border-radius: var(--r-md);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.fab-msg p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.fab-msg time,
+.fab-msg-who {
+  display: block;
+  font-size: 0.7rem;
+  opacity: 0.75;
+}
+
+.fab-msg time {
+  margin-top: 0.2rem;
+}
+
+.fab-msg-who {
+  font-weight: 600;
+  margin-bottom: 0.15rem;
+}
+
+.fab-msg.is-visitor {
+  justify-self: end;
+  background: var(--accent-btn);
+  color: var(--ink-on-sun);
+  border-bottom-right-radius: 4px;
+}
+
+.fab-msg.is-admin {
+  justify-self: start;
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--line-2);
+  border-bottom-left-radius: 4px;
+}
+
+.fab-note {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: var(--text-3);
+}
+
 .fab-submit {
   width: 100%;
   justify-content: space-between;

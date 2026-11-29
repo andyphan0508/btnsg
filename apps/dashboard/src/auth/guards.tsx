@@ -1,3 +1,4 @@
+import LoadingState from '../ui/LoadingState';
 import { Navigate, Outlet } from 'react-router-dom';
 import { INTERNAL_ENABLED } from '../lib/features';
 import { useAuth } from './AuthContext';
@@ -24,7 +25,7 @@ const PendingApproval = () => {
 export const RequireAuth = () => {
   const { loading, isAuthenticated, profile } = useAuth();
 
-  if (loading) return null;
+  if (loading) return <LoadingState label="Đang kiểm tra đăng nhập…" />;
   if (!isAuthenticated) return <Navigate to="/dang-nhap" replace />;
   if (!profile?.approved) return <PendingApproval />;
   return <Outlet />;

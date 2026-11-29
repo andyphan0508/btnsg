@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchStorageUsage, usesR2, type StorageUsage } from '../../lib/images';
 import { supabase } from '../../lib/supabase';
@@ -16,44 +16,86 @@ const MB = 1024 * 1024;
 const GB = 1024 * MB;
 const DB_LIMIT = 500 * MB;
 const SUPABASE_STORAGE_LIMIT = GB;
+/** Cùng ngưỡng với Worker R2: cảnh báo 80%, dừng tải lên 95%. Supabase dùng chung mốc để dễ đọc. */
+const WARN = 0.8;
+const STOP = 0.95;
 
-const fmt = (bytes: number) => (bytes >= GB ? `${(bytes / GB).toFixed(2)} GB` : `${(bytes / MB).toFixed(1)} MB`);
+const fmt = (bytes: number) =>
+  bytes >= GB ? `${(bytes / GB).toLocaleString('vi-VN', { maximumFractionDigits: 2 })} GB` : `${(bytes / MB).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} MB`;
 const num = (n: number) => n.toLocaleString('vi-VN');
+const pct = (ratio: number) =>
+  `${(ratio * 100).toLocaleString('vi-VN', { maximumFractionDigits: ratio < 0.1 ? 1 : 0 })}%`;
 
-type Status = { label: string; badge: string };
-const statusOf = (usage: StorageUsage): Status => {
-  if (usage.bytes >= usage.blockBytes || usage.writes >= usage.writeBlock) return { label: 'Đã chặn tải lên', badge: 'badge-red' };
-  if (usage.bytes >= usage.warnBytes || usage.writes >= usage.writeLimit * 0.8) return { label: 'Sắp đầy', badge: 'badge-amber' };
-  return { label: 'Bình thường', badge: 'badge-green' };
+type Level = 'ok' | 'warn' | 'stop';
+const levelOf = (ratio: number): Level => (ratio >= STOP ? 'stop' : ratio >= WARN ? 'warn' : 'ok');
+const worst = (levels: Level[]): Level => (levels.includes('stop') ? 'stop' : levels.includes('warn') ? 'warn' : 'ok');
+const BADGE: Record<Level, { label: string; className: string }> = {
+  ok: { label: 'Bình thường', className: 'badge-green' },
+  warn: { label: 'Sắp đầy', className: 'badge-amber' },
+  stop: { label: 'Đã chặn tải lên', className: 'badge-red' },
 };
 
-const Meter = ({ used, limit }: { used: number; limit: number }) => (
-  <progress max={100} value={Math.min(100, (used / limit) * 100)} style={{ width: '100%', height: 10 }} />
-);
+/** Vòng đo dung lượng R2: vùng xanh / vàng (80%) / đỏ (95%), vạch đỏ ở mốc dừng. */
+const Gauge = ({ ratio, caption }: { ratio: number; caption: string }) => {
+  const shown = Math.min(100, Math.max(ratio * 100, 1.2)); // luôn thấy một vệt dù mới dùng 0,1%
+  const ring = { cx: 80, cy: 80, r: 64, fill: 'none', pathLength: 100, transform: 'rotate(-90 80 80)' };
+  return (
+    <svg className="stx-gauge" viewBox="0 0 160 160" role="img" aria-label={`Đã dùng ${pct(ratio)}, ${caption}; tải lên tự dừng ở 95%`}>
+      <circle {...ring} className="stx-zone-ok" strokeWidth={14} />
+      <circle {...ring} className="stx-zone-warn" strokeWidth={14} strokeDasharray="15 85" strokeDashoffset={-80} />
+      <circle {...ring} className="stx-zone-stop" strokeWidth={14} strokeDasharray="5 95" strokeDashoffset={-95} />
+      <circle {...ring} className="stx-gauge-fill" strokeWidth={6} strokeDasharray={`${shown} ${100 - shown}`} strokeLinecap="round" />
+      <line x1="80" y1="9" x2="80" y2="25" className="stx-gauge-stop" strokeWidth={2.5} transform="rotate(342 80 80)" />
+      <text x="80" y="78" textAnchor="middle" className="stx-gauge-value">{pct(ratio)}</text>
+      <text x="80" y="98" textAnchor="middle" className="stx-gauge-caption">{caption}</text>
+    </svg>
+  );
+};
 
-const Row = ({ label, value }: { label: string; value: string }) => (
-  <div className="stats-row">
-    <span className="cell-muted">{label}</span>
-    <b>{value}</b>
-  </div>
-);
+/** Thanh hạn mức có vùng ngưỡng (bullet chart): mốc dừng luôn nhìn thấy kể cả khi mới dùng rất ít. */
+const Quota = ({ label, used, limit }: { label: string; used: number; limit: number }) => {
+  const ratio = used / limit;
+  return (
+    <div className="stx-quota">
+      <div className="stx-quota-top">
+        <span>{label}</span>
+        <b>
+          {fmt(used)} / {fmt(limit)}
+        </b>
+      </div>
+      <div className="stx-bullet" role="img" aria-label={`${label}: ${pct(ratio)} của ${fmt(limit)}`}>
+        <span className="stx-bullet-fill" style={{ width: `${Math.min(100, ratio * 100)}%` }} />
+        <span className="stx-bullet-stop" />
+      </div>
+    </div>
+  );
+};
 
-const Tile = ({ value, label, hint, to }: { value: number; label: string; hint?: string; to?: string }) => {
+const Stat = ({ value, label, hint, to }: { value: number; label: string; hint?: string; to?: string }) => {
   const body = (
     <>
-      <div className="stat-tile-value">{num(value)}</div>
-      <div className="stat-tile-label">{label}</div>
-      {hint && <div className="stat-tile-hint">{hint}</div>}
+      <strong>{num(value)}</strong>
+      <span>{label}</span>
+      {hint && <em>{hint}</em>}
     </>
   );
   return to ? (
-    <Link to={to} className="card stat-tile card-hover">
+    <Link to={to} className="stx-stat">
       {body}
     </Link>
   ) : (
-    <div className="card stat-tile">{body}</div>
+    <div className="stx-stat">{body}</div>
   );
 };
+
+const Card = ({ title, aside, className = '', children }: { title: string; aside?: ReactNode; className?: string; children: ReactNode }) => (
+  <section className={`card stx-card ${className}`}>
+    <h3 className="stx-card-title">
+      {title} {aside}
+    </h3>
+    {children}
+  </section>
+);
 
 const StatsScreen = () => {
   const [r2, setR2] = useState<StorageUsage | null>(null);
@@ -87,13 +129,33 @@ const StatsScreen = () => {
 
   const c = admin?.counts;
   const storageTotal = admin ? Object.values(admin.storage).reduce((sum, b) => sum + b.bytes, 0) : 0;
+  const oldCopies = admin?.storage.moments?.objects ?? 0;
+
+  const r2Level: Level | null = r2
+    ? r2.bytes >= r2.blockBytes || r2.writes >= r2.writeBlock
+      ? 'stop'
+      : levelOf(Math.max(r2.bytes / r2.limitBytes, r2.writes / r2.writeLimit))
+    : null;
+  const supabaseLevel: Level | null = admin
+    ? worst([levelOf(admin.db_bytes / DB_LIMIT), levelOf(storageTotal / SUPABASE_STORAGE_LIMIT)])
+    : null;
+  const overall = worst([r2Level, supabaseLevel].filter((l): l is Level => l !== null));
+  const drafts = c ? c.news_draft + c.devotion_draft : 0;
+
+  const healthText: Record<Level, [string, string]> = {
+    ok: ['Mọi hạn mức đều an toàn', 'Không có khoản nào gần mức tính phí.'],
+    warn: ['Có hạn mức sắp đầy', 'Nên dọn bớt ảnh cũ trước khi chạm mốc 95%.'],
+    stop: ['Kho ảnh đã tạm ngừng nhận ảnh mới', 'Dọn ảnh không còn dùng bên dưới để mở lại tải lên.'],
+  };
 
   return (
-    <>
+    <div className="stx">
       <div className="page-head">
         <div>
           <h2>Tổng quan</h2>
-          <div className="page-sub">Dung lượng, số bài và tương tác của website.</div>
+          <div className="page-sub">
+            {r2?.measuredAt ? `Kho ảnh đếm lại lúc ${new Date(r2.measuredAt).toLocaleString('vi-VN')}` : 'Dung lượng, số bài và tương tác của website.'}
+          </div>
         </div>
         <button type="button" className="btn btn-outline" onClick={load} disabled={loading}>
           {loading ? 'Đang tải…' : 'Làm mới'}
@@ -103,86 +165,146 @@ const StatsScreen = () => {
       {loading && !r2 && !admin && <LoadingState />}
       {error && <div className="form-error">{error}</div>}
 
-      <div className="stats-grid">
+      {(r2 || admin) && (
+        <div className={`stx-health is-${overall}`} role={overall === 'ok' ? undefined : 'alert'}>
+          <div className="stx-health-msg">
+            <span className="stx-health-dot" aria-hidden="true">
+              {overall === 'ok' ? (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M20 6 9 17l-5-5" /></svg>
+              ) : (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M12 8v5M12 17h.01" /></svg>
+              )}
+            </span>
+            <div>
+              <b>{healthText[overall][0]}</b>
+              <span>{healthText[overall][1]}</span>
+            </div>
+          </div>
+          <div className="stx-todo">
+            {c && (
+              <Link to="/lien-he" className={`stx-chip${c.contact_unread > 0 ? ' is-hot' : ''}`}>
+                <b>{num(c.contact_unread)}</b> tin nhắn chưa đọc
+              </Link>
+            )}
+            {drafts > 0 && (
+              <Link to={c && c.news_draft > 0 ? '/dang-bai' : '/tinh-nguyen-bai'} className="stx-chip">
+                <b>{num(drafts)}</b> bài nháp
+              </Link>
+            )}
+            {usesR2 && (
+              <a href="#don-kho" className="stx-chip">
+                Quét ảnh thừa
+              </a>
+            )}
+          </div>
+        </div>
+      )}
+
+      <div className="stx-bento">
         {usesR2 && (
-          <div className="card">
-            <div className="card-title">Kho ảnh Cloudflare R2</div>
+          <Card
+            title="Kho ảnh Cloudflare R2"
+            className="stx-span-4"
+            aside={r2Level && <span className={`badge ${BADGE[r2Level].className}`}>{BADGE[r2Level].label}</span>}
+          >
             {r2 ? (
               <>
-                <span className={`badge ${statusOf(r2).badge}`}>{statusOf(r2).label}</span>
-                <Meter used={r2.bytes} limit={r2.limitBytes} />
-                <Row label="Đã dùng" value={`${fmt(r2.bytes)} / ${fmt(r2.limitBytes)}`} />
-                <Row label="Còn trống" value={fmt(Math.max(0, r2.limitBytes - r2.bytes))} />
-                <Row label="Số file" value={num(r2.objects)} />
-                <Row label="Lượt ghi tháng này" value={`${num(r2.writes)} / ${num(r2.writeLimit)}`} />
-                {r2.measuredAt && <Row label="Đếm lại lúc" value={new Date(r2.measuredAt).toLocaleString('vi-VN')} />}
-                <p className="cell-muted">
-                  Tải lên tự dừng ở 95% để không bao giờ vượt gói miễn phí (không tính tiền vào thẻ).
-                </p>
+                <div className="stx-gauge-row">
+                  <Gauge ratio={r2.bytes / r2.limitBytes} caption={`${fmt(r2.bytes)} / ${fmt(r2.limitBytes)}`} />
+                  <dl className="stx-kv">
+                    <dt>Còn trống</dt>
+                    <dd>{fmt(Math.max(0, r2.limitBytes - r2.bytes))}</dd>
+                    <dt>Số file</dt>
+                    <dd>{num(r2.objects)}</dd>
+                    <dt>Lượt ghi tháng này</dt>
+                    <dd>
+                      {num(r2.writes)} / {num(r2.writeLimit)}
+                    </dd>
+                    <dt>Tự dừng tải lên ở</dt>
+                    <dd>
+                      {fmt(r2.blockBytes)} (95%)
+                    </dd>
+                  </dl>
+                </div>
+                <p className="cell-muted">Vạch đỏ là mốc 95%: tới đó kho ngừng nhận ảnh, nên không bao giờ tính tiền vào thẻ.</p>
               </>
             ) : (
               <p className="cell-muted">Không đọc được số liệu từ kho ảnh.</p>
             )}
-          </div>
+          </Card>
         )}
 
-        <div className="card">
-          <div className="card-title">Supabase (gói Free)</div>
+        <Card
+          title="Supabase · gói Free"
+          className={usesR2 ? 'stx-span-2' : 'stx-span-6'}
+          aside={supabaseLevel && supabaseLevel !== 'ok' && <span className={`badge ${BADGE[supabaseLevel].className}`}>{BADGE[supabaseLevel].label}</span>}
+        >
           {admin ? (
             <>
-              <Row label="Cơ sở dữ liệu" value={`${fmt(admin.db_bytes)} / ${fmt(DB_LIMIT)}`} />
-              <Meter used={admin.db_bytes} limit={DB_LIMIT} />
-              <Row label="Storage" value={`${fmt(storageTotal)} / ${fmt(SUPABASE_STORAGE_LIMIT)}`} />
-              <Meter used={storageTotal} limit={SUPABASE_STORAGE_LIMIT} />
-              {Object.entries(admin.storage).map(([bucket, b]) => (
-                <Row key={bucket} label={`· ${bucket}`} value={`${fmt(b.bytes)} (${num(b.objects)} file)`} />
-              ))}
-              <p className="cell-muted">
-                Bucket <code>moments</code> có thể còn bản ảnh cũ từ trước khi chuyển sang R2; ảnh đang dùng nằm ở R2.
-              </p>
+              <Quota label="Cơ sở dữ liệu" used={admin.db_bytes} limit={DB_LIMIT} />
+              <Quota label="Storage" used={storageTotal} limit={SUPABASE_STORAGE_LIMIT} />
+              {oldCopies > 0 && <p className="cell-muted">Storage còn {num(oldCopies)} ảnh cũ từ trước khi chuyển sang R2.</p>}
             </>
           ) : needsMigration ? (
             <p className="cell-muted">Chạy migration 0013 trong Supabase SQL Editor để xem số liệu Supabase.</p>
           ) : (
             <p className="cell-muted">Không đọc được số liệu Supabase.</p>
           )}
-        </div>
+        </Card>
 
-        <div className="card">
-          <div className="card-title">Chưa đo được tại đây</div>
-          <p className="cell-muted">
-            Băng thông (egress) và số request cần API token quản trị nên dashboard không đọc được — xem trực tiếp:
-          </p>
-          <p>
-            <a href="https://supabase.com/dashboard/project/_/usage" target="_blank" rel="noopener noreferrer">Supabase · Usage</a>
-            <br />
-            <a href="https://dash.cloudflare.com/?to=/:account/r2/overview" target="_blank" rel="noopener noreferrer">Cloudflare · R2 Overview</a>
-          </p>
-        </div>
+        {c && (
+          <>
+            <Card title="Nội dung trên web" className="stx-span-4">
+              <div className="stx-stats">
+                <Stat value={c.news_published} label="Tin tức" hint={c.news_draft > 0 ? `${num(c.news_draft)} nháp` : undefined} to="/dang-bai" />
+                <Stat value={c.devotion_published} label="Tĩnh nguyện" hint={c.devotion_draft > 0 ? `${num(c.devotion_draft)} nháp` : undefined} to="/tinh-nguyen-bai" />
+                <Stat value={c.sermons} label="Bài giảng" to="/so-ghi-chep" />
+                <Stat value={c.moments} label="Khoảnh khắc" to="/khoanh-khac" />
+                <Stat value={c.push_subscribers} label="Máy nhận thông báo" />
+                <Stat value={c.push_sent} label="Thông báo đã gửi" to="/thong-bao-day" />
+              </div>
+            </Card>
+
+            <Card title="Liên hệ" className={`stx-span-2${c.contact_unread > 0 ? ' stx-hot' : ''}`}>
+              {c.contact_threads === 0 ? (
+                <div className="stx-inbox">
+                  <span className="stx-big">0</span>
+                  <span className="cell-muted">Chưa có tin nhắn nào. Khi khách nhắn qua nút “Kết nối” trên web, cuộc trò chuyện hiện ở đây.</span>
+                </div>
+              ) : (
+                <div className="stx-inbox">
+                  <span className="stx-big">{num(c.contact_unread)}</span>
+                  <span className="cell-muted">
+                    cuộc chưa đọc · {num(c.contact_open)} chưa xong · {num(c.contact_messages)} tin khách gửi · {num(c.contact_replies)} câu trả lời
+                  </span>
+                </div>
+              )}
+              <Link to="/lien-he" className={`btn ${c.contact_unread > 0 ? 'btn-primary' : 'btn-outline'} btn-sm stx-inbox-btn`}>
+                Mở hộp thư
+              </Link>
+            </Card>
+          </>
+        )}
+
+        {usesR2 && (
+          <div className="stx-span-6" id="don-kho">
+            <OrphanCleanup onDeleted={load} />
+          </div>
+        )}
       </div>
 
-      {c && (
-        <>
-          <h3 className="stats-h">Nội dung</h3>
-          <div className="stats-grid stats-tiles">
-            <Tile value={c.news_published} label="Tin tức đã đăng" hint={`${num(c.news_draft)} nháp`} to="/dang-bai" />
-            <Tile value={c.devotion_published} label="Tĩnh nguyện đã đăng" hint={`${num(c.devotion_draft)} nháp`} to="/tinh-nguyen-bai" />
-            <Tile value={c.sermons} label="Bài giảng" to="/so-ghi-chep" />
-            <Tile value={c.moments} label="Khoảnh khắc" to="/khoanh-khac" />
-            <Tile value={c.push_subscribers} label="Người nhận thông báo đẩy" />
-            <Tile value={c.push_sent} label="Thông báo đã gửi" to="/thong-bao-day" />
-          </div>
-          <h3 className="stats-h">Tương tác</h3>
-          <div className="stats-grid stats-tiles">
-            <Tile value={c.contact_messages} label="Tin nhắn liên hệ (khách gửi)" hint={`${num(c.contact_threads)} cuộc trò chuyện`} to="/lien-he" />
-            <Tile value={c.contact_unread} label="Cuộc chưa đọc" hint={`${num(c.contact_open)} chưa xong`} to="/lien-he" />
-            <Tile value={c.contact_replies} label="Câu trả lời đã gửi" />
-          </div>
-        </>
-      )}
-
-      {usesR2 && <OrphanCleanup onDeleted={load} />}
-    </>
+      <p className="cell-muted stx-foot">
+        Băng thông và số lượt truy cập không đọc được từ đây — xem ở{' '}
+        <a href="https://supabase.com/dashboard/project/_/usage" target="_blank" rel="noopener noreferrer">
+          Supabase · Usage
+        </a>{' '}
+        và{' '}
+        <a href="https://dash.cloudflare.com/?to=/:account/r2/overview" target="_blank" rel="noopener noreferrer">
+          Cloudflare · R2
+        </a>
+        .
+      </p>
+    </div>
   );
 };
 

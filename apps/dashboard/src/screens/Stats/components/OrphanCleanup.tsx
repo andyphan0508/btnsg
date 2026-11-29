@@ -91,18 +91,21 @@ const OrphanCleanup = ({ onDeleted }: Props) => {
     });
 
   return (
-    <div className="card">
-      <div className="card-title">Dọn kho ảnh</div>
-      <p className="cell-muted">
-        Tìm ảnh và audio nằm trong kho R2 nhưng không còn bài, trang web, khoảnh khắc hay bài giảng nào dùng. File tải lên trong
-        24 giờ gần đây luôn được giữ lại.
-      </p>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', margin: '10px 0' }}>
-        <button type="button" className="btn btn-outline" disabled={busy !== null} onClick={scan}>
-          {busy === 'scan' ? 'Đang quét…' : 'Quét ảnh không còn dùng'}
+    <div className="card stx-card">
+      <div className="stx-clean-head">
+        <div>
+          <h3 className="stx-card-title">Dọn kho ảnh</h3>
+          <p className="cell-muted">
+            Tìm ảnh và audio không còn bài, trang web, khoảnh khắc hay bài giảng nào dùng (ví dụ ảnh đã thay), xoá để lấy lại
+            dung lượng. File tải lên trong 24 giờ gần đây luôn được giữ lại.
+          </p>
+        </div>
+        <button type="button" className={`btn ${orphans ? 'btn-outline' : 'btn-primary'}`} disabled={busy !== null} onClick={scan}>
+          {busy === 'scan' ? 'Đang quét…' : orphans ? 'Quét lại' : 'Quét ảnh không còn dùng'}
         </button>
-        {orphans && orphans.length > 0 && (
-          <>
+      </div>
+      {orphans && orphans.length > 0 && (
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
             <label className="cell-muted">
               <input
                 type="checkbox"
@@ -114,9 +117,8 @@ const OrphanCleanup = ({ onDeleted }: Props) => {
             <button type="button" className="btn btn-danger" disabled={busy !== null || selected.size === 0} onClick={remove}>
               {busy === 'delete' ? 'Đang xoá…' : `Xoá ${selected.size} file (${formatBytes(picked)})`}
             </button>
-          </>
-        )}
-      </div>
+        </div>
+      )}
       {error && <div className="form-error">{error}</div>}
       {orphans && (
         <div className="cell-muted">

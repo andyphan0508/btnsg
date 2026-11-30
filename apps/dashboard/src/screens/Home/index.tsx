@@ -38,7 +38,8 @@ const ACTIONS: { label: string; to: string; icon: IconType; compose?: boolean }[
   { label: 'Gửi thông báo', to: '/thong-bao-day', icon: FiSend },
 ];
 
-const pct = (ratio: number) => `${Math.round(ratio * 100)}%`;
+const pct = (ratio: number) =>
+  `${(ratio * 100).toLocaleString('vi-VN', { maximumFractionDigits: ratio < 0.1 ? 1 : 0 })}%`;
 const health = (ratio: number) => (ratio >= 0.95 ? 'đầy' : ratio >= 0.8 ? 'sắp đầy' : 'ổn');
 
 const Todo = ({ to, n, children, hot }: { to: string; n: ReactNode; children: ReactNode; hot?: boolean }) => (
@@ -99,13 +100,13 @@ const HomeScreen = () => {
   const drafts = c ? c.news_draft + c.devotion_draft : 0;
   const sundayLabel = `CN ${pad(sunday.getDate())}/${pad(sunday.getMonth() + 1)}`;
   const program = snap?.program;
-  const firstName = isDemo ? undefined : profile?.fullName?.trim().split(/\s+/).pop();
+  const name = isDemo ? undefined : profile?.fullName?.trim();
 
   return (
     <div className="home">
       <div className="page-head">
         <div>
-          <h2>{firstName ? `Chào ${firstName}` : 'Bắt đầu'}</h2>
+          <h2>{name ? `Chào ${name}` : 'Bắt đầu'}</h2>
           <p className="page-sub">Việc đang chờ và các nút đăng nhanh. Mọi mục khác nằm trong menu.</p>
         </div>
       </div>

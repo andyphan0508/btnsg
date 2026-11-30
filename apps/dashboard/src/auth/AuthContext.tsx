@@ -28,8 +28,39 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+/** Hồ sơ chờ duyệt — khi trigger tạo profile chưa chạy xong. */
+const pendingProfile = (userId: string, email: string): Profile => ({
+  id: userId,
+  email,
+  fullName: email,
+  role: 'bdh',
+  approved: false,
+  createdAt: new Date().toISOString(),
+  updatedAt: new Date().toISOString(),
+});
+
+// Lưu hồ sơ của lần đăng nhập trước để lần sau mở dashboard hiện ngay (chỉ dùng cho giao diện;
+// dữ liệu vẫn do RLS ở Supabase bảo vệ). Đăng xuất là xoá.
+const PROFILE_CACHE_KEY = 'btnsg-profile';
+const readCachedProfile = (): Profile | null => {
+  try {
+    return JSON.parse(localStorage.getItem(PROFILE_CACHE_KEY) ?? 'null') as Profile | null;
+  } catch {
+    return null;
+  }
+};
+const writeCachedProfile = (value: Profile | null) => {
+  try {
+    if (value) localStorage.setItem(PROFILE_CACHE_KEY, JSON.stringify(value));
+    else localStorage.removeItem(PROFILE_CACHE_KEY);
+  } catch {
+    /* không lưu được thì lần sau chờ tải như cũ */
+  }
+};
+
 const fetchProfile = async (userId: string, email: string): Promise<Profile> => {
-  const { data } = await supabase!.from('profiles').select('*').eq('id', userId).maybeSingle();
+  const { data, error } = await supabase!.from('profiles').select('*').eq('id', userId).maybeSingle();
+  if (error) throw error;
   if (data) {
     return {
       id: data.id,
@@ -42,15 +73,7 @@ const fetchProfile = async (userId: string, email: string): Promise<Profile> => 
     };
   }
   // Trigger tạo profile có thể chưa chạy xong — trả về hồ sơ chờ duyệt.
-  return {
-    id: userId,
-    email,
-    fullName: email,
-    role: 'bdh',
-    approved: false,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  };
+  return pendingProfile(userId, email);
 };
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
@@ -59,32 +82,37 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) return;
-
+    const client = supabase;
     let cancelled = false;
+    let loadedFor: string | null = null;
 
-    const syncFromSession = async () => {
-      const { data } = await supabase!.auth.getSession();
-      const session = data.session;
-      if (cancelled) return;
-      if (session?.user) {
-        const loaded = await fetchProfile(session.user.id, session.user.email ?? '');
-        if (!cancelled) setProfile(loaded);
-      } else {
+    // Chỉ nghe onAuthStateChange: nó phát INITIAL_SESSION ngay khi khôi phục xong phiên (kể cả làm mới token),
+    // nên không cần gọi getSession riêng — trước đây hồ sơ bị tải 2–5 lần mỗi lần mở trang.
+    const { data: subscription } = client.auth.onAuthStateChange((_event, session) => {
+      if (!session?.user) {
+        loadedFor = null;
+        writeCachedProfile(null);
         setProfile(null);
+        setLoading(false);
+        return;
       }
-      setLoading(false);
-    };
-
-    syncFromSession();
-
-    const { data: subscription } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (session?.user) {
-        fetchProfile(session.user.id, session.user.email ?? '').then((loaded) => {
-          if (!cancelled) setProfile(loaded);
-        });
-      } else {
-        setProfile(null);
+      const { id, email } = session.user;
+      // Có hồ sơ lưu từ lần trước của đúng người này → hiện dashboard ngay, cập nhật lại ở nền.
+      const cached = readCachedProfile();
+      if (cached?.id === id) {
+        setProfile(cached);
+        setLoading(false);
       }
+      if (loadedFor === id) return; // TOKEN_REFRESHED… cùng người: không tải lại hồ sơ
+      loadedFor = id;
+      // Không gọi Supabase trực tiếp trong callback (giữ khoá auth) — đẩy sang lượt sau.
+      window.setTimeout(async () => {
+        const loaded = await fetchProfile(id, email ?? '').catch(() => cached ?? pendingProfile(id, email ?? ''));
+        if (cancelled) return;
+        writeCachedProfile(loaded);
+        setProfile(loaded);
+        setLoading(false);
+      }, 0);
     });
 
     return () => {
@@ -114,6 +142,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const signOut = async (): Promise<void> => {
     if (!supabase) return;
     await supabase.auth.signOut();
+    writeCachedProfile(null);
     setProfile(null);
   };
 
@@ -121,7 +150,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     if (!supabase) return;
     const { data } = await supabase.auth.getSession();
     if (data.session?.user) {
-      setProfile(await fetchProfile(data.session.user.id, data.session.user.email ?? ''));
+      const loaded = await fetchProfile(data.session.user.id, data.session.user.email ?? '');
+      writeCachedProfile(loaded);
+      setProfile(loaded);
     }
   };
 

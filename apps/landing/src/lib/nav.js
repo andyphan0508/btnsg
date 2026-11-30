@@ -48,3 +48,19 @@ export function groupNav(items) {
   }
   return entries;
 }
+
+/**
+ * Thay mục "/sinh-hoat" bằng nhóm "Hoạt động" (hoặc `group` đã đặt cho mục đó): "Lịch sinh hoạt" + từng hoạt động.
+ * activities: [{ path, what, desc? }]. Không có hoạt động nào → giữ nguyên.
+ */
+export function expandActivities(items, activities) {
+  if (!activities.length) return items;
+  return items.flatMap((item) => {
+    if (item.to !== "/sinh-hoat") return [item];
+    const group = String(item.group || "").trim() || "Hoạt động";
+    return [
+      { ...item, label: "Lịch sinh hoạt", group },
+      ...activities.map((a) => ({ to: a.path, label: a.what, desc: a.desc, group })),
+    ];
+  });
+}

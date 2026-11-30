@@ -119,6 +119,8 @@ const cardImageFields = () => [
   field('tag', 'Hoặc lấy ảnh Khoảnh khắc có tag', 'tag', { hint: 'Ảnh mới nhất mang tag này sẽ hiện trên thẻ.' }),
 ];
 const withCardImage = (items: SiteRecord[]) => items.map((item) => ({ ...item, image: '', tag: '' }));
+const withActivityDetail = (items: SiteRecord[]) =>
+  withCardImage(items).map((item) => ({ ...item, slug: '', place: '', leader: '', detail: '' }));
 const photoTagField = () =>
   field('photoTag', 'Dải ảnh cuối trang: chỉ lấy ảnh có tag', 'tag', { hint: 'Để trống = ảnh bất kỳ trong thư viện.' });
 
@@ -484,10 +486,16 @@ export const SITE_PAGES: SitePage[] = [
           field('main', 'Là buổi nhóm chính', 'checkbox'),
           icon(),
           field('tone', 'Màu thẻ', 'select', { options: SITE_TONE_OPTIONS }),
-          field('link', 'Trang đích khi nhấn vào (vd: /sinh-hoat, /bai-giang)'),
+          field('link', 'Trang liên quan (nút trên trang chi tiết, vd: /bai-giang)'),
+          field('slug', 'Đường dẫn trang chi tiết', 'text', {
+            hint: 'Để trống = tự tạo từ tên hoạt động (VD "Học Kinh Thánh" → /sinh-hoat/hoc-kinh-thanh).',
+          }),
+          field('place', 'Địa điểm'),
+          field('leader', 'Người phụ trách / liên hệ'),
+          field('detail', 'Giới thiệu chi tiết (trang riêng của hoạt động)', 'rich'),
           ...cardImageFields(),
         ],
-        defaults: withCardImage([
+        defaults: withActivityDetail([
           {
             day: 'Chúa Nhật',
             time: '14:30',
@@ -892,6 +900,33 @@ const isRecord = (value: unknown): value is SiteRecord =>
 const SAFE_URL = /^(https?:\/\/|mailto:|tel:)/i;
 
 /** Tag ảnh: NFC (tiếng Việt gõ trên iPhone và Windows có thể khác dạng mã) + bỏ khoảng trắng thừa. */
+/** "Học Kinh Thánh" → "hoc-kinh-thanh" (bỏ dấu tiếng Việt, đ → d, chỉ a-z 0-9 và gạch nối). */
+export const slugify = (value: unknown): string =>
+  String(value ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 80);
+
+/**
+ * Đường dẫn trang chi tiết của từng buổi trong lịch tuần (/sinh-hoat/<slug>): dùng ô `slug` nếu có, không thì
+ * tạo từ tên hoạt động; trùng nhau thì thêm -2, -3…; trống hẳn thì "hoat-dong-<số thứ tự>". Cùng thứ tự với danh sách.
+ */
+export const activitySlugs = (items: readonly SiteRecord[]): string[] => {
+  const used = new Set<string>();
+  return items.map((item, i) => {
+    const base = slugify(item.slug) || slugify(item.what) || `hoat-dong-${i + 1}`;
+    let slug = base;
+    for (let n = 2; used.has(slug); n += 1) slug = `${base}-${n}`;
+    used.add(slug);
+    return slug;
+  });
+};
+
 export const normalizeTag = (value: unknown): string => String(value ?? '').normalize('NFC').trim().replace(/\s+/g, ' ');
 
 /** So khớp tag không phân biệt hoa thường. */
@@ -927,7 +962,7 @@ export const enKey = (name: string): string => `${name}_en`;
 
 /** Ô chữ nhưng là mã / ngày / giờ / số / email / đường dẫn — dùng chung cho cả hai ngôn ngữ. */
 // group (nhóm menu) dùng làm khoá gộp menu thả xuống → không dịch tại chỗ; landing hiển thị t(group).
-const SHARED_TEXT_FIELDS = new Set(['id', 'date', 'time', 'num', 'email', 'link', 'ctaUrl', 'group']);
+const SHARED_TEXT_FIELDS = new Set(['id', 'date', 'time', 'num', 'email', 'link', 'ctaUrl', 'group', 'slug']);
 
 export const isTranslatable = (spec: SiteField): boolean =>
   !spec.options && !SHARED_TEXT_FIELDS.has(spec.name) && (spec.type === 'text' || spec.type === 'textarea' || spec.type === 'rich' || spec.type === 'lines');

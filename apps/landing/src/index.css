@@ -5723,3 +5723,128 @@ button.nav-group-btn { border: 0; background: none; font: inherit; font-size: 0.
 .tag-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.6rem; margin-bottom: 1rem; }
 .tag-photos button { aspect-ratio: 1; padding: 0; border: 0; border-radius: 0.8rem; overflow: hidden; cursor: pointer; }
 .tag-photos .media-tile { width: 100%; height: 100%; object-fit: cover; }
+
+/* Màu trong nội dung bài (Markdown.jsx đổi color → --rc, background-color → --rbg).
+   Nền sáng: giữ nguyên màu tác giả chọn. Nền tối: màu soạn cho nền sáng (chữ đen, nâu, xanh đậm, nền xám nhạt…)
+   được làm sáng chữ / làm tối nền nhưng giữ sắc. Trình duyệt chưa hỗ trợ "oklch(from …)" thì dùng màu chữ mặc định. */
+.rich-content [style*="--rc"] { color: var(--rc); }
+.rich-content [style*="--rbg"] { background-color: var(--rbg); }
+:root:not([data-theme="light"]) .rich-content [style*="--rc"] {
+  color: inherit;
+  color: oklch(from var(--rc) max(l, 0.82) min(c, 0.12) h);
+}
+:root:not([data-theme="light"]) .rich-content [style*="--rbg"] {
+  background-color: transparent;
+  background-color: oklch(from var(--rbg) min(l, 0.3) min(c, 0.08) h);
+}
+
+/* ---------- Trang chi tiết hoạt động ---------- */
+.activity-wrap {
+  display: grid;
+  gap: clamp(1.25rem, 3vw, 2rem);
+}
+.activity-facts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.85rem;
+}
+.activity-fact,
+.activity-other {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.95rem 1.1rem;
+  border-radius: var(--r-lg, 1.1rem);
+  min-width: 0;
+}
+.activity-fact > span:last-child,
+.activity-other > span:nth-child(2) {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+.activity-fact small,
+.activity-other small {
+  color: var(--text-3);
+  font-size: 0.78rem;
+}
+.activity-fact strong,
+.activity-other strong {
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+.activity-fact-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.8rem;
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.activity-body {
+  padding: clamp(1.25rem, 3.5vw, 2.25rem);
+  border-radius: var(--r-xl, 1.5rem);
+}
+.activity-body-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 1rem;
+  font-size: clamp(1.25rem, 2.4vw, 1.6rem);
+  color: var(--text);
+}
+.activity-body-title svg {
+  color: var(--accent);
+  flex: none;
+}
+.activity-empty {
+  color: var(--text-2);
+  margin: 0;
+}
+.activity-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+.activity-others {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 0.85rem;
+}
+.activity-other {
+  color: var(--text);
+  text-decoration: none;
+  justify-content: space-between;
+  transition: translate 0.3s var(--ease-out), border-color 0.3s;
+}
+.activity-other > span:nth-child(2) {
+  flex: 1;
+}
+.activity-other > svg:last-child {
+  flex: none;
+  color: var(--text-3);
+}
+.activity-other:hover,
+.activity-other:focus-visible {
+  translate: 0 -2px;
+}
+:root[data-theme="light"] .activity-fact-icon {
+  color: var(--accent-btn);
+}
+@media (max-width: 480px) {
+  .activity-cta .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+.activity-others-section { padding-top: 0; }
+.activity-others-section .section-split-head { margin-bottom: 1.25rem; }

@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { FiCrop, FiImage, FiTrash2, FiUploadCloud, FiX } from 'react-icons/fi';
-import { SITE_ICON_OPTIONS, SITE_LINK_OPTIONS, SITE_TONE_OPTIONS, toSiteImageUrl, type SiteRecord } from '@btnsg/shared';
+import { activitySlugs, SITE_ICON_OPTIONS, SITE_LINK_OPTIONS, SITE_TONE_OPTIONS, toSiteImageUrl, type SiteRecord } from '@btnsg/shared';
+import { LANDING_URL } from '../../../api/siteContentApi';
 import { uploadSiteImage } from '../../../lib/images';
 import { isSupabaseConfigured } from '../../../lib/supabase';
 import { useDialog } from '../../../ui/DialogProvider';
 import ImageCropModal from '../../../ui/ImageCropModal';
 import Modal from '../../../ui/Modal';
+import RichTextEditor from '../../../ui/RichTextEditor';
 
 export type ShowcaseItemMode = 'ministry' | 'schedule';
 
@@ -16,6 +18,9 @@ type CardEditModalProps = {
   isNew: boolean;
   previewImageUrl: string;
   allTags: string[];
+  /** Toàn bộ danh sách buổi sinh hoạt + vị trí đang sửa (null = thêm mới) — để tính đường dẫn trang. */
+  scheduleItems?: SiteRecord[];
+  itemIndex?: number | null;
   onClose: () => void;
   onSave: (nextItem: SiteRecord) => void;
   onDelete?: () => Promise<void>;
@@ -29,6 +34,8 @@ const CardEditModal = ({
   isNew,
   previewImageUrl,
   allTags,
+  scheduleItems = [],
+  itemIndex = null,
   onClose,
   onSave,
   onDelete,
@@ -50,6 +57,11 @@ const CardEditModal = ({
   if (!isOpen || !item) return null;
 
   const titleField = mode === 'ministry' ? 'title' : 'what';
+  // Đường dẫn công khai: tính trên cả danh sách (bản nháp thay vào đúng vị trí) để trùng tên hiện hậu tố -2.
+  const slugList = [...scheduleItems];
+  if (itemIndex === null) slugList.push(draft);
+  else slugList[itemIndex] = draft;
+  const pageSlug = mode === 'schedule' ? activitySlugs(slugList)[itemIndex ?? slugList.length - 1] : '';
   const resolvedPreview = toSiteImageUrl(draft.image, 1400) || previewImageUrl;
 
   const setField = (key: string, value: unknown) => {
@@ -317,6 +329,64 @@ const CardEditModal = ({
                 </div>
               </div>
 
+              <div className="form-grid">
+                <div className="field" style={{ margin: 0 }}>
+                  <label className="field-label">Địa điểm</label>
+                  <input
+                    className="input"
+                    value={String(draft.place ?? '')}
+                    placeholder="VD: Hội thánh BTNSG, Quận 1"
+                    onChange={(e) => setField('place', e.target.value)}
+                  />
+                </div>
+                <div className="field" style={{ margin: 0 }}>
+                  <label className="field-label">Người phụ trách / liên hệ</label>
+                  <input
+                    className="input"
+                    value={String(draft.leader ?? '')}
+                    placeholder="VD: Anh Minh — 090…"
+                    onChange={(e) => setField('leader', e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div className="field" style={{ margin: 0 }}>
+                <label className="field-label">Đường dẫn trang</label>
+                <input
+                  className="input"
+                  value={String(draft.slug ?? '')}
+                  placeholder="Để trống = tự tạo từ tên hoạt động"
+                  onChange={(e) => setField('slug', e.target.value)}
+                />
+                <span className="cell-muted" style={{ fontSize: 12 }}>
+                  Trang riêng: <code>/sinh-hoat/{pageSlug}</code>
+                  {LANDING_URL && !isNew && (
+                    <>
+                      {' · '}
+                      <a href={`${LANDING_URL}/sinh-hoat/${pageSlug}`} target="_blank" rel="noopener noreferrer">
+                        Xem trang trên web ↗
+                      </a>
+                    </>
+                  )}
+                </span>
+              </div>
+
+              <div className="field" style={{ margin: 0 }}>
+                <label className="field-label">Giới thiệu chi tiết</label>
+                <RichTextEditor
+                  value={String(draft.detail ?? '')}
+                  onChange={(html) => setField('detail', html)}
+                  minHeight={200}
+                  placeholder="Nội dung dài hiển thị trên trang riêng của hoạt động…"
+                  onUploadImages={
+                    isSupabaseConfigured
+                      ? async (files) =>
+                          Promise.all(Array.from(files).map(async (file) => ({ name: file.name, url: await uploadSiteImage(file) })))
+                      : undefined
+                  }
+                />
+              </div>
+
               <label className="check-item" style={{ padding: 0 }}>
                 <input type="checkbox" checked={Boolean(draft.main)} onChange={(e) => setField('main', e.target.checked)} />
                 <span>Đánh dấu là buổi nhóm chính (hiện nhãn "Nhóm chính")</span>
@@ -325,7 +395,7 @@ const CardEditModal = ({
           )}
 
           <div className="field" style={{ margin: 0 }}>
-            <label className="field-label">Trang đích khi nhấn vào thẻ</label>
+            <label className="field-label">Trang liên quan (nút trên trang chi tiết)</label>
             <div className="form-grid">
               <select
                 className="select"
@@ -353,6 +423,9 @@ const CardEditModal = ({
                 onChange={(e) => setField('link', e.target.value)}
               />
             </div>
+            {mode === 'schedule' && (
+              <span className="cell-muted" style={{ fontSize: 12 }}>Không bắt buộc. Thẻ trên web luôn mở trang riêng của hoạt động.</span>
+            )}
           </div>
 
           <div className="field" style={{ margin: 0 }}>

@@ -1,6 +1,6 @@
 // Tự kiểm tra chuẩn hoá nội dung landing: npx tsx packages/shared/src/siteContent.check.ts
 import assert from 'node:assert/strict';
-import { mergeSiteContent, sameTag, SITE_SECTIONS, toSiteImageUrl } from './siteContent';
+import { activitySlugs, mergeSiteContent, sameTag, SITE_SECTIONS, slugify, toSiteImageUrl } from './siteContent';
 
 const defaults = mergeSiteContent(null);
 for (const section of SITE_SECTIONS) assert.deepEqual(defaults[section.key], section.defaults, `mặc định ${section.key}`);
@@ -39,5 +39,14 @@ assert.equal(ministries[0].tag, 'Trại hè');
 // Tag: NFC + không phân biệt hoa thường ("Hè" dựng sẵn vs tổ hợp dấu).
 assert.ok(sameTag('Trại Hè', 'trại he\u0300'));
 assert.ok(!sameTag('', ''));
+
+// Đường dẫn trang hoạt động: bỏ dấu, ô slug thắng tên, trùng thì đánh số.
+assert.equal(slugify('Ban Điều Hành cầu nguyện'), 'ban-dieu-hanh-cau-nguyen');
+assert.deepEqual(activitySlugs([{ what: 'Học Kinh Thánh' }, { what: 'Học Kinh Thánh' }, { what: 'Tập hát', slug: 'Tap Hat!' }, { what: '' }]), [
+  'hoc-kinh-thanh',
+  'hoc-kinh-thanh-2',
+  'tap-hat',
+  'hoat-dong-4',
+]);
 
 console.log('siteContent: OK');

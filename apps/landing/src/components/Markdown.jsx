@@ -2,12 +2,22 @@ import { isHtmlContent, sanitizeRichHtml } from '@btnsg/shared'
 import { parseMarkdown } from '../lib/markdown.js'
 
 /**
+ * Màu chữ / màu nền trong bài (chọn trong trình soạn thảo hoặc dán từ Word, Google Docs) được soạn cho nền sáng.
+ * Đổi sang biến CSS (--rc, --rbg) để CSS quyết định theo giao diện: nền sáng giữ nguyên màu, nền tối thì làm
+ * sáng chữ / làm tối nền nhưng giữ sắc màu (xem .rich-content trong index.css).
+ */
+const withThemeColors = (html) =>
+  html.replace(/style="([^"]*)"/g, (_, style) =>
+    `style="${style.replace(/(^|;\s*)background-color:/g, '$1--rbg:').replace(/(^|;\s*)color:/g, '$1--rc:')}"`,
+  )
+
+/**
  * Render nội dung bài viết / bài giảng (hỗ trợ cả Rich Text HTML kiểu WordPress lẫn Markdown cũ).
  * coverId: ảnh bìa đã hiện trên đầu bài — gặp lại trong nội dung Markdown thì bỏ qua, tránh trùng.
  */
 export default function Markdown({ content, coverId = '' }) {
   if (isHtmlContent(content || '')) {
-    const html = sanitizeRichHtml(content || '')
+    const html = withThemeColors(sanitizeRichHtml(content || ''))
     return <div className="news-content rich-content" dangerouslySetInnerHTML={{ __html: html }} />
   }
 

@@ -292,7 +292,7 @@ const ShowcaseEditorScreen = ({ mode }: ShowcaseEditorProps) => {
           <p className="page-sub">
             {isMinistryOnly
               ? 'Chỉnh sửa tiêu đề, thêm/xóa/sửa các mảng mục vụ, đổi hình ảnh, trang đích và quản lý cơ sở & ban ngành đồng hành.'
-              : 'Thay đổi hình ảnh nền, mô tả, thứ tự và trang đích khi nhấn vào từng thẻ sinh hoạt hàng tuần.'}
+              : 'Mỗi hoạt động có trang riêng trên web (/sinh-hoat/…) và hiện trong menu "Hoạt động". Chỉnh ảnh nền, mô tả, địa điểm, giới thiệu chi tiết và thứ tự ở đây.'}
           </p>
         </div>
 
@@ -633,6 +633,8 @@ const ShowcaseEditorScreen = ({ mode }: ShowcaseEditorProps) => {
         isNew={modalState?.index === null}
         previewImageUrl={modalState ? resolveCardPreview(modalState.item, modalState.index ?? 0).url : ''}
         allTags={allTags}
+        scheduleItems={getItems('schedule')}
+        itemIndex={modalState?.index ?? null}
         onClose={() => setModalState(null)}
         onSave={handleModalSave}
         onDelete={

@@ -12,8 +12,9 @@ import {
   PiFacebookLogo,
 } from "react-icons/pi";
 import { m, AnimatePresence } from "motion/react";
-import { bottomNav, groupNav, sheetNav } from "../lib/nav.js";
+import { bottomNav, expandActivities, groupNav, sheetNav } from "../lib/nav.js";
 import { content } from "../lib/siteContent.js";
+import { activityList } from "../lib/activities.js";
 import { extProps } from "../lib/links.js";
 import { useTheme } from "../lib/theme.js";
 import { useScrollLock } from "../lib/scroll.js";
@@ -40,12 +41,27 @@ export default function BottomNav() {
   const navConfig = Array.isArray(navItems) ? navItems : [];
   const isShown = (item) => navConfig.find((n) => n.to === item.to)?.visible !== false;
   const barItems = bottomNav.filter(isShown);
-  const sheetItems = sheetNav
+  const baseSheet = sheetNav
     .filter(isShown)
     .map((item) => {
       const cfg = navConfig.find((n) => n.to === item.to);
       return { ...item, label: cfg?.label || item.label, group: cfg?.group };
     });
+  // Mục "Sinh hoạt" không nằm trong sheetNav (đã có ở thanh dưới) → thêm nhóm "Hoạt động" sau "Chủ đề năm".
+  const scheduleItem = {
+    to: "/sinh-hoat",
+    desc: "Các buổi nhóm trong tuần",
+    group: navConfig.find((n) => n.to === "/sinh-hoat")?.group,
+  };
+  const activities = isShown(scheduleItem)
+    ? activityList().map((a) => ({ ...a, desc: [a.day, a.time].filter(Boolean).join(" · ") }))
+    : [];
+  const at = baseSheet.findIndex((item) => item.to === "/chu-de") + 1;
+  const sheetItems = [
+    ...baseSheet.slice(0, at),
+    ...(activities.length ? expandActivities([scheduleItem], activities) : []),
+    ...baseSheet.slice(at),
+  ];
   useScrollLock(sheetOpen);
 
   useEffect(() => {
@@ -132,6 +148,7 @@ export default function BottomNav() {
                     <NavLink
                       key={item.to}
                       to={item.to}
+                      end={item.to === "/sinh-hoat"}
                       className={({ isActive }) => `bnav-link${isActive ? " active" : ""}`}
                     >
                       <span>

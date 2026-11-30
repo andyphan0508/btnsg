@@ -1,8 +1,9 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { PiArrowRight, PiCaretDown, PiMoon, PiSun } from "react-icons/pi";
-import { groupNav, nav } from "../lib/nav.js";
+import { expandActivities, groupNav, nav } from "../lib/nav.js";
 import { content } from "../lib/siteContent.js";
+import { activityList } from "../lib/activities.js";
 import { useTheme } from "../lib/theme.js";
 import logoImg from "../assets/logobtnsg.webp";
 
@@ -67,7 +68,7 @@ function NavGroup({ group, items }) {
         <ul id={menuId} className="nav-menu glass is-solid">
           {items.map((item) => (
             <li key={item.to}>
-              <NavLink to={item.to} className="nav-link">
+              <NavLink to={item.to} end={item.to === "/sinh-hoat"} className="nav-link">
                 {t(item.label)}
               </NavLink>
             </li>
@@ -88,8 +89,10 @@ export default function Nav() {
   const [hidden, setHidden] = useState(false);
   const isEn = getLang() === "en";
   const { general, navItems } = content;
-  const visibleNav =
-    Array.isArray(navItems) && navItems.length > 0 ? navItems.filter((item) => item.visible !== false && item.to) : nav;
+  const visibleNav = expandActivities(
+    Array.isArray(navItems) && navItems.length > 0 ? navItems.filter((item) => item.visible !== false && item.to) : nav,
+    activityList(),
+  );
 
   // Một listener thụ động, gộp theo khung hình; setState chỉ đổi khi cờ đổi giá trị.
   useEffect(() => {

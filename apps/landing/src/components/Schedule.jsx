@@ -5,26 +5,17 @@ import { cardImages, imageProps, loadImages } from "../lib/gallery.js";
 import { iconFor } from "../lib/icons.js";
 import { content, heroImage } from "../lib/siteContent.js";
 import { Rich } from "../lib/rich.jsx";
-import { normLink, extProps } from "../lib/links.js";
+import { activityList } from "../lib/activities.js";
 import EmptyState from "./EmptyState.jsx";
 
 import { t } from "../lib/i18n.js";
-const defaultScheduleLink = (what = "", main = false) => {
-  const w = what.toLowerCase();
-  if (main || w.includes("thờ phượng") || w.includes("worship")) return "/sinh-hoat";
-  if (w.includes("kinh thánh") || w.includes("bible")) return "/bai-giang";
-  if (w.includes("thăm viếng") || w.includes("visit")) return "/muc-vu";
-  if (w.includes("cầu nguyện") || w.includes("điều hành") || w.includes("prayer") || w.includes("board")) return "/gioi-thieu";
-  if (w.includes("hát") || w.includes("sing") || w.includes("choir")) return "/video";
-  return "/sinh-hoat";
-};
-
 /**
  * Lịch sinh hoạt tuần dạng lưới mở: buổi nhóm chính nổi bật đầu tiên, các nhóm khác xếp 2 cột song song
- * với ảnh nền thực tế toàn khung và đường dẫn điều hướng tới đúng trang đích của từng hoạt động.
+ * với ảnh nền thực tế toàn khung và liên kết tới trang chi tiết riêng của từng hoạt động.
  */
 export default function Schedule() {
-  const { home, schedule } = content;
+  const { home } = content;
+  const schedule = activityList();
   const [library, setLibrary] = useState([]);
   const photos = cardImages(schedule, library, { seed: "lich-sinh-hoat-tuan", fallback: true });
 
@@ -65,7 +56,6 @@ export default function Schedule() {
             {schedule.map((s, i) => {
               const Icon = iconFor(s.icon);
               const bg = photos[i] ? imageProps(photos[i], 1200, "(max-width: 900px) 92vw, 50vw") : { src: heroImage() };
-              const { external: isExternal, href: target } = normLink(s.link || defaultScheduleLink(s.what, s.main));
               const inner = (
                 <>
                   {bg.src && (
@@ -101,23 +91,10 @@ export default function Schedule() {
                 </>
               );
 
-              if (isExternal) {
-                return (
-                  <a
-                    key={i}
-                    href={target}
-                    {...extProps(target)}
-                    className={`schedule-photo-card is-link${s.main ? " is-featured" : ""}${bg.src ? "" : " no-photo"}`}
-                  >
-                    {inner}
-                  </a>
-                );
-              }
-
               return (
                 <Link
                   key={i}
-                  to={target}
+                  to={s.path}
                   className={`schedule-photo-card is-link${s.main ? " is-featured" : ""}${bg.src ? "" : " no-photo"}`}
                 >
                   {inner}

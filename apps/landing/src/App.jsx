@@ -6,7 +6,7 @@ import BottomNav from "./components/BottomNav.jsx";
 import Footer from "./components/Footer.jsx";
 import ContactFab from "./components/ContactFab.jsx";
 import PushPrompt from "./components/PushPrompt.jsx";
-import EmptyState from "./components/EmptyState.jsx";
+import NotFound from "./components/NotFound.jsx";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
 import { PageSkeleton } from "./components/Skeleton.jsx";
 import Home from "./pages/Home.jsx";
@@ -22,6 +22,7 @@ const pages = {
   About: () => import("./pages/About.jsx"),
   Theme: () => import("./pages/Theme.jsx"),
   Activities: () => import("./pages/Activities.jsx"),
+  ActivityDetail: () => import("./pages/ActivityDetail.jsx"),
   Ministry: () => import("./pages/Ministry.jsx"),
   ContactPage: () => import("./pages/ContactPage.jsx"),
   Gallery: () => import("./pages/Gallery.jsx"),
@@ -35,6 +36,7 @@ const pages = {
 const About = lazy(() => trackLoad(pages.About()));
 const Theme = lazy(() => trackLoad(pages.Theme()));
 const Activities = lazy(() => trackLoad(pages.Activities()));
+const ActivityDetail = lazy(() => trackLoad(pages.ActivityDetail()));
 const Ministry = lazy(() => trackLoad(pages.Ministry()));
 const ContactPage = lazy(() => trackLoad(pages.ContactPage()));
 const Gallery = lazy(() => trackLoad(pages.Gallery()));
@@ -78,6 +80,7 @@ export default function App() {
               <Route path="/gioi-thieu" element={<About />} />
               <Route path="/chu-de" element={<Theme />} />
               <Route path="/sinh-hoat" element={<Activities />} />
+              <Route path="/sinh-hoat/:slug" element={<ActivityDetail />} />
               <Route path="/muc-vu" element={<Ministry />} />
               <Route path="/lien-he" element={<ContactPage />} />
               <Route path="/thu-vien" element={<Gallery />} />
@@ -90,21 +93,7 @@ export default function App() {
               <Route path="/bai-giang/:sermonId" element={<Sermons />} />
               <Route path="/video" element={<Videos />} />
               <Route path="/video/:videoId" element={<VideoDetail />} />
-              <Route
-                path="*"
-                element={
-                  <main className="section wrap">
-                    <EmptyState
-                      icon="notFound"
-                      eyebrow="404"
-                      title={t("Không tìm thấy trang này")}
-                      description={t("Đường dẫn bạn truy cập có thể đã thay đổi hoặc không còn tồn tại.")}
-                      action={{ label: t("Về trang chủ"), to: "/", icon: "back" }}
-                      secondaryAction={{ label: t("Xem lịch sinh hoạt"), to: "/sinh-hoat" }}
-                    />
-                  </main>
-                }
-              />
+              <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
         </ErrorBoundary>

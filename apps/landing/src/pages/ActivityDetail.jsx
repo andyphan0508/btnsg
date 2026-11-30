@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { PiArrowRight, PiCalendarBlank, PiChatCircleText, PiClock, PiMapPin, PiUserCircle } from "react-icons/pi";
 import PageHero from "../components/PageHero.jsx";
+import { AlbumSections, PostsSection, PrayerSection } from "../components/ActivityExtras.jsx";
 import PhotoStrip from "../components/PhotoStrip.jsx";
 import Markdown from "../components/Markdown.jsx";
 import NotFound from "../components/NotFound.jsx";
@@ -67,7 +68,7 @@ export default function ActivityDetail() {
         theme={content.activities.pageHeroTheme}
         seed={item.path}
       />
-      <main>
+      <main className="activity-main">
         <section className="section section-tight">
           <div className="wrap activity-wrap">
             <ul className="activity-facts sfx-rise" aria-label={t("Thông tin hoạt động")}>
@@ -109,8 +110,13 @@ export default function ActivityDetail() {
                   ))}
               </div>
             </article>
+
+            <PrayerSection item={item} />
           </div>
         </section>
+
+        <PostsSection tag={String(item.postTag || "").trim()} />
+        <AlbumSections tags={item.galleryTags} library={library} />
 
         {item.tag && <PhotoStrip title={t("Khoảnh khắc: {name}", { name: item.what })} tag={item.tag} seed={item.path} />}
 

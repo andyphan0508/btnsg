@@ -120,7 +120,19 @@ const cardImageFields = () => [
 ];
 const withCardImage = (items: SiteRecord[]) => items.map((item) => ({ ...item, image: '', tag: '' }));
 const withActivityDetail = (items: SiteRecord[]) =>
-  withCardImage(items).map((item) => ({ ...item, slug: '', place: '', leader: '', detail: '' }));
+  withCardImage(items).map((item) => ({
+    ...item,
+    slug: '',
+    place: '',
+    leader: '',
+    detail: '',
+    prayerQuote: '',
+    prayerQuoteRef: '',
+    prayerTeam: [],
+    prayerMembers: [],
+    postTag: '',
+    galleryTags: [],
+  }));
 const photoTagField = () =>
   field('photoTag', 'Dải ảnh cuối trang: chỉ lấy ảnh có tag', 'tag', { hint: 'Để trống = ảnh bất kỳ trong thư viện.' });
 
@@ -493,6 +505,15 @@ export const SITE_PAGES: SitePage[] = [
           field('place', 'Địa điểm'),
           field('leader', 'Người phụ trách / liên hệ'),
           field('detail', 'Giới thiệu chi tiết (trang riêng của hoạt động)', 'rich'),
+          // Phần thêm trên trang riêng (để trống = không hiện). VD Thăm viếng: nan đề, bài đăng, album ảnh.
+          field('prayerQuote', 'Câu Kinh Thánh / lời nhắn chung cho nan đề', 'textarea'),
+          field('prayerQuoteRef', 'Nguồn câu trích (VD Gia-cơ 5:16)'),
+          field('prayerTeam', 'Nan đề của Ban Thanh Niên (mỗi dòng một nan đề)', 'lines'),
+          field('prayerMembers', 'Nan đề chung của các bạn (mỗi dòng một nan đề)', 'lines', {
+            hint: 'Trang web công khai — chỉ ghi tên / chi tiết riêng khi người đó đã đồng ý.',
+          }),
+          field('postTag', 'Bài đăng: hiện bài Tin tức / Tĩnh nguyện có tag', 'tag'),
+          field('galleryTags', 'Album ảnh: mỗi dòng một tag Khoảnh khắc (VD Chăm sóc, Thăm viếng Tết)', 'lines'),
           ...cardImageFields(),
         ],
         defaults: withActivityDetail([
@@ -962,7 +983,7 @@ export const enKey = (name: string): string => `${name}_en`;
 
 /** Ô chữ nhưng là mã / ngày / giờ / số / email / đường dẫn — dùng chung cho cả hai ngôn ngữ. */
 // group (nhóm menu) dùng làm khoá gộp menu thả xuống → không dịch tại chỗ; landing hiển thị t(group).
-const SHARED_TEXT_FIELDS = new Set(['id', 'date', 'time', 'num', 'email', 'link', 'ctaUrl', 'group', 'slug']);
+const SHARED_TEXT_FIELDS = new Set(['id', 'date', 'time', 'num', 'email', 'link', 'ctaUrl', 'group', 'slug', 'galleryTags']);
 
 export const isTranslatable = (spec: SiteField): boolean =>
   !spec.options && !SHARED_TEXT_FIELDS.has(spec.name) && (spec.type === 'text' || spec.type === 'textarea' || spec.type === 'rich' || spec.type === 'lines');

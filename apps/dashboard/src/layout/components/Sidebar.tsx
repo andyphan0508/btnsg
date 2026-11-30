@@ -220,6 +220,15 @@ const SITE_NAV: NavItem[] = [
       </svg>
     ),
   },
+  {
+    to: '/truy-cap',
+    label: 'Truy cập',
+    icon: (
+      <svg {...ICON_PROPS}>
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+      </svg>
+    ),
+  },
 ];
 
 const ALL_NAV = [...MAIN_NAV, ...WORK_NAV];

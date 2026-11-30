@@ -6,6 +6,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/': 'Tổng quan',
   '/tong-quan': 'Tổng quan',
   '/lien-he': 'Liên hệ',
+  '/truy-cap': 'Truy cập',
   '/thanh-vien': 'Quản lý thành viên & nhân sự',
   '/diem-danh': 'Điểm danh sinh hoạt',
   '/lich-sinh-hoat': 'Lịch sinh hoạt',

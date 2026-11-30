@@ -267,9 +267,20 @@ const RECOUNT_PAGES_PER_RUN = 35;
  */
 async function keepSupabaseAlive(env) {
   if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) return;
-  const response = await fetch(`${env.SUPABASE_URL}/rest/v1/programs?select=id&limit=1`, {
-    headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: `Bearer ${env.SUPABASE_ANON_KEY}` },
+  const headers = { apikey: env.SUPABASE_ANON_KEY, Authorization: `Bearer ${env.SUPABASE_ANON_KEY}` };
+  // Xoá lượt xem cũ hơn 13 tháng (migration 0014) — cũng là một lần "đánh thức" Supabase.
+  let response = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/analytics_prune`, {
+    method: 'POST',
+    headers: { ...headers, 'Content-Type': 'application/json' },
+    body: '{}',
   }).catch((error) => ({ ok: false, status: String(error) }));
+  if (!response.ok) {
+    // Chưa chạy migration 0014 → đọc 1 dòng nhỏ như trước.
+    response = await fetch(`${env.SUPABASE_URL}/rest/v1/programs?select=id&limit=1`, { headers }).catch((error) => ({
+      ok: false,
+      status: String(error),
+    }));
+  }
   if (!response.ok) console.error('[keep-alive] Supabase trả về', response.status);
 }
 

@@ -191,6 +191,9 @@ const StatsScreen = () => {
                 <b>{num(drafts)}</b> bài nháp
               </Link>
             )}
+            <Link to="/truy-cap" className="stx-chip">
+              Xem thống kê truy cập
+            </Link>
             {usesR2 && (
               <a href="#don-kho" className="stx-chip">
                 Quét ảnh thừa

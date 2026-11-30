@@ -20,6 +20,7 @@ const NewsScreen = lazy(() => import('./screens/News'));
 const NotebookScreen = lazy(() => import('./screens/Notebook'));
 const PushNotifyScreen = lazy(() => import('./screens/PushNotify'));
 const StatsScreen = lazy(() => import('./screens/Stats'));
+const AnalyticsScreen = lazy(() => import('./screens/Analytics'));
 const ContactsScreen = lazy(() => import('./screens/Contacts'));
 const OverviewScreen = lazy(() => import('./screens/Overview'));
 const PlansScreen = lazy(() => import('./screens/Plans'));
@@ -61,6 +62,7 @@ export default function App() {
               )}
               <Route path="/tong-quan" element={<StatsScreen />} />
               <Route path="/lien-he" element={<ContactsScreen />} />
+              <Route path="/truy-cap" element={<AnalyticsScreen />} />
               <Route path="/chuong-trinh" element={<ProgramsScreen />} />
               <Route path="/chuong-trinh/moi" element={<ProgramEditorScreen />} />
               <Route path="/chuong-trinh/:id" element={<ProgramEditorScreen />} />

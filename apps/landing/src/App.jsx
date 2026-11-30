@@ -11,6 +11,7 @@ import ErrorBoundary from "./components/ErrorBoundary.jsx";
 import { PageSkeleton } from "./components/Skeleton.jsx";
 import Home from "./pages/Home.jsx";
 import { scrollToTop } from "./lib/scroll.js";
+import { useAnalytics } from "./lib/analytics.js";
 import { isPreview, useSiteContent } from "./lib/siteContent.js";
 
 import { t } from "./lib/i18n.js";
@@ -58,6 +59,7 @@ function ScrollManager() {
 export default function App() {
   const location = useLocation();
   useSiteContent();
+  useAnalytics();
 
   useEffect(() => {
     whenIdle(() => Object.values(pages).forEach((load) => load().catch(() => {})));

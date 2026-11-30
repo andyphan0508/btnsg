@@ -2511,3 +2511,51 @@ a.stx-stat:hover { background: var(--surface-2); }
 .stats-orphan-thumb { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; background: var(--surface-2); display: flex; align-items: center; justify-content: center; }
 .stx-clean-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
 .stx-clean-head > div { display: grid; gap: 4px; min-width: 0; flex: 1 1 320px; }
+
+/* ---- Truy cập (Analytics) ---- */
+.anx-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.anx .stx-span-3 { grid-column: span 3; }
+@media (max-width: 900px) { .anx .stx-span-3 { grid-column: span 6; } }
+.anx-kpi { grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 0; }
+.anx-kpi > .stx-stat:nth-child(3n) { border-right: 1px solid var(--line); }
+.anx-kpi > .stx-stat:last-child { border-right: 0; }
+.anx-kpi .stx-stat { border-bottom: 0; }
+.anx-kpi .stx-stat strong { font-size: 1.35rem; }
+@media (max-width: 900px) {
+  .anx-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .anx-kpi .stx-stat { border-bottom: 1px solid var(--line); border-right: 1px solid var(--line) !important; }
+  .anx-kpi > .stx-stat:nth-child(2n) { border-right: 0 !important; }
+}
+.anx-chart { width: 100%; height: auto; display: block; }
+.anx-grid { stroke: var(--line); stroke-width: 1; }
+.anx-axis { fill: var(--ink-3); font: 400 10px var(--font-sans); font-variant-numeric: tabular-nums; }
+.anx-bar { fill: var(--brand); opacity: 0.55; }
+.anx-bar.is-today { opacity: 1; }
+.anx-bar:hover { opacity: 0.85; }
+.anx-line { stroke: var(--ink); stroke-width: 1.5; }
+.anx-dot { fill: var(--ink); }
+.anx-legend { display: flex; gap: 14px; align-items: center; }
+.anx-key { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: middle; }
+.anx-key.bar { background: var(--brand); }
+.anx-key.dot { background: var(--ink); border-radius: 50%; }
+.anx-scroll { overflow-x: auto; }
+.anx-table th, .anx-table td { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.anx-path { font-size: 0.72rem; }
+.anx-views { min-width: 150px; }
+.anx-views b { display: inline-block; min-width: 46px; }
+.anx-views .anx-track { display: inline-block; vertical-align: middle; width: 80px; }
+.anx-track { height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+.anx-track > span { display: block; height: 100%; background: var(--brand); border-radius: 4px; }
+.anx-more { justify-self: start; }
+.anx-list { display: grid; gap: 12px; }
+.anx-row { display: grid; gap: 5px; }
+.anx-row-top { display: flex; justify-content: space-between; gap: 8px; font-size: 0.86rem; }
+.anx-row-top span { color: var(--ink-2); min-width: 0; overflow-wrap: anywhere; }
+.anx-row-top b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.anx-row-top small { font-weight: 400; color: var(--ink-3); }
+.anx-stack { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--surface-2); }
+.anx-dev-mobile { background: var(--brand); }
+.anx-dev-tablet { background: #e0a93b; }
+.anx-dev-desktop { background: var(--ink); }
+.anx-devices { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 0.86rem; color: var(--ink-2); }
+.anx-devices small { color: var(--ink-3); }

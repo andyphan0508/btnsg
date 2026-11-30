@@ -10,7 +10,8 @@ assert.equal(pageTitle('/trang-hoat-dong/tham-vieng'), 'Sinh hoạt · Trang ri�
 assert.equal(pageTitle('/chuong-trinh/moi'), 'Chương trình tuần · Soạn mới');
 assert.equal(pageTitle('/chuong-trinh/abc'), 'Chương trình tuần · Sửa');
 assert.equal(pageTitle('/website'), 'Toàn bộ nội dung web');
-assert.equal(pageTitle('/website/theme'), 'Toàn bộ nội dung web · Chủ đề năm');
+assert.equal(pageTitle('/website/theme'), 'Toàn bộ nội dung web');
+assert.equal(pageTitle('/website/home', true), 'Toàn bộ nội dung web');
 
 // Trang riêng hoạt động và Dung lượng sáng đúng mục cha.
 assert.ok(isNavActive(item('/trinh-dieu-chinh/sinh-hoat'), '/trang-hoat-dong/abc'));

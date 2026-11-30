@@ -29,7 +29,6 @@ import {
   FiBell,
   FiGrid,
 } from 'react-icons/fi';
-import { SITE_PAGES } from '@btnsg/shared';
 import { FINANCE_ENABLED, INTERNAL_ENABLED } from '../lib/features';
 
 export type NavItem = {
@@ -144,20 +143,19 @@ const SUB_TITLES: [string, string][] = [
 /** Mục menu ứng với đường dẫn (không tính '/' — trang tổng quan nội bộ). */
 export const findNavItem = (pathname: string) => ALL_ITEMS.find((it) => it.to !== '/' && inside(pathname, it.to));
 
-/** Tiêu đề trên Topbar, lấy từ cùng danh sách menu. */
+const ADVANCED_TITLE = 'Toàn bộ nội dung web';
+
+/**
+ * Tiêu đề trên Topbar, lấy từ cùng danh sách menu. Chế độ nâng cao chỉ ghi tên chung (tab đang chọn hiện ngay
+ * dưới) — không import SITE_PAGES để file mã chính không kéo theo cả nội dung website.
+ */
 export const pageTitle = (pathname: string, advanced = false): string => {
-  if (advanced && inside(pathname, ADVANCED_WEBSITE_PATH)) {
-    const page = SITE_PAGES.find((p) => p.id === pathname.split('/')[2]);
-    return page ? `Toàn bộ nội dung web · ${page.label}` : 'Toàn bộ nội dung web';
-  }
+  if (advanced && inside(pathname, ADVANCED_WEBSITE_PATH)) return ADVANCED_TITLE;
   const sub = SUB_TITLES.find(([to]) => inside(pathname, to));
   if (sub) return sub[1];
   if (pathname.startsWith('/chuong-trinh/')) return 'Chương trình tuần · Sửa';
   const item = findNavItem(pathname) ?? (pathname === '/' ? byPath('/') : undefined);
   if (item) return item.label;
-  if (inside(pathname, ADVANCED_WEBSITE_PATH)) {
-    const page = SITE_PAGES.find((p) => p.id === pathname.split('/')[2]);
-    return page ? `Toàn bộ nội dung web · ${page.label}` : 'Toàn bộ nội dung web';
-  }
+  if (inside(pathname, ADVANCED_WEBSITE_PATH)) return ADVANCED_TITLE;
   return 'Dashboard';
 };

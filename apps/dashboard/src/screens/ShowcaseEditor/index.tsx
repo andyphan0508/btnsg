@@ -292,7 +292,7 @@ const ShowcaseEditorScreen = ({ mode }: ShowcaseEditorProps) => {
           <p className="page-sub">
             {isMinistryOnly
               ? 'Chỉnh sửa tiêu đề, thêm/xóa/sửa các mảng mục vụ, đổi hình ảnh, trang đích và quản lý cơ sở & ban ngành đồng hành.'
-              : 'Mỗi hoạt động có trang riêng trên web (/sinh-hoat/…) và hiện trong menu "Hoạt động". Chỉnh ảnh nền, mô tả, địa điểm, giới thiệu chi tiết và thứ tự ở đây.'}
+              : 'Mỗi hoạt động có trang riêng trên web (/sinh-hoat/…) và hiện trong menu "Hoạt động". Ở đây chỉnh thẻ (ngày, giờ, ảnh nền, mô tả) và thứ tự; nội dung trang riêng (giới thiệu, nan đề, bài đăng, album) soạn ở màn hình "Trang hoạt động".'}
           </p>
         </div>
 

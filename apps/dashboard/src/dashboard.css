@@ -2559,3 +2559,29 @@ a.stx-stat:hover { background: var(--surface-2); }
 .anx-dev-desktop { background: var(--ink); }
 .anx-devices { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 0.86rem; color: var(--ink-2); }
 .anx-devices small { color: var(--ink-3); }
+
+/* ---- Trang hoạt động ---- */
+.apg-layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 20px; align-items: start; }
+.apg-list { position: sticky; top: 12px; padding: 10px; }
+.apg-list-items { display: flex; flex-direction: column; gap: 6px; }
+.apg-item { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; text-align: left; padding: 10px 12px; border: 1px solid var(--line, #e3e3e3); border-radius: 10px; background: transparent; cursor: pointer; font: inherit; color: inherit; }
+.apg-item:hover { background: rgba(0, 0, 0, 0.03); }
+.apg-item.active { border-color: var(--brand); background: rgba(0, 0, 0, 0.04); box-shadow: inset 3px 0 0 var(--brand); }
+.apg-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.apg-note { font-size: 12.5px; margin: 12px 4px 4px; }
+.apg-editor { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.apg-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.apg-head h3 { margin: 0 0 4px; }
+.apg-url { margin-top: 6px; font-size: 13px; }
+.apg-title { margin: 0 0 14px; font-size: 1.05rem; }
+.apg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.apg-grid .span-2 { grid-column: 1 / -1; }
+.apg-stack { display: flex; flex-direction: column; gap: 16px; }
+.apg-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.apg-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.apg-notice { padding: 10px 14px; border-radius: 10px; background: #e8f6ec; color: #1d6b36; font-size: 14px; }
+@media (max-width: 900px) {
+  .apg-layout { grid-template-columns: minmax(0, 1fr); }
+  .apg-list { position: static; }
+  .apg-grid, .apg-two { grid-template-columns: minmax(0, 1fr); }
+}

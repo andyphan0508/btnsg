@@ -1,20 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { FiCrop, FiImage, FiTrash2, FiUploadCloud, FiX } from 'react-icons/fi';
-import { activitySlugs, SITE_ICON_OPTIONS, SITE_SECTIONS, SITE_LINK_OPTIONS, SITE_TONE_OPTIONS, toSiteImageUrl, type SiteRecord } from '@btnsg/shared';
-import { LANDING_URL } from '../../../api/siteContentApi';
+import { activitySlugs, SITE_ICON_OPTIONS, SITE_LINK_OPTIONS, SITE_TONE_OPTIONS, toSiteImageUrl, type SiteRecord } from '@btnsg/shared';
 import { uploadSiteImage } from '../../../lib/images';
 import { isSupabaseConfigured } from '../../../lib/supabase';
 import { useDialog } from '../../../ui/DialogProvider';
 import ImageCropModal from '../../../ui/ImageCropModal';
 import Modal from '../../../ui/Modal';
-import RichTextEditor from '../../../ui/RichTextEditor';
-import FieldInput, { TAG_DATALIST_ID } from '../../Website/components/FieldInput';
-
-const EXTRA_SPECS = SITE_SECTIONS.find((sec) => sec.key === 'schedule')?.fields ?? [];
-const extraSpec = (name: string) => EXTRA_SPECS.find((f) => f.name === name);
-const EXTRA_LINES = ['prayerTeam', 'prayerMembers', 'galleryTags'];
-const EXTRA_NAMES = ['prayerQuote', 'prayerQuoteRef', ...EXTRA_LINES, 'postTag'];
-const hasValue = (v: unknown) => (Array.isArray(v) ? v.some((x) => String(x).trim()) : String(v ?? '').trim() !== '');
 
 export type ShowcaseItemMode = 'ministry' | 'schedule';
 
@@ -108,13 +100,8 @@ const CardEditModal = ({
       setError(mode === 'ministry' ? 'Vui lòng nhập tên mảng mục vụ.' : 'Vui lòng nhập tên hoạt động.');
       return;
     }
+    // draft = { ...item }: các trường trang riêng (slug, detail, nan đề…) được giữ nguyên.
     const next = { ...draft };
-    if (mode === 'schedule') {
-      // Ô "mỗi dòng một mục" giữ dòng trống khi gõ → gọn lại (vẫn là mảng) lúc lưu.
-      for (const k of EXTRA_LINES) {
-        if (Array.isArray(next[k])) next[k] = (next[k] as unknown[]).map((x) => String(x).trim()).filter(Boolean);
-      }
-    }
     onSave(next);
     onClose();
   };
@@ -343,62 +330,16 @@ const CardEditModal = ({
                 </div>
               </div>
 
-              <div className="form-grid">
-                <div className="field" style={{ margin: 0 }}>
-                  <label className="field-label">Địa điểm</label>
-                  <input
-                    className="input"
-                    value={String(draft.place ?? '')}
-                    placeholder="VD: Hội thánh BTNSG, Quận 1"
-                    onChange={(e) => setField('place', e.target.value)}
-                  />
-                </div>
-                <div className="field" style={{ margin: 0 }}>
-                  <label className="field-label">Người phụ trách / liên hệ</label>
-                  <input
-                    className="input"
-                    value={String(draft.leader ?? '')}
-                    placeholder="VD: Anh Minh — 090…"
-                    onChange={(e) => setField('leader', e.target.value)}
-                  />
-                </div>
-              </div>
-
               <div className="field" style={{ margin: 0 }}>
-                <label className="field-label">Đường dẫn trang</label>
-                <input
-                  className="input"
-                  value={String(draft.slug ?? '')}
-                  placeholder="Để trống = tự tạo từ tên hoạt động"
-                  onChange={(e) => setField('slug', e.target.value)}
-                />
-                <span className="cell-muted" style={{ fontSize: 12 }}>
-                  Trang riêng: <code>/sinh-hoat/{pageSlug}</code>
-                  {LANDING_URL && !isNew && (
-                    <>
-                      {' · '}
-                      <a href={`${LANDING_URL}/sinh-hoat/${pageSlug}`} target="_blank" rel="noopener noreferrer">
-                        Xem trang trên web ↗
-                      </a>
-                    </>
-                  )}
-                </span>
-              </div>
-
-              <div className="field" style={{ margin: 0 }}>
-                <label className="field-label">Giới thiệu chi tiết</label>
-                <RichTextEditor
-                  value={String(draft.detail ?? '')}
-                  onChange={(html) => setField('detail', html)}
-                  minHeight={200}
-                  placeholder="Nội dung dài hiển thị trên trang riêng của hoạt động…"
-                  onUploadImages={
-                    isSupabaseConfigured
-                      ? async (files) =>
-                          Promise.all(Array.from(files).map(async (file) => ({ name: file.name, url: await uploadSiteImage(file) })))
-                      : undefined
-                  }
-                />
+                <label className="field-label">Trang riêng của hoạt động</label>
+                {isNew ? (
+                  <span className="cell-muted" style={{ fontSize: 13 }}>Lưu thẻ trước, rồi soạn trang riêng.</span>
+                ) : (
+                  <span style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', fontSize: 13 }}>
+                    <code>/sinh-hoat/{pageSlug}</code>
+                    <Link to={`/trang-hoat-dong/${pageSlug}`} className="btn btn-outline btn-sm" onClick={onClose}>Soạn trang riêng →</Link>
+                  </span>
+                )}
               </div>
 
               <label className="check-item" style={{ padding: 0 }}>
@@ -465,36 +406,6 @@ const CardEditModal = ({
               </div>
             )}
           </div>
-
-          {mode === 'schedule' && (
-            <details className="field" style={{ margin: 0 }} open={EXTRA_NAMES.some((n) => hasValue(draft[n]))}>
-              <summary className="field-label" style={{ cursor: 'pointer' }}>Nội dung thêm trên trang riêng</summary>
-              <datalist id={TAG_DATALIST_ID}>
-                {allTags.map((t) => (
-                  <option key={t} value={t} />
-                ))}
-              </datalist>
-              {(['Nan đề', 'Bài đăng & album ảnh'] as const).map((group) => {
-                const names = group === 'Nan đề' ? ['prayerQuote', 'prayerQuoteRef', 'prayerTeam', 'prayerMembers'] : ['postTag', 'galleryTags'];
-                return (
-                  <div key={group} style={{ marginTop: 12 }}>
-                    <strong style={{ fontSize: 13 }}>{group}</strong>
-                    {group !== 'Nan đề' && (
-                      <div className="cell-muted" style={{ fontSize: 12 }}>
-                        Gắn tag này cho bài viết (Đăng bài) hoặc ảnh (Khoảnh khắc) để chúng tự hiện trên trang hoạt động.
-                      </div>
-                    )}
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12, marginTop: 6 }}>
-                      {names.map((n) => {
-                        const spec = extraSpec(n);
-                        return spec ? <FieldInput key={n} field={spec} value={draft[n]} onChange={(v) => setField(n, v)} /> : null;
-                      })}
-                    </div>
-                  </div>
-                );
-              })}
-            </details>
-          )}
 
           {error && <div className="form-error">{error}</div>}
         </div>

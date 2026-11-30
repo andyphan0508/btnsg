@@ -76,6 +76,7 @@ const PAGES_MORE: TabItem[] = [
   { to: '/website/about', label: 'Giới thiệu', icon: FiInfo },
   { to: '/trinh-dieu-chinh/chu-de', label: 'Chủ đề năm & bài hát', icon: FiMusic },
   { to: '/trinh-dieu-chinh/sinh-hoat', label: 'Sinh hoạt', icon: FiCalendar },
+  { to: '/trang-hoat-dong', label: 'Trang hoạt động', icon: FiFileText },
   { to: '/trinh-dieu-chinh/muc-vu', label: 'Mục vụ', icon: FiLayers },
   { to: '/website/general', label: 'Liên hệ & thông tin chung', icon: FiMail },
   { to: '/website', label: 'Tất cả nội dung website', icon: FiGlobe },

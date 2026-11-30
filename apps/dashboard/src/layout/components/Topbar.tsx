@@ -27,6 +27,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/website': 'Nội dung website',
   '/trinh-dieu-chinh/chu-de': 'Trình điều chỉnh · Chủ đề năm & Bài hát',
   '/trinh-dieu-chinh/sinh-hoat': 'Trình điều chỉnh · Nhịp sinh hoạt',
+  '/trang-hoat-dong': 'Trang hoạt động',
   '/trinh-dieu-chinh/muc-vu': 'Trình điều chỉnh · Trang Mục vụ',
   '/trinh-dieu-chinh/hoat-dong': 'Trình điều chỉnh · Mục vụ & Nhịp sinh hoạt',
 };
@@ -37,6 +38,7 @@ const getTitle = (path: string): string => {
   const list = PAGE_TITLES['/chuong-trinh'];
   if (path === '/chuong-trinh/moi') return `${list} · Tạo mới`;
   if (path.startsWith('/chuong-trinh/')) return `${list} · Sửa`;
+  if (path.startsWith('/trang-hoat-dong/')) return PAGE_TITLES['/trang-hoat-dong'];
   if (path.startsWith('/website/')) {
     const page = SITE_PAGES.find((p) => p.id === path.split('/')[2]);
     return page ? `${PAGE_TITLES['/website']} · ${page.label}` : PAGE_TITLES['/website'];

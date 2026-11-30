@@ -31,6 +31,7 @@ const ScheduleScreen = lazy(() => import('./screens/Schedule'));
 const TasksScreen = lazy(() => import('./screens/Tasks'));
 const WebsiteScreen = lazy(() => import('./screens/Website'));
 const ShowcaseEditorScreen = lazy(() => import('./screens/ShowcaseEditor'));
+const ActivityPagesScreen = lazy(() => import('./screens/ActivityPages'));
 const ThemeYearEditorScreen = lazy(() => import('./screens/ThemeYearEditor'));
 const VideosScreen = lazy(() => import('./screens/Videos'));
 
@@ -75,6 +76,7 @@ export default function App() {
               <Route path="/website/:pageId?" element={<WebsiteScreen />} />
               <Route path="/trinh-dieu-chinh/chu-de" element={<ThemeYearEditorScreen />} />
               <Route path="/trinh-dieu-chinh/sinh-hoat" element={<ShowcaseEditorScreen mode="schedule" />} />
+              <Route path="/trang-hoat-dong/:slug?" element={<ActivityPagesScreen />} />
               <Route path="/trinh-dieu-chinh/muc-vu" element={<ShowcaseEditorScreen mode="ministry" />} />
               <Route
                 path="/trinh-dieu-chinh/hoat-dong"

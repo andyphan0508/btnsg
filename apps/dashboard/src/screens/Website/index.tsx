@@ -11,6 +11,8 @@ import { useDialog } from '../../ui/DialogProvider';
 import SaveBar from '../../ui/SaveBar';
 import Modal from '../../ui/Modal';
 import PreviewFrame from './components/PreviewFrame';
+import ViewOnWeb from '../../ui/ViewOnWeb';
+import { ADVANCED_WEBSITE_PATH, findNavItem } from '../../layout/nav';
 import SectionEditor, { type EditLang } from './components/SectionEditor';
 
 /** Mục đã có màn hình riêng để sửa — ở tab tiếng Việt chỉ hiện thẻ dẫn sang đó. */
@@ -54,6 +56,8 @@ const WebsiteScreen = () => {
   }, [cleanDraft, savedContent]);
 
   const activePage = SITE_PAGES.find((page) => page.id === pageId) ?? SITE_PAGES[0];
+  // Trang có mục riêng trong menu → chỉ hiện trang đó. Không có → chế độ nâng cao với đủ 12 phần.
+  const focusItem = pageId ? findNavItem(`/website/${pageId}`) : undefined;
   const openPage = (id: string) => navigate(`/website/${id}`);
 
   // 3. API call functions
@@ -174,10 +178,20 @@ const WebsiteScreen = () => {
     <div>
       <div className="page-head">
         <div>
-          <h2>Nội dung trang công khai</h2>
+          <h2>{focusItem ? focusItem.label : 'Toàn bộ nội dung web'}</h2>
           <p className="page-sub">
-            Chỉnh chữ, ảnh, menu và cấu trúc các trang của website — xem trước trực tiếp trước khi lưu.
+            {focusItem
+              ? 'Sửa chữ và ảnh của trang. Khung bên phải là bản xem trước; bấm Lưu ở cuối màn hình để đăng.'
+              : 'Mọi phần chữ và ảnh của website, kể cả menu và thứ tự các khối. Các trang hay sửa đã có sẵn trong menu "Sửa trang web".'}
           </p>
+        </div>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          {focusItem && (
+            <Link to={ADVANCED_WEBSITE_PATH} className="btn btn-ghost" onClick={(event) => guardLeave(event, ADVANCED_WEBSITE_PATH)}>
+              Phần khác của web (nâng cao)
+            </Link>
+          )}
+          <ViewOnWeb path={activePage.path} />
         </div>
       </div>
 
@@ -195,7 +209,7 @@ const WebsiteScreen = () => {
         !loadError && <LoadingState />
       ) : (
         <>
-          {isNarrow ? (
+          {focusItem ? null : isNarrow ? (
             <select
               className="select website-page-select"
               aria-label="Chọn trang website"
@@ -279,7 +293,7 @@ const WebsiteScreen = () => {
       <Modal
         size="lg"
         isOpen={pickerCallback !== null}
-        title="Chọn ảnh từ Thư viện Khoảnh khắc"
+        title="Chọn ảnh từ mục Ảnh"
         onClose={() => setPickerCallback(null)}
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -290,7 +304,7 @@ const WebsiteScreen = () => {
             onChange={(e) => setPickerSearch(e.target.value)}
           />
           {filteredMoments.length === 0 ? (
-            <div className="cell-muted">Chưa có ảnh phù hợp trong Khoảnh khắc.</div>
+            <div className="cell-muted">Chưa có ảnh phù hợp trong mục Ảnh.</div>
           ) : (
             <div className="moments-picker-grid">
               {filteredMoments.map((m) => (
@@ -304,7 +318,7 @@ const WebsiteScreen = () => {
                   }}
                 >
                   <img src={m.thumbUrl} alt={m.caption || m.album} loading="lazy" />
-                  <span>{m.caption || m.programTitle || m.album || 'Khoảnh khắc'}</span>
+                  <span>{m.caption || m.programTitle || m.album || 'Ảnh'}</span>
                 </button>
               ))}
             </div>

@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { isHtmlContent, markdownToBasicHtml, type Note, type NoteCategory } from '@btnsg/shared';
 import { LANDING_URL } from '../../api/siteContentApi';
 import { useDirtyGuard } from '../../utils/useDirtyGuard';
+import { useComposeIntent } from '../../utils/useComposeIntent';
+import ViewOnWeb from '../../ui/ViewOnWeb';
 import { noteApi } from '../../api/resourceApi';
 import { todayIsoDate } from '../../utils/format';
 import { useDialog } from '../../ui/DialogProvider';
@@ -170,6 +172,7 @@ const NotebookScreen = () => {
     setJustSavedId(null);
     setViewMode('editor');
   };
+  useComposeIntent(openNewNote);
 
   const openEditFromPreview = (): void => {
     if (!selectedNote) return;
@@ -318,7 +321,7 @@ const NotebookScreen = () => {
             <button type="button" className="btn btn-ghost" style={styles.backBtn} onClick={cancelEditor}>
               <FiArrowLeft /> {selectedNoteId ? 'Quay lại xem' : 'Quay lại danh sách'}
             </button>
-            <h2>{editingNoteId ? 'Sửa ghi chép' : 'Ghi chép mới'}</h2>
+            <h2>{editingNoteId ? 'Sửa bài' : 'Bài mới'}</h2>
           </div>
         </div>
 
@@ -411,14 +414,17 @@ const NotebookScreen = () => {
     <div>
       <div className="page-head">
         <div>
-          <h2>Sổ ghi chép</h2>
+          <h2>Bài giảng</h2>
           <p className="page-sub">
-            Ghi chú cá nhân và lưu trữ bài giảng bằng Markdown — gắn thẻ và câu gốc để dễ tra cứu, đối chiếu về sau.
+            Bài giảng và ghi chép. Bài giảng bật "Công khai" sẽ hiện ở trang Bài giảng trên web; ghi chép riêng thì chỉ Ban xem được.
           </p>
         </div>
-        <button type="button" className="btn btn-primary" onClick={openNewNote}>
-          + Ghi chép mới
-        </button>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <ViewOnWeb path="/bai-giang" />
+          <button type="button" className="btn btn-primary" onClick={openNewNote}>
+            + Bài mới
+          </button>
+        </div>
       </div>
 
       <div style={styles.column}>

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchStorageUsage, usesR2, type StorageUsage } from '../../lib/images';
 import { supabase } from '../../lib/supabase';
+import SubNav, { STATS_SUBNAV } from '../../ui/SubNav';
 import LoadingState from '../../ui/LoadingState';
 import OrphanCleanup from './components/OrphanCleanup';
 
@@ -152,15 +153,17 @@ const StatsScreen = () => {
     <div className="stx">
       <div className="page-head">
         <div>
-          <h2>Tổng quan</h2>
+          <h2>Dung lượng & dọn kho</h2>
           <div className="page-sub">
-            {r2?.measuredAt ? `Kho ảnh đếm lại lúc ${new Date(r2.measuredAt).toLocaleString('vi-VN')}` : 'Dung lượng, số bài và tương tác của website.'}
+            {r2?.measuredAt ? `Kho ảnh đếm lại lúc ${new Date(r2.measuredAt).toLocaleString('vi-VN')}` : 'Dung lượng đã dùng, số bài và tin nhắn của website.'}
           </div>
         </div>
         <button type="button" className="btn btn-outline" onClick={load} disabled={loading}>
           {loading ? 'Đang tải…' : 'Làm mới'}
         </button>
       </div>
+
+      <SubNav items={STATS_SUBNAV} />
 
       {loading && !r2 && !admin && <LoadingState />}
       {error && <div className="form-error">{error}</div>}
@@ -262,7 +265,7 @@ const StatsScreen = () => {
                 <Stat value={c.news_published} label="Tin tức" hint={c.news_draft > 0 ? `${num(c.news_draft)} nháp` : undefined} to="/dang-bai" />
                 <Stat value={c.devotion_published} label="Tĩnh nguyện" hint={c.devotion_draft > 0 ? `${num(c.devotion_draft)} nháp` : undefined} to="/tinh-nguyen-bai" />
                 <Stat value={c.sermons} label="Bài giảng" to="/so-ghi-chep" />
-                <Stat value={c.moments} label="Khoảnh khắc" to="/khoanh-khac" />
+                <Stat value={c.moments} label="Ảnh" to="/khoanh-khac" />
                 <Stat value={c.push_subscribers} label="Máy nhận thông báo" />
                 <Stat value={c.push_sent} label="Thông báo đã gửi" to="/thong-bao-day" />
               </div>

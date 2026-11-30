@@ -11,6 +11,7 @@ import { useDialog } from '../../ui/DialogProvider';
 import LoadingState from '../../ui/LoadingState';
 import RichTextEditor from '../../ui/RichTextEditor';
 import SaveBar from '../../ui/SaveBar';
+import SubNav, { ACTIVITY_SUBNAV } from '../../ui/SubNav';
 import FieldInput, { TAG_DATALIST_ID } from '../Website/components/FieldInput';
 
 const SPECS = SITE_SECTIONS.find((sec) => sec.key === 'schedule')?.fields ?? [];
@@ -151,13 +152,15 @@ const ActivityPagesScreen = () => {
     <div>
       <div className="page-head">
         <div>
-          <h2>Trang hoạt động</h2>
+          <h2>Sinh hoạt</h2>
           <p className="page-sub">
-            Soạn nội dung riêng cho từng hoạt động hằng tuần — giới thiệu, nan đề cầu nguyện, bài đăng và album ảnh hiện trên trang{' '}
-            <code style={{ fontSize: '0.82rem' }}>/sinh-hoat/…</code>.
+            Bước 2: trang riêng của từng hoạt động — giới thiệu, nan đề cầu nguyện, bài đăng và album ảnh. Chọn hoạt động bên
+            trái để soạn.
           </p>
         </div>
       </div>
+
+      <SubNav items={ACTIVITY_SUBNAV} />
 
       <datalist id={TAG_DATALIST_ID}>
         {tags.map((t) => (
@@ -172,7 +175,7 @@ const ActivityPagesScreen = () => {
       ) : items.length === 0 ? (
         <div className="card">
           <p className="cell-muted">
-            Chưa có hoạt động nào. Thêm ở <Link to="/trinh-dieu-chinh/sinh-hoat">Trình điều chỉnh → Sinh hoạt</Link>.
+            Chưa có hoạt động nào. Thêm thẻ ở tab <Link to="/trinh-dieu-chinh/sinh-hoat">Thẻ sinh hoạt</Link> trước.
           </p>
         </div>
       ) : (
@@ -207,7 +210,7 @@ const ActivityPagesScreen = () => {
               })}
             </div>
             <p className="cell-muted apg-note">
-              Thêm / xoá / đổi tên hoạt động ở <Link to="/trinh-dieu-chinh/sinh-hoat">Trình điều chỉnh → Sinh hoạt</Link>.
+              Thêm / xoá / đổi tên hoạt động ở tab <Link to="/trinh-dieu-chinh/sinh-hoat">Thẻ sinh hoạt</Link>.
             </p>
           </aside>
 
@@ -293,7 +296,7 @@ const ActivityPagesScreen = () => {
               <section className="card">
                 <h3 className="apg-title">Bài đăng &amp; album ảnh</h3>
                 <p className="cell-muted" style={{ fontSize: 13, margin: '0 0 10px' }}>
-                  Gắn tag này cho bài viết (Đăng bài) hoặc ảnh (Khoảnh khắc) để chúng tự hiện trên trang hoạt động.
+                  Gắn tag này cho bài viết (mục Tin tức) hoặc ảnh (mục Ảnh) để chúng tự hiện trên trang hoạt động.
                 </p>
                 <div className="apg-two">
                   {renderField('postTag')}
@@ -301,7 +304,7 @@ const ActivityPagesScreen = () => {
                 </div>
                 <div className="apg-links">
                   <Link to="/dang-bai" className="btn btn-outline btn-sm">Đăng bài mới</Link>
-                  <Link to="/khoanh-khac" className="btn btn-outline btn-sm">Mở Khoảnh khắc</Link>
+                  <Link to="/khoanh-khac" className="btn btn-outline btn-sm">Mở mục Ảnh</Link>
                 </div>
               </section>
 

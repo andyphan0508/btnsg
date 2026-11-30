@@ -20,6 +20,7 @@ const NewsScreen = lazy(() => import('./screens/News'));
 const NotebookScreen = lazy(() => import('./screens/Notebook'));
 const PushNotifyScreen = lazy(() => import('./screens/PushNotify'));
 const StatsScreen = lazy(() => import('./screens/Stats'));
+const HomeScreen = lazy(() => import('./screens/Home'));
 const AnalyticsScreen = lazy(() => import('./screens/Analytics'));
 const ContactsScreen = lazy(() => import('./screens/Contacts'));
 const OverviewScreen = lazy(() => import('./screens/Overview'));
@@ -59,8 +60,9 @@ export default function App() {
                 </>
               ) : (
                 // Dashboard chỉ cho website: trang chủ (và link cũ tới module đã ẩn) về màn hình đăng bài.
-                <Route path="*" element={<Navigate to="/tong-quan" replace />} />
+                <Route path="*" element={<Navigate to="/bat-dau" replace />} />
               )}
+              <Route path="/bat-dau" element={<HomeScreen />} />
               <Route path="/tong-quan" element={<StatsScreen />} />
               <Route path="/lien-he" element={<ContactsScreen />} />
               <Route path="/truy-cap" element={<AnalyticsScreen />} />

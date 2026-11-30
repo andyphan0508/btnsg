@@ -89,7 +89,7 @@ const NewsImagePicker = ({
         type="button"
         className="btn btn-outline"
         disabled={isCompressing || uploadBlocked}
-        title={uploadBlocked ? 'Kho ảnh đã đầy 95% — tạm ngừng tải lên. Xem Tổng quan để dọn bớt.' : undefined}
+        title={uploadBlocked ? 'Kho ảnh đã đầy 95% — tạm ngừng tải lên. Xem Số liệu → Dung lượng để dọn bớt.' : undefined}
         onClick={() => fileInputRef.current?.click()}
       >
         {isCompressing ? 'Đang nén ảnh…' : '+ Chọn ảnh (tự nén về ~1600px)'}

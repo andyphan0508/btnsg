@@ -130,9 +130,9 @@ const PushNotifyScreen = () => {
     <div>
       <div className="page-head">
         <div>
-          <h2>Thông báo đẩy</h2>
+          <h2>Gửi thông báo</h2>
           <p className="page-sub">
-            Gửi thông báo tới điện thoại / máy tính của những bạn đã đồng ý nhận tin trên website.
+            Thông báo hiện trên điện thoại / máy tính của những bạn đã bấm "Nhận thông báo" trên website.
           </p>
         </div>
       </div>

@@ -107,10 +107,9 @@ const ThemeYearEditorScreen = () => {
     <div>
       <div className="page-head">
         <div>
-          <h2>Chủ đề năm &amp; Bài hát khẩu hiệu</h2>
+          <h2>Chủ đề năm</h2>
           <p className="page-sub">
-            Cập nhật tên Chủ đề năm, Câu Kinh Thánh gốc, lời bài hát khẩu hiệu và bản sheet nhạc hiển thị khi bạn trẻ
-            nhấn vào ở trang <code style={{ fontSize: '0.82rem' }}>/chu-de</code>.
+            Tên chủ đề, câu Kinh Thánh, lời và bản nhạc bài hát khẩu hiệu — hiện ở trang Chủ đề năm trên web.
           </p>
         </div>
 

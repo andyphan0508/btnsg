@@ -156,9 +156,8 @@ const ContactsScreen = () => {
   const head = (
     <div className="page-head">
       <div>
-        <span className="page-eyebrow">Điều hành</span>
-        <h1 className="page-title">Liên hệ</h1>
-        <p className="page-sub">Tin nhắn khách gửi từ website. Trả lời tại đây để khách thấy khi quay lại.</p>
+        <h2>Tin nhắn</h2>
+        <p className="page-sub">Khách nhắn qua nút "Kết nối" trên website. Trả lời ở đây, khách sẽ thấy khi quay lại web.</p>
       </div>
     </div>
   );

@@ -39,9 +39,9 @@ const ProgramsScreen = () => {
     <div>
       <div className="page-head">
         <div>
-          <h2>Chương trình thờ phượng</h2>
+          <h2>Chương trình tuần</h2>
           <p className="page-sub">
-            Soạn chương trình buổi nhóm hằng tuần. Bản đã công bố được trình chiếu tự động trên OpenPresenter.
+            Thứ tự buổi nhóm Chúa Nhật: bài hát, Kinh Thánh, phần đọc. Bấm Công bố thì phần mềm trình chiếu ở nhà thờ tự nhận chương trình.
           </p>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>

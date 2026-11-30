@@ -15,7 +15,7 @@ export const useStorageBlocked = (refreshKey = 0): boolean => {
   return isBlocked(usage);
 };
 
-export const STORAGE_BLOCKED_TIP = 'Kho ảnh đã đầy 95% — tạm ngừng tải lên. Xem Tổng quan để dọn bớt.';
+export const STORAGE_BLOCKED_TIP = 'Kho ảnh đã đầy 95% — tạm ngừng tải lên. Xem Số liệu → Dung lượng để dọn bớt.';
 
 /**
  * Chỉ hiện khi kho ảnh R2 sắp đầy (≥80%, vàng) hoặc đã chặn tải lên (≥95%, đỏ).
@@ -39,7 +39,7 @@ const StorageBanner = ({ refreshKey = 0 }: { refreshKey?: number }) => {
       <span>
         Kho ảnh R2: {formatBytes(usage.bytes)} / {formatBytes(usage.limitBytes)} miễn phí ({percent}%)
         {blocked ? ' — đã tạm ngừng nhận ảnh mới để không phát sinh phí. Hãy xoá bớt ảnh cũ.' : ' — sắp đầy, nên xoá bớt ảnh cũ.'}{' '}
-        <Link to="/tong-quan">Xem Tổng quan</Link>
+        <Link to="/tong-quan">Xem dung lượng</Link>
       </span>
     </div>
   );

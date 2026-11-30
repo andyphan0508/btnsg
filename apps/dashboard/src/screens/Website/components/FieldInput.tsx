@@ -122,7 +122,7 @@ const FieldInput = ({ field, value, onChange, onOpenMomentsPicker }: FieldInputP
                 className="btn btn-outline btn-sm"
                 onClick={() => onOpenMomentsPicker((pickedUrl) => onChange(pickedUrl))}
               >
-                <FiImage /> Chọn từ Khoảnh khắc
+                <FiImage /> Chọn từ mục Ảnh
               </button>
             )}
             {fullImageUrl && isSupabaseConfigured && (

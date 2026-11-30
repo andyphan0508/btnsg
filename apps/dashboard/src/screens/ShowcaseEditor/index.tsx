@@ -28,6 +28,7 @@ import { useDialog } from '../../ui/DialogProvider';
 import LoadingState from '../../ui/LoadingState';
 import SaveBar from '../../ui/SaveBar';
 import Modal from '../../ui/Modal';
+import SubNav, { ACTIVITY_SUBNAV } from '../../ui/SubNav';
 import CardEditModal, { type ShowcaseItemMode } from './components/CardEditModal';
 
 const MANAGED_KEYS = ['home', 'ministries', 'schedule', 'ministryPage', 'duties'] as const;
@@ -282,17 +283,11 @@ const ShowcaseEditorScreen = ({ mode }: ShowcaseEditorProps) => {
     <div>
       <div className="page-head">
         <div>
-          <h2>
-            {isScheduleOnly
-              ? 'Nhịp sinh hoạt mỗi tuần'
-              : isMinistryOnly
-                ? 'Trang Mục vụ & Ban ngành'
-                : 'Mục vụ & Nhịp sinh hoạt'}
-          </h2>
+          <h2>{isMinistryOnly ? 'Mục vụ' : 'Sinh hoạt'}</h2>
           <p className="page-sub">
             {isMinistryOnly
-              ? 'Chỉnh sửa tiêu đề, thêm/xóa/sửa các mảng mục vụ, đổi hình ảnh, trang đích và quản lý cơ sở & ban ngành đồng hành.'
-              : 'Mỗi hoạt động có trang riêng trên web (/sinh-hoat/…) và hiện trong menu "Hoạt động". Ở đây chỉnh thẻ (ngày, giờ, ảnh nền, mô tả) và thứ tự; nội dung trang riêng (giới thiệu, nan đề, bài đăng, album) soạn ở màn hình "Trang hoạt động".'}
+              ? 'Các mảng mục vụ và ban ngành đồng hành hiện ở trang Mục vụ: thêm, sửa, đổi ảnh, đổi thứ tự.'
+              : 'Bước 1: thẻ của từng hoạt động trên trang chủ (ngày, giờ, ảnh, mô tả, thứ tự). Bước 2: trang riêng của hoạt động — bấm tab "Trang riêng từng hoạt động".'}
           </p>
         </div>
 
@@ -309,6 +304,8 @@ const ShowcaseEditorScreen = ({ mode }: ShowcaseEditorProps) => {
           )}
         </div>
       </div>
+
+      {isScheduleOnly && <SubNav items={ACTIVITY_SUBNAV} />}
 
       <input
         ref={quickFileInputRef}
@@ -574,12 +571,12 @@ const ShowcaseEditorScreen = ({ mode }: ShowcaseEditorProps) => {
                             <button
                               type="button"
                               className="btn btn-ghost btn-sm"
-                              title="Chọn từ Khoảnh khắc"
+                              title="Chọn từ mục Ảnh"
                               onClick={() =>
                                 openMomentsPicker((url) => {
                                   const next = getItems(activeTab).map((cur, i) => (i === index ? { ...cur, image: url } : cur));
                                   setItems(activeTab, next);
-                                  notify('Đã chọn ảnh từ Khoảnh khắc — nhớ bấm "Lưu thay đổi".', 'info');
+                                  notify('Đã chọn ảnh từ mục Ảnh — nhớ bấm "Lưu thay đổi".', 'info');
                                 })
                               }
                             >
@@ -715,7 +712,7 @@ const ShowcaseEditorScreen = ({ mode }: ShowcaseEditorProps) => {
       <Modal
         size="lg"
         isOpen={pickerCallback !== null}
-        title="Chọn ảnh nền từ Thư viện Khoảnh khắc"
+        title="Chọn ảnh nền từ mục Ảnh"
         onClose={() => setPickerCallback(null)}
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -726,7 +723,7 @@ const ShowcaseEditorScreen = ({ mode }: ShowcaseEditorProps) => {
             onChange={(e) => setPickerSearch(e.target.value)}
           />
           {filteredMoments.length === 0 ? (
-            <div className="cell-muted">Chưa có ảnh phù hợp trong Khoảnh khắc.</div>
+            <div className="cell-muted">Chưa có ảnh phù hợp trong mục Ảnh.</div>
           ) : (
             <div className="moments-picker-grid">
               {filteredMoments.map((m) => (
@@ -740,7 +737,7 @@ const ShowcaseEditorScreen = ({ mode }: ShowcaseEditorProps) => {
                   }}
                 >
                   <img src={m.thumbUrl} alt={m.caption || m.album} loading="lazy" />
-                  <span>{m.caption || m.programTitle || m.album || 'Khoảnh khắc'}</span>
+                  <span>{m.caption || m.programTitle || m.album || 'Ảnh'}</span>
                 </button>
               ))}
             </div>

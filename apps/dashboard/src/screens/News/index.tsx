@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FiArrowLeft, FiExternalLink, FiEye, FiImage, FiPlus, FiSave, FiShare2 } from 'react-icons/fi';
 import { useLocation } from 'react-router-dom';
+import { useComposeIntent } from '../../utils/useComposeIntent';
+import ViewOnWeb from '../../ui/ViewOnWeb';
 import { isHtmlContent, markdownToBasicHtml, normalizeTag, sameTag, stripHtmlToText } from '@btnsg/shared';
 import { momentsApi, parseTags, type Moment } from '../../api/momentsApi';
 import { noteApi } from '../../api/resourceApi';
@@ -131,6 +133,7 @@ const NewsScreen = () => {
     resetForm();
     setViewMode('editor');
   };
+  useComposeIntent(openNewEditor);
 
   const validatePost = (): string | null => {
     if (!title.trim()) return 'Vui lòng nhập tiêu đề bài viết.';
@@ -291,7 +294,7 @@ const NewsScreen = () => {
       setMomentsLoading(true);
       setMomentsList(await momentsApi.list());
     } catch {
-      notify('Không tải được danh sách Khoảnh khắc.', 'error');
+      notify('Không tải được danh sách ảnh.', 'error');
     } finally {
       setMomentsLoading(false);
     }
@@ -382,7 +385,7 @@ const NewsScreen = () => {
   const pickMomentForPost = (moment: Moment) => {
     if (momentsPickerMode === 'cover') {
       setCoverName(moment.url);
-      notify('Đã chọn ảnh đại diện từ Khoảnh khắc.');
+      notify('Đã chọn ảnh đại diện từ mục Ảnh.');
     } else if (momentsPickerMode === 'content') {
       editorApiRef.current?.insertImage(moment.url, moment.caption || moment.album, moment.caption, 'center');
     }
@@ -420,10 +423,11 @@ const NewsScreen = () => {
     <div>
       <div className="page-head">
         <div>
-          <h2>{viewMode === 'list' ? (defaultCategory === 'tinh-nguyen' ? 'Quản lý Tĩnh nguyện' : 'Quản lý Tin tức & Bài viết') : editingPostId ? 'Chỉnh sửa bài viết' : 'Soạn bài viết mới'}</h2>
+          <h2>{viewMode === 'list' ? (defaultCategory === 'tinh-nguyen' ? 'Tĩnh nguyện' : 'Tin tức') : editingPostId ? 'Sửa bài viết' : 'Viết bài mới'}</h2>
           <p className="page-sub">
-            Soạn thảo trực quan: định dạng phông chữ, cỡ chữ, căn lề, chèn ảnh linh hoạt, xem trước
-            và chia sẻ trực tiếp lên Facebook.
+            {defaultCategory === 'tinh-nguyen'
+              ? 'Bài tĩnh nguyện hằng ngày. Lưu nháp để viết dần, bấm Đăng khi xong.'
+              : 'Tin và bài chia sẻ sau mỗi buổi nhóm. Lưu nháp để viết dần, bấm Đăng khi xong, rồi chia sẻ lên Facebook nếu muốn.'}
           </p>
         </div>
 
@@ -434,6 +438,7 @@ const NewsScreen = () => {
             </button>
           ) : (
             <>
+              <ViewOnWeb path={defaultCategory === 'tinh-nguyen' ? '/tinh-nguyen' : '/tin-tuc'} />
               <button type="button" className="btn btn-primary" onClick={openNewEditor}>
                 <FiPlus /> Viết bài mới
               </button>
@@ -653,7 +658,7 @@ const NewsScreen = () => {
                         className="btn btn-outline btn-sm"
                         onClick={() => openMomentsPicker('cover')}
                       >
-                        Từ Khoảnh khắc
+                        Từ mục Ảnh
                       </button>
                       <button type="button" className="btn btn-ghost btn-sm" onClick={() => setCoverName('')}>
                         Gỡ bìa
@@ -676,7 +681,7 @@ const NewsScreen = () => {
                       className="btn btn-outline btn-sm"
                       onClick={() => openMomentsPicker('cover')}
                     >
-                      <FiImage /> Chọn từ Khoảnh khắc
+                      <FiImage /> Chọn từ mục Ảnh
                     </button>
                   </div>
                 )}
@@ -740,7 +745,7 @@ const NewsScreen = () => {
       <Modal
         size="lg"
         isOpen={momentsPickerMode !== null}
-        title={momentsPickerMode === 'cover' ? 'Chọn ảnh đại diện từ Khoảnh khắc' : 'Chèn ảnh từ Khoảnh khắc'}
+        title={momentsPickerMode === 'cover' ? 'Chọn ảnh đại diện từ mục Ảnh' : 'Chèn ảnh từ mục Ảnh'}
         onClose={() => setMomentsPickerMode(null)}
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -751,9 +756,9 @@ const NewsScreen = () => {
             onChange={(e) => setMomentsSearch(e.target.value)}
           />
           {momentsLoading ? (
-            <div className="cell-muted">Đang tải Khoảnh khắc…</div>
+            <div className="cell-muted">Đang tải ảnh…</div>
           ) : filteredMoments.length === 0 ? (
-            <div className="cell-muted">Không có ảnh phù hợp trong Khoảnh khắc.</div>
+            <div className="cell-muted">Không có ảnh phù hợp trong mục Ảnh.</div>
           ) : (
             <div className="moments-picker-grid">
               {filteredMoments.map((m) => (
@@ -765,7 +770,7 @@ const NewsScreen = () => {
                   title={m.caption || m.programTitle || m.album}
                 >
                   <img src={m.thumbUrl} alt={m.caption || m.album} loading="lazy" />
-                  <span>{m.caption || m.programTitle || m.album || 'Khoảnh khắc'}</span>
+                  <span>{m.caption || m.programTitle || m.album || 'Ảnh'}</span>
                 </button>
               ))}
             </div>

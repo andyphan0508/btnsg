@@ -11,6 +11,7 @@ import { migrateImagesToR2 } from '../../api/imageMigration';
 import { useDialog } from '../../ui/DialogProvider';
 import StorageBanner, { STORAGE_BLOCKED_TIP, useStorageBlocked } from '../../ui/StorageBanner';
 import EmptyState from '../../ui/EmptyState';
+import ViewOnWeb from '../../ui/ViewOnWeb';
 import LoadingState from '../../ui/LoadingState';
 import MomentEditModal from './components/MomentEditModal';
 import MomentBulkModal, { type MomentBulkPatch } from './components/MomentBulkModal';
@@ -452,13 +453,14 @@ const MomentsScreen = () => {
     <div>
       <div className="page-head">
         <div>
-          <h2>Quản lý Gallery & Phân loại ảnh</h2>
+          <h2>Ảnh</h2>
           <p className="page-sub">
-            Phân loại ảnh theo Chương trình buổi nhóm, Tuần ISO và Tag hiển thị lên trang web. Bấm vào từng ảnh để sửa chi
-            tiết hoặc chọn nhiều ảnh để gắn tag hàng loạt.
+            Ảnh các buổi nhóm, hiện ở Thư viện ảnh trên web. Gắn tag (VD: thăm viếng) để ảnh hiện đúng chỗ. Bấm một ảnh để
+            sửa, hoặc chọn nhiều ảnh để gắn tag cùng lúc.
           </p>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <ViewOnWeb path="/thu-vien" />
           <button
             type="button"
             className={`btn ${showUploadPanel ? 'btn-outline' : 'btn-primary'}`}
@@ -492,7 +494,7 @@ const MomentsScreen = () => {
 
         {showUploadPanel && (
           <div className="card">
-            <div className="card-title">Đăng ảnh buổi nhóm / Khoảnh khắc</div>
+            <div className="card-title">Đăng ảnh buổi nhóm</div>
             {usesR2 && <StorageBanner refreshKey={moments.length} />}
             {!usesR2 && moments.length > 0 && (
               <div style={styles.usage} title="Gói Supabase miễn phí có 1GB lưu ảnh.">

@@ -19,6 +19,7 @@ import { useDialog } from '../../ui/DialogProvider';
 import FacebookShareModal, { PUBLIC_LANDING_URL } from '../../ui/FacebookShareModal';
 import LoadingState from '../../ui/LoadingState';
 import Modal from '../../ui/Modal';
+import ViewOnWeb from '../../ui/ViewOnWeb';
 import { useDirtyGuard } from '../../utils/useDirtyGuard';
 
 const VIDEO_CATEGORIES = [
@@ -235,21 +236,13 @@ const VideosScreen = () => {
     <div className="screen">
       <div className="page-head">
         <div>
-          <h2 className="page-title">Đăng & Quản lý Video</h2>
+          <h2 className="page-title">Video</h2>
           <p className="page-sub">
-            Chỉ cần dán đường dẫn YouTube, Facebook, Vimeo, TikTok hoặc Google Drive — hệ thống tự động tạo khung{' '}
-            <code>&lt;iframe&gt;</code> phát trực tiếp trên website.
+            Dán link YouTube, Facebook, Vimeo, TikTok hoặc Google Drive. Video sẽ phát ngay trên website, không cần tải lên.
           </p>
         </div>
         <div className="head-actions">
-          <a
-            href={`${(LANDING_URL || PUBLIC_LANDING_URL).replace(/\/$/, '')}/video`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn-outline"
-          >
-            <FiExternalLink /> Xem trang Video
-          </a>
+          <ViewOnWeb path="/video" />
           <button type="button" className="btn btn-primary" onClick={openCreateModal}>
             <FiPlus /> Đăng Video mới
           </button>

@@ -105,7 +105,7 @@ export const SITE_HERO_THEME_OPTIONS: SiteOption[] = [
   { value: 'minimal', label: 'Tối giản gọn (Minimal Banner)' },
 ];
 
-const RICH_HINT = '*chữ* → nhấn màu · {anh} → viên ảnh nhóm · {logo} → logo';
+const RICH_HINT = 'Mẹo: viết *chữ* để tô màu nhấn · gõ {anh} để chèn ảnh nhóm tròn · gõ {logo} để chèn logo';
 const icon = () => field('icon', 'Icon', 'select', { options: SITE_ICON_OPTIONS });
 const pageHero = (title: string, lead: string) => ({
   pageTitle: title,
@@ -140,7 +140,7 @@ const pageHeroFields = () => [
   field('pageTitle', 'Tiêu đề đầu trang'),
   field('pageLead', 'Mô tả đầu trang', 'textarea'),
   field('pageImage', 'Ảnh bìa đầu trang (thay đổi & crop)', 'image'),
-  field('pageHeroTheme', 'Preset giao diện Hero đầu trang', 'select', { options: SITE_HERO_THEME_OPTIONS }),
+  field('pageHeroTheme', 'Kiểu phần đầu trang', 'select', { options: SITE_HERO_THEME_OPTIONS }),
 ];
 
 export const SITE_PAGES: SitePage[] = [
@@ -151,7 +151,7 @@ export const SITE_PAGES: SitePage[] = [
     sections: [
       {
         key: 'general',
-        label: 'Thương hiệu & SEO',
+        label: 'Tên Ban & hiển thị trên Google',
         fields: [
           field('brand', 'Tên Ban'),
           field('brandCity', 'Thành phố (chữ nghiêng cạnh tên)'),
@@ -161,8 +161,8 @@ export const SITE_PAGES: SitePage[] = [
           field('email', 'Email nhận lời nhắn'),
           field('facebook', 'Link Fanpage Facebook', 'url'),
           field('footerAbout', 'Giới thiệu ở chân trang', 'textarea'),
-          field('seoTitle', 'Tiêu đề tab trình duyệt (SEO)'),
-          field('seoDescription', 'Mô tả khi tìm kiếm Google (SEO)', 'textarea'),
+          field('seoTitle', 'Tiêu đề trên tab trình duyệt và Google'),
+          field('seoDescription', 'Đoạn mô tả hiện dưới tiêu đề trên Google', 'textarea'),
         ],
         defaults: {
           brand: 'Ban Thanh Niên',
@@ -230,7 +230,7 @@ export const SITE_PAGES: SitePage[] = [
     sections: [
       {
         key: 'hero',
-        label: 'Phần mở đầu (Hero)',
+        label: 'Phần đầu trang chủ',
         fields: [
           field('org', 'Dòng nhỏ phía trên tiêu đề'),
           field('line1', 'Tiêu đề — dòng 1', 'rich', { hint: RICH_HINT }),
@@ -241,8 +241,8 @@ export const SITE_PAGES: SitePage[] = [
           field('image', 'Ảnh nhóm', 'image', {
             hint: 'Dán link ảnh Google Drive hoặc https://… — để trống dùng ảnh mặc định. Ảnh này cũng dùng cho {anh}.',
           }),
-          field('imageAlt', 'Mô tả ảnh (cho người khiếm thị & SEO)'),
-          field('heroTheme', 'Preset giao diện Hero trang chủ', 'select', { options: SITE_HERO_THEME_OPTIONS }),
+          field('imageAlt', 'Mô tả ảnh (đọc cho người khiếm thị, giúp Google hiểu ảnh)'),
+          field('heroTheme', 'Kiểu phần đầu trang chủ', 'select', { options: SITE_HERO_THEME_OPTIONS }),
         ],
         defaults: {
           org: 'Ban Thanh Niên · Hội Thánh Tin Lành Sài Gòn',

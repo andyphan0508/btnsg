@@ -454,7 +454,7 @@ const RichTextEditor = ({
           </button>
           {onOpenMomentsPicker && (
             <button type="button" className="btn btn-outline btn-sm" onClick={() => { saveSelection(); onOpenMomentsPicker(); }}>
-              + Từ Khoảnh khắc
+              + Từ mục Ảnh
             </button>
           )}
 

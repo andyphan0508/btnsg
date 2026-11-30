@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { supabase } from '../../lib/supabase';
 import { fillDays, formatDuration, groupReferrers, pageName, vnDay, type DailyRow, type ReferrerRow } from '../../lib/analytics';
+import SubNav, { STATS_SUBNAV } from '../../ui/SubNav';
 import LoadingState from '../../ui/LoadingState';
 
 type Summary = {
@@ -151,7 +152,7 @@ const AnalyticsScreen = () => {
     <div className="stx anx">
       <div className="page-head">
         <div>
-          <h2>Truy cập</h2>
+          <h2>Lượt xem</h2>
           <div className="page-sub">Người xem vào trang nào, ở lại bao lâu, rời đi lúc nào. Không dùng cookie, không lưu IP.</div>
         </div>
         <div className="anx-tools">
@@ -167,6 +168,8 @@ const AnalyticsScreen = () => {
           </button>
         </div>
       </div>
+
+      <SubNav items={STATS_SUBNAV} />
 
       {loading && !data && <LoadingState />}
       {error && <div className="form-error">{error}</div>}

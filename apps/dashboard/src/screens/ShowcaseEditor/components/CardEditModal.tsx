@@ -195,7 +195,7 @@ const CardEditModal = ({
                 className="btn btn-outline btn-sm"
                 onClick={() => onOpenMomentsPicker((url) => setField('image', url))}
               >
-                <FiImage /> Chọn từ Khoảnh khắc
+                <FiImage /> Chọn từ mục Ảnh
               </button>
             )}
             {Boolean(draft.image) && (
@@ -384,7 +384,7 @@ const CardEditModal = ({
           </div>
 
           <div className="field" style={{ margin: 0 }}>
-            <label className="field-label">Hoặc tự động lấy ảnh Khoảnh khắc theo Tag</label>
+            <label className="field-label">Hoặc tự động lấy ảnh trong mục Ảnh theo tag</label>
             <input
               className="input"
               value={String(draft.tag ?? '')}

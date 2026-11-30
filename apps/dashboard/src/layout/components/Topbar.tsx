@@ -15,7 +15,7 @@ const formatTodayLabel = (): string => {
 const Topbar = () => {
   const location = useLocation();
   const { profile, isAdmin, isDemo, signOut } = useAuth();
-  const title = pageTitle(location.pathname);
+  const title = pageTitle(location.pathname, location.search.includes('nang-cao'));
 
   return (
     <header className="topbar">

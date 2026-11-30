@@ -22,18 +22,19 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
 /** Chúa Nhật gần nhất tính từ hôm nay (giờ Việt Nam); hôm nay là CN thì lấy hôm nay. */
 const nextSunday = (): Date => {
-  const vn = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Ho_Chi_Minh' }));
-  vn.setDate(vn.getDate() + ((7 - vn.getDay()) % 7));
-  return vn;
+  const [y, m, d] = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date()).split('-').map(Number);
+  const day = new Date(y, m - 1, d);
+  day.setDate(d + ((7 - day.getDay()) % 7));
+  return day;
 };
 const isoDate = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
 const ACTIONS: { label: string; to: string; icon: IconType; compose?: boolean }[] = [
   { label: 'Viết tin tức', to: '/dang-bai', icon: FiFileText, compose: true },
-  { label: 'Đăng ảnh', to: '/khoanh-khac', icon: FiImage },
+  { label: 'Đăng ảnh', to: '/khoanh-khac', icon: FiImage, compose: true },
   { label: 'Thêm bài giảng', to: '/so-ghi-chep', icon: FiBookOpen, compose: true },
   { label: 'Bài tĩnh nguyện', to: '/tinh-nguyen-bai', icon: FiFeather, compose: true },
-  { label: 'Đăng video', to: '/video', icon: FiVideo },
+  { label: 'Đăng video', to: '/video', icon: FiVideo, compose: true },
   { label: 'Gửi thông báo', to: '/thong-bao-day', icon: FiSend },
 ];
 

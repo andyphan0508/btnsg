@@ -16,6 +16,7 @@ import LoadingState from '../../ui/LoadingState';
 import MomentEditModal from './components/MomentEditModal';
 import MomentBulkModal, { type MomentBulkPatch } from './components/MomentBulkModal';
 import { todayIsoDate } from '../../utils/format';
+import { useComposeIntent } from '../../utils/useComposeIntent';
 import { compressForGallery, formatBytes, isImageFile } from '../../utils/imageCompress';
 
 /** Số ảnh nén + upload cùng lúc: nhanh hơn tuần tự mà không làm treo máy khi chọn hàng trăm ảnh. */
@@ -43,6 +44,7 @@ const MomentsScreen = () => {
 
   // Panel đăng ảnh (mở sẵn khi chưa có ảnh nào, thu gọn được để xem gallery rộng rãi)
   const [showUploadPanel, setShowUploadPanel] = useState<boolean>(false);
+  useComposeIntent(() => setShowUploadPanel(true));
   const [selectedProgramId, setSelectedProgramId] = useState<string>('');
   const [album, setAlbum] = useState<string>('');
   const [caption, setCaption] = useState<string>('');

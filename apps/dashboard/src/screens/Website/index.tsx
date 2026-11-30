@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { mergeSiteContent, SITE_PAGES, SITE_SECTIONS, type SiteContent, type SiteRecord } from '@btnsg/shared';
 import { siteContentApi } from '../../api/siteContentApi';
 import { momentsApi, type Moment } from '../../api/momentsApi';
@@ -55,10 +55,13 @@ const WebsiteScreen = () => {
     return new Set(SITE_SECTIONS.filter((s) => !sameValue(cleanDraft[s.key], savedContent[s.key])).map((s) => s.key));
   }, [cleanDraft, savedContent]);
 
+  const [searchParams] = useSearchParams();
+  // Mở từ chế độ nâng cao (tab) thì giữ nguyên 12 tab, kể cả trang có mục riêng trong menu.
+  const advanced = searchParams.has('nang-cao');
   const activePage = SITE_PAGES.find((page) => page.id === pageId) ?? SITE_PAGES[0];
   // Trang có mục riêng trong menu → chỉ hiện trang đó. Không có → chế độ nâng cao với đủ 12 phần.
-  const focusItem = pageId ? findNavItem(`/website/${pageId}`) : undefined;
-  const openPage = (id: string) => navigate(`/website/${id}`);
+  const focusItem = pageId && !advanced ? findNavItem(`/website/${pageId}`) : undefined;
+  const openPage = (id: string) => navigate(`/website/${id}?nang-cao`);
 
   // 3. API call functions
   const fetchContent = async (): Promise<boolean> => {

@@ -145,7 +145,11 @@ const SUB_TITLES: [string, string][] = [
 export const findNavItem = (pathname: string) => ALL_ITEMS.find((it) => it.to !== '/' && inside(pathname, it.to));
 
 /** Tiêu đề trên Topbar, lấy từ cùng danh sách menu. */
-export const pageTitle = (pathname: string): string => {
+export const pageTitle = (pathname: string, advanced = false): string => {
+  if (advanced && inside(pathname, ADVANCED_WEBSITE_PATH)) {
+    const page = SITE_PAGES.find((p) => p.id === pathname.split('/')[2]);
+    return page ? `Toàn bộ nội dung web · ${page.label}` : 'Toàn bộ nội dung web';
+  }
   const sub = SUB_TITLES.find(([to]) => inside(pathname, to));
   if (sub) return sub[1];
   if (pathname.startsWith('/chuong-trinh/')) return 'Chương trình tuần · Sửa';

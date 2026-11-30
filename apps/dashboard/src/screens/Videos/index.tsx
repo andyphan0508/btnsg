@@ -21,6 +21,7 @@ import LoadingState from '../../ui/LoadingState';
 import Modal from '../../ui/Modal';
 import ViewOnWeb from '../../ui/ViewOnWeb';
 import { useDirtyGuard } from '../../utils/useDirtyGuard';
+import { useComposeIntent } from '../../utils/useComposeIntent';
 
 const VIDEO_CATEGORIES = [
   'Sinh hoạt & Thông công',
@@ -152,6 +153,7 @@ const VideosScreen = () => {
     markClean();
     setIsModalOpen(true);
   };
+  useComposeIntent(openCreateModal);
 
   const openEditModal = (index: number) => {
     setEditingIndex(index);

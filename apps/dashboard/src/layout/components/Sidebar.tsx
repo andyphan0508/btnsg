@@ -5,18 +5,19 @@ import { ADVANCED_WEBSITE_PATH, HOME_PATH, isNavActive, navGroups, type NavItem 
 type Props = { unread: number };
 
 const Sidebar = ({ unread }: Props) => {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const advancedQuery = search.includes('nang-cao');
   // Tài khoản (admin) mở từ Topbar — sidebar chỉ giữ các mục làm hằng tuần.
   const groups = navGroups(false);
-  const inAdvanced =
-    pathname.startsWith(ADVANCED_WEBSITE_PATH) && !groups.some((g) => g.items.some((item) => isNavActive(item, pathname)));
+  const active = (item: NavItem) => !advancedQuery && isNavActive(item, pathname);
+  const inAdvanced = pathname.startsWith(ADVANCED_WEBSITE_PATH) && !groups.some((g) => g.items.some(active));
 
   const renderLink = (item: NavItem) => (
     <Link
       key={item.to}
       to={item.to}
-      className={`sidebar-link${isNavActive(item, pathname) ? ' active' : ''}`}
-      aria-current={isNavActive(item, pathname) ? 'page' : undefined}
+      className={`sidebar-link${active(item) ? ' active' : ''}`}
+      aria-current={active(item) ? 'page' : undefined}
     >
       <item.icon />
       <span>{item.label}</span>

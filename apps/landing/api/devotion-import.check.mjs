@@ -36,7 +36,12 @@ assert.deepEqual(leaked, []);
 assert.equal(parseItem('<title>Không có ngày</title>'), null);
 
 const it = (date, title = 't') => ({ date, title });
-const got = pickNew([it('2026-12-02'), it('2026-12-01'), it('2026-11-30'), it('2026-11-29'), it('2026-11-28')], [{ date: '2026-11-30' }], '2026-12-01');
-assert.deepEqual(got.map((x) => x.date), ['2026-12-01', '2026-11-29'], 'chỉ hôm nay + bù 2 ngày, bỏ bài đã có, bỏ bài ngày mai');
+const feed = [it('2026-12-02'), it('2026-12-01', 'A'), it('2026-11-30', 'B'), it('2026-11-29', 'C'), it('2026-11-28')];
+const have = [
+  { date: '2026-11-30', title: 'Khác', tags: ['Bài Học Kinh Thánh Hàng Ngày'] }, // đã tự đăng (httlvn sửa tiêu đề sau)
+  { date: '2026-11-29', title: ' c ', tags: [] }, // Ban đăng tay cùng tiêu đề
+  { date: '2026-12-01', title: 'Bài Ban tự viết', tags: [] }, // khác tiêu đề → không chặn
+];
+assert.deepEqual(pickNew(feed, have, '2026-12-01').map((x) => x.date), ['2026-12-01'], 'chỉ hôm nay + bù 2 ngày, bỏ bài đã có, bỏ bài ngày mai');
 
 console.log('devotion-import: OK');

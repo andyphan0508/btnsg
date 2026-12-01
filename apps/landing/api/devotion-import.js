@@ -5,7 +5,8 @@
  * - Nguồn: RSS của chuyên mục (10 bài mới nhất, có đủ nội dung) — không cần đọc HTML trang web.
  * - Ngày của bài = ngày ghi ở cuối tiêu đề ("… – 1/12/2026"); httlvn đăng tối hôm trước.
  * - Lấy bài của hôm nay; lỡ cron hỏng vài hôm thì bù tối đa CATCH_UP_DAYS ngày gần nhất.
- * - Không đăng trùng: bỏ qua ngày đã có bài mang thẻ TAG (bài tự đăng); bài Ban tự viết cùng ngày không bị ảnh hưởng.
+ * - Không đăng trùng: bỏ qua ngày đã có bài mang thẻ TAG (bài tự đăng) hoặc bài cùng tiêu đề (Ban đăng tay);
+ *   bài Ban tự viết khác tiêu đề cùng ngày không chặn bài tự động.
  *
  * GET /api/devotion-import?dry=1 → xem trước bài trong feed (không đọc/ghi Supabase, không cần CRON_SECRET).
  */
@@ -101,11 +102,15 @@ export function parseItem(xml) {
 const todayVN = (now = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(now);
 const addDays = (iso, n) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
 
-/** Chọn bài cần đăng: ngày trong [hôm nay − CATCH_UP_DAYS, hôm nay], ngày đó chưa có bài tự đăng (existing = [{date}]). */
+/** Chọn bài cần đăng: ngày trong [hôm nay − CATCH_UP_DAYS, hôm nay], chưa có bài tự đăng ngày đó hay bài cùng tiêu đề. */
 export function pickNew(items, existing, today) {
   const from = addDays(today, -CATCH_UP_DAYS);
-  const have = new Set(existing.map((p) => p.date));
-  return items.filter((it) => it && it.date >= from && it.date <= today && !have.has(it.date));
+  const auto = new Set(existing.filter((p) => p.tags?.includes(TAG)).map((p) => p.date));
+  const titles = new Set(existing.map((p) => `${p.date}|${p.title.trim().toLowerCase()}`));
+  return items.filter(
+    (it) =>
+      it && it.date >= from && it.date <= today && !auto.has(it.date) && !titles.has(`${it.date}|${it.title.trim().toLowerCase()}`),
+  );
 }
 
 export default async function handler(req, res) {
@@ -130,7 +135,7 @@ export default async function handler(req, res) {
     let existing = [];
     if (!dry) {
       const from = addDays(today, -CATCH_UP_DAYS);
-      const r = await fetch(`${url}/rest/v1/posts?select=date&category=eq.tinh-nguyen&tags=cs.${encodeURIComponent(`{"${TAG}"}`)}&date=gte.${from}`, { headers });
+      const r = await fetch(`${url}/rest/v1/posts?select=date,title,tags&category=eq.tinh-nguyen&date=gte.${from}`, { headers });
       if (!r.ok) throw new Error(`Supabase đọc posts lỗi ${r.status}: ${await r.text()}`);
       existing = await r.json();
     }

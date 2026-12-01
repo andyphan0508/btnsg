@@ -28,6 +28,7 @@ import {
   FiVideo,
   FiBell,
   FiGrid,
+  FiHeart,
 } from 'react-icons/fi';
 import { FINANCE_ENABLED, INTERNAL_ENABLED } from '../lib/features';
 
@@ -91,6 +92,7 @@ const WEB_GROUPS: NavGroup[] = [
       { to: '/trinh-dieu-chinh/sinh-hoat', label: 'Sinh hoạt', icon: FiCalendar, also: ['/trang-hoat-dong'] },
       { to: '/trinh-dieu-chinh/muc-vu', label: 'Mục vụ', icon: FiLayers },
       { to: '/website/general', label: 'Liên hệ & chân trang', icon: FiMapPin },
+      { to: '/website/giving', label: 'Dâng hiến', icon: FiHeart },
     ],
   },
   {

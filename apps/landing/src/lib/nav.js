@@ -35,6 +35,7 @@ export const sheetNav = [
   { to: "/tinh-nguyen", label: "Tĩnh nguyện", desc: "Lời Chúa mỗi ngày để đọc chậm và cầu nguyện" },
   { to: "/video", label: "Video", desc: "Thờ phượng, lời chứng & sinh hoạt" },
   { to: "/lien-he", label: "Liên hệ", desc: "Địa chỉ, bản đồ, kết nối" },
+  { to: "/dang-hien", label: "Dâng hiến", desc: "Chuyển khoản & mã QR" },
 ];
 
 /** Gộp các mục cùng `group` thành một nhóm đặt tại vị trí mục đầu tiên: [{ group: '' | 'Bài đọc', items }]. */

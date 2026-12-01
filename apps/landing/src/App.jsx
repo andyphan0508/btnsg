@@ -25,6 +25,7 @@ const pages = {
   ActivityDetail: () => import("./pages/ActivityDetail.jsx"),
   Ministry: () => import("./pages/Ministry.jsx"),
   ContactPage: () => import("./pages/ContactPage.jsx"),
+  Giving: () => import("./pages/Giving.jsx"),
   Gallery: () => import("./pages/Gallery.jsx"),
   News: () => import("./pages/News.jsx"),
   NewsPost: () => import("./pages/NewsPost.jsx"),
@@ -38,6 +39,7 @@ const Theme = lazy(() => trackLoad(pages.Theme()));
 const Activities = lazy(() => trackLoad(pages.Activities()));
 const ActivityDetail = lazy(() => trackLoad(pages.ActivityDetail()));
 const Ministry = lazy(() => trackLoad(pages.Ministry()));
+const Giving = lazy(() => trackLoad(pages.Giving()));
 const ContactPage = lazy(() => trackLoad(pages.ContactPage()));
 const Gallery = lazy(() => trackLoad(pages.Gallery()));
 const News = lazy(() => trackLoad(pages.News()));
@@ -83,6 +85,7 @@ export default function App() {
               <Route path="/sinh-hoat/:slug" element={<ActivityDetail />} />
               <Route path="/muc-vu" element={<Ministry />} />
               <Route path="/lien-he" element={<ContactPage />} />
+              <Route path="/dang-hien" element={<Giving />} />
               <Route path="/thu-vien" element={<Gallery />} />
               <Route path="/tin-tuc" element={<News />} />
               <Route path="/tin-tuc/:postId" element={<NewsPost />} />

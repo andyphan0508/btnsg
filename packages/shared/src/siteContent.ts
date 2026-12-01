@@ -95,6 +95,7 @@ export const SITE_LINK_OPTIONS: SiteOption[] = [
   { value: '/chu-de', label: 'Chủ đề năm (/chu-de)' },
   { value: '/gioi-thieu', label: 'Giới thiệu (/gioi-thieu)' },
   { value: '/lien-he', label: 'Liên hệ (/lien-he)' },
+  { value: '/dang-hien', label: 'Dâng hiến (/dang-hien)' },
 ];
 
 export const SITE_HERO_THEME_OPTIONS: SiteOption[] = [
@@ -708,6 +709,50 @@ export const SITE_PAGES: SitePage[] = [
     ],
   },
   {
+    id: 'giving',
+    label: 'Dâng hiến',
+    path: '/dang-hien',
+    sections: [
+      {
+        key: 'givingPage',
+        label: 'Nội dung trang',
+        fields: [
+          ...pageHeroFields(),
+          field('intro', 'Lời mời dâng hiến', 'textarea'),
+          field('verse', 'Câu Kinh Thánh', 'textarea'),
+          field('verseRef', 'Trích dẫn (VD II Cô-rinh-tô 9:7)'),
+          field('note', 'Lưu ý / cách ghi nội dung chuyển khoản', 'textarea', {
+            hint: 'Hiện dưới các tài khoản. VD: ghi rõ "Dâng hiến BTN" để Ban dễ đối chiếu.',
+          }),
+          field('showInNav', 'Hiện nút "Dâng hiến" trên thanh menu', 'checkbox'),
+        ],
+        defaults: {
+          ...pageHero('Dâng hiến', 'Mỗi phần dâng hiến của bạn góp vào các sinh hoạt, mục vụ và công tác xã hội của Ban Thanh Niên.'),
+          intro: 'Cảm ơn bạn đã đồng hành cùng Ban Thanh Niên. Bạn có thể dâng hiến trực tiếp tại buổi nhóm Chúa Nhật hoặc chuyển khoản theo thông tin bên dưới.',
+          verse: 'Mỗi người nên tùy theo lòng mình đã định mà quyên ra, không phải phàn nàn hay là vì ép uổng; vì Đức Chúa Trời yêu kẻ dâng của cách vui lòng.',
+          verseRef: 'II Cô-rinh-tô 9:7',
+          note: 'Nội dung chuyển khoản: Dâng hiến BTN + tên của bạn (có thể để trống tên nếu muốn).',
+          showInNav: true,
+        },
+      },
+      {
+        key: 'givingAccounts',
+        label: 'Tài khoản & mã QR',
+        hint: 'Mỗi tài khoản một thẻ. Ảnh QR: tải ảnh mã QR từ app ngân hàng (VietQR), crop vừa khung mã.',
+        list: { itemLabel: 'tài khoản', titleField: 'bank' },
+        fields: [
+          field('label', 'Mục đích (VD Quỹ Ban Thanh Niên)'),
+          field('bank', 'Ngân hàng (VD Vietcombank – CN TP. HCM)'),
+          field('accountName', 'Tên tài khoản'),
+          field('accountNumber', 'Số tài khoản'),
+          field('transferNote', 'Nội dung chuyển khoản gợi ý'),
+          field('qr', 'Ảnh mã QR', 'image'),
+        ],
+        defaults: [],
+      },
+    ],
+  },
+  {
     id: 'media',
     label: 'Tin tức & Thư viện',
     path: '/tin-tuc',
@@ -894,6 +939,7 @@ export const SITE_PAGES: SitePage[] = [
               { value: 'activities', label: 'Sinh hoạt (/sinh-hoat)' },
               { value: 'ministry', label: 'Mục vụ (/muc-vu)' },
               { value: 'contact', label: 'Liên hệ (/lien-he)' },
+              { value: 'giving', label: 'Dâng hiến (/dang-hien)' },
             ],
           }),
           field('eyebrow', 'Nhãn nhỏ (tùy chọn)'),

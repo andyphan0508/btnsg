@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { PiArrowRight, PiCaretDown, PiMoon, PiSun } from "react-icons/pi";
+import { PiArrowRight, PiCaretDown, PiHandHeart, PiMoon, PiSun } from "react-icons/pi";
 import { expandActivities, groupNav, nav } from "../lib/nav.js";
 import { content } from "../lib/siteContent.js";
 import { activityList } from "../lib/activities.js";
@@ -88,7 +88,7 @@ export default function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const isEn = getLang() === "en";
-  const { general, navItems } = content;
+  const { general, navItems, givingPage } = content;
   const visibleNav = expandActivities(
     Array.isArray(navItems) && navItems.length > 0 ? navItems.filter((item) => item.visible !== false && item.to) : nav,
     activityList(),
@@ -161,6 +161,12 @@ export default function Nav() {
           >
             {isEn ? "VI" : "EN"}
           </button>
+          {givingPage?.showInNav !== false && (
+            <NavLink className="btn btn-glass btn-sm nav-give" to="/dang-hien" aria-label={t("Dâng hiến")} title={t("Dâng hiến")}>
+              <PiHandHeart aria-hidden="true" />
+              <span>{t("Dâng hiến")}</span>
+            </NavLink>
+          )}
           <Link className="btn btn-sun btn-sm nav-cta" to="/sinh-hoat">
             {t("Tham gia")}
             <PiArrowRight aria-hidden="true" />

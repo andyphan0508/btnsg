@@ -276,7 +276,7 @@ code {
   justify-content: center;
   gap: 0.6rem;
   height: var(--h);
-  padding: 0 1.5rem;
+  padding: 0 1.7rem;
   border-radius: var(--r-pill);
   font-size: 0.98rem;
   font-weight: 600;
@@ -302,7 +302,7 @@ code {
 
 .btn-sm {
   --h: 2.6rem;
-  padding: 0 1.1rem;
+  padding: 0 1.2rem;
   font-size: 0.88rem;
   gap: 0.45rem;
 }
@@ -5876,3 +5876,316 @@ button.nav-group-btn { border: 0; background: none; font: inherit; font-size: 0.
 }
 /* Các khối liền nhau trên trang hoạt động: không cộng dồn khoảng cách trên + dưới. */
 .activity-main > .section + .section { padding-top: 0; }
+
+/* ---------- Nút: icon + hiệu ứng nhấn ---------- */
+
+.btn svg:not(.btn-icon svg) {
+  flex: none;
+  font-size: 1.1em;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn:active {
+    scale: 0.97;
+    transition-duration: 0.12s;
+  }
+}
+
+/* ---------- Nút "Dâng hiến" trên thanh menu ---------- */
+
+.nav-give {
+  color: var(--accent-btn);
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+}
+
+.nav-give.active {
+  background: var(--accent-soft);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nav-give:hover svg {
+    animation: heart-beat 0.9s var(--ease-soft);
+  }
+}
+
+@keyframes heart-beat {
+  20% { scale: 1.25; }
+  40% { scale: 0.95; }
+  60% { scale: 1.12; }
+}
+
+/* Chỗ chật (thanh menu đầy chữ, hoặc điện thoại): chỉ hiện icon. */
+@media (min-width: 1241px) and (max-width: 1400px), (max-width: 640px) {
+  .nav-give {
+    width: 2.6rem;
+    padding: 0;
+  }
+
+  .nav-give span {
+    display: none;
+  }
+}
+
+/* ---------- Trang Dâng hiến ---------- */
+
+.give {
+  display: grid;
+  gap: 2rem;
+}
+
+.give-intro {
+  max-width: 44rem;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.give-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  margin-bottom: 1rem;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 1.6rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .give-badge svg {
+    animation: heart-beat 2.4s var(--ease-soft) 0.6s infinite;
+  }
+}
+
+.give-verse {
+  margin: 1.5rem 0 0;
+  padding: 1.25rem 1.5rem;
+  border-left: 3px solid var(--accent);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  text-align: left;
+}
+
+.give-verse p {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.08rem;
+  line-height: 1.6;
+}
+
+.give-verse cite {
+  display: block;
+  margin-top: 0.5rem;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--accent);
+}
+
+.give-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 1.25rem;
+}
+
+.give-grid.is-single {
+  max-width: 44rem;
+  width: 100%;
+  margin-inline: auto;
+}
+
+.give-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  border-radius: var(--r-xl);
+  transition:
+    translate 0.5s var(--ease-out),
+    box-shadow 0.5s var(--ease-out),
+    border-color 0.4s;
+}
+
+.give-card.no-qr {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.give-card:hover {
+  translate: 0 -3px;
+  border-color: var(--line-2);
+  box-shadow: 0 14px 34px -18px rgb(80 40 10 / 0.35);
+}
+
+.give-qr {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: center;
+  padding: 0.75rem;
+  border-radius: var(--r-lg);
+  background: #fff;
+  border: 1px solid var(--line);
+}
+
+.give-qr img {
+  width: 11rem;
+  height: auto;
+  border-radius: var(--r-sm);
+  transition: scale 0.5s var(--ease-out);
+}
+
+.give-qr:hover img {
+  scale: 1.04;
+}
+
+.give-qr-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  color: #62564b;
+}
+
+.give-info {
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.give-label {
+  justify-self: start;
+  padding: 0.2rem 0.7rem;
+  border-radius: var(--r-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.give-info h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+}
+
+.give-info h3 svg {
+  color: var(--accent);
+  flex: none;
+}
+
+.give-name {
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--text-2);
+}
+
+.give-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.15rem 0.75rem;
+  padding: 0.7rem 0.75rem 0.7rem 1rem;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+
+.give-row-label {
+  grid-column: 1 / -1;
+  font-size: 0.75rem;
+  color: var(--text-3);
+}
+
+.give-row-value {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.give-row-value.is-mono {
+  font-size: 1.15rem;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+}
+
+.give-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.5rem;
+  padding: 0 0.95rem;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.25s,
+    color 0.25s,
+    border-color 0.25s,
+    scale 0.15s;
+}
+
+.give-copy:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.give-copy:active {
+  scale: 0.95;
+}
+
+.give-copy:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.give-copy.is-done {
+  background: var(--accent-btn);
+  border-color: var(--accent-btn);
+  color: var(--ink-on-sun);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .give-copy.is-done svg {
+    animation: copy-pop 0.4s var(--ease-soft);
+  }
+}
+
+@keyframes copy-pop {
+  from { scale: 0.4; rotate: -20deg; }
+  to { scale: 1; rotate: 0deg; }
+}
+
+.give-note,
+.give-empty {
+  max-width: 44rem;
+  margin-inline: auto;
+  text-align: center;
+  color: var(--text-2);
+}
+
+.give-empty {
+  padding: 1.5rem;
+  border-radius: var(--r-lg);
+}
+
+@media (max-width: 560px) {
+  .give-card {
+    grid-template-columns: 1fr;
+    padding: 1.1rem;
+  }
+
+  .give-qr img {
+    width: min(15rem, 70vw);
+  }
+}

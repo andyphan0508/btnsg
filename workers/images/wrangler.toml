@@ -13,6 +13,8 @@ bucket_name = "btnsg-images"
 
 [vars]
 SUPABASE_URL = "https://xmesiwctugpiecumhrpq.supabase.co"
+# Pages Function đăng bài tĩnh nguyện từ httlvn.org — cron gọi mỗi lần chạy (bỏ trống = tắt).
+DEVOTION_IMPORT_URL = "https://btnsg-landing.pages.dev/api/devotion-import"
 ALLOWED_ORIGINS = "https://btnsg-dashboard.pages.dev,https://quanly-btnsg.vercel.app,https://btnsg-dashboard.vercel.app,http://localhost:5174"
 # Bí mật — KHÔNG ghi ở đây, đặt bằng `npx wrangler secret put <TÊN>`:
 #   SUPABASE_ANON_KEY   anon key của Supabase (giống VITE_SUPABASE_ANON_KEY)

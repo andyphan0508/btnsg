@@ -7,7 +7,7 @@
  *   DELETE /<key>    xoá ảnh (chỉ thành viên đã duyệt)
  *   GET    /_usage   dung lượng / lượt ghi đã dùng để dashboard hiện cảnh báo
  *   GET    /_list    liệt kê file (chỉ thành viên đã duyệt) để dọn ảnh không còn dùng
- *   cron (6 giờ/lần) đếm lại dung lượng thật, gửi email khi vượt 80% / 95%
+ *   cron (6 giờ/lần) đếm lại dung lượng thật, gửi email khi vượt 80% / 95%, đăng bài tĩnh nguyện hôm nay
  *
  * Vì sao không thể phát sinh phí (miễn là bucket KHÔNG bật r2.dev / custom domain public
  * và không tạo S3 API token):
@@ -284,6 +284,18 @@ async function keepSupabaseAlive(env) {
   if (!response.ok) console.error('[keep-alive] Supabase trả về', response.status);
 }
 
+/**
+ * Đăng bài tĩnh nguyện hôm nay từ httlvn.org (logic ở Pages Function /api/devotion-import, nơi có khoá ghi Supabase).
+ * Gọi mỗi lần cron: bài đã có thì bỏ qua, nên httlvn đăng muộn vẫn được lấy ở lần sau.
+ */
+async function importDevotion(env) {
+  if (!env.DEVOTION_IMPORT_URL) return;
+  const response = await fetch(env.DEVOTION_IMPORT_URL).catch((error) => ({ ok: false, status: String(error) }));
+  const body = response.ok ? await response.text() : '';
+  if (!response.ok) console.error('[devotion-import] trả về', response.status);
+  else console.log('[devotion-import]', body);
+}
+
 /** Đếm lại dung lượng thật của bucket (nối tiếp qua nhiều lần cron nếu bucket lớn). */
 async function recount(env) {
   const pageSize = Number(env.RECOUNT_PAGE_SIZE) || 1000;
@@ -362,6 +374,6 @@ export default {
   },
 
   async scheduled(_event, env, ctx) {
-    ctx.waitUntil(Promise.all([recount(env), keepSupabaseAlive(env)]));
+    ctx.waitUntil(Promise.all([recount(env), keepSupabaseAlive(env), importDevotion(env)]));
   },
 };

@@ -14,6 +14,8 @@
 const FEED_URL = 'https://httlvn.org/hoc-biet-chua-moi-ngay/feed';
 const CATCH_UP_DAYS = 2;
 const TAG = 'Bài Học Kinh Thánh Hàng Ngày';
+// Ban bắt đầu dùng bài tự động từ ngày này — không đăng bù bài cũ hơn.
+const START_DATE = '2026-12-02';
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
 const decode = (s) =>
@@ -104,7 +106,7 @@ const addDays = (iso, n) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 864000
 
 /** Chọn bài cần đăng: ngày trong [hôm nay − CATCH_UP_DAYS, hôm nay], chưa có bài tự đăng ngày đó hay bài cùng tiêu đề. */
 export function pickNew(items, existing, today) {
-  const from = addDays(today, -CATCH_UP_DAYS);
+  const from = [addDays(today, -CATCH_UP_DAYS), START_DATE].sort()[1];
   const auto = new Set(existing.filter((p) => p.tags?.includes(TAG)).map((p) => p.date));
   const titles = new Set(existing.map((p) => `${p.date}|${p.title.trim().toLowerCase()}`));
   return items.filter(

@@ -4,6 +4,7 @@ import { PiArrowRight, PiTag } from "react-icons/pi";
 import { normalizeTag, sameTag } from "@btnsg/shared";
 import PageHero from "../components/PageHero.jsx";
 import NewsCard from "../components/NewsCard.jsx";
+import Pagination, { usePaged } from "../components/Pagination.jsx";
 import Lightbox from "../components/Lightbox.jsx";
 import MediaTile from "../components/MediaTile.jsx";
 import { NewsSkeleton } from "../components/Skeleton.jsx";
@@ -44,6 +45,8 @@ function TagView({ tag }) {
   const matchedPosts = useMemo(() => posts.filter((p) => hasTag(p, tag)), [posts, tag]);
   const matchedSermons = useMemo(() => sermons.filter((s) => hasTag(s, tag)), [sermons, tag]);
   const matchedImages = useMemo(() => withTag(images, tag), [images, tag]);
+  const postPages = usePaged(matchedPosts, { param: "trang" });
+  const sermonPages = usePaged(matchedSermons, { param: "trang-bg" });
 
   // Đám mây thẻ: gộp theo NFC + không phân biệt hoa thường, đếm số mục.
   const cloud = useMemo(() => {
@@ -70,11 +73,14 @@ function TagView({ tag }) {
               <section aria-labelledby="tag-posts">
                 <h2 id="tag-posts">{t("Bài viết")}</h2>
                 {matchedPosts.length ? (
-                  <div className="news-grid">
-                    {matchedPosts.map((post, i) => (
-                      <NewsCard key={post.id} post={post} index={i} />
-                    ))}
-                  </div>
+                  <>
+                    <div className="news-grid news-grid-4">
+                      {postPages.pageItems.map((post, i) => (
+                        <NewsCard key={post.id} post={post} index={i} />
+                      ))}
+                    </div>
+                    <Pagination page={postPages.page} total={postPages.total} onChange={postPages.setPage} scrollTo="tag-posts" />
+                  </>
                 ) : (
                   empty(t("Chưa có bài viết nào gắn thẻ này."))
                 )}
@@ -83,11 +89,14 @@ function TagView({ tag }) {
               <section aria-labelledby="tag-sermons">
                 <h2 id="tag-sermons">{t("Bài giảng")}</h2>
                 {matchedSermons.length ? (
-                  <div className="news-grid">
-                    {matchedSermons.map((s, i) => (
-                      <SermonCard key={s.id} sermon={s} index={i} />
-                    ))}
-                  </div>
+                  <>
+                    <div className="news-grid news-grid-4">
+                      {sermonPages.pageItems.map((s, i) => (
+                        <SermonCard key={s.id} sermon={s} index={i} />
+                      ))}
+                    </div>
+                    <Pagination page={sermonPages.page} total={sermonPages.total} onChange={sermonPages.setPage} scrollTo="tag-sermons" />
+                  </>
                 ) : (
                   empty(t("Chưa có bài giảng nào gắn thẻ này."))
                 )}

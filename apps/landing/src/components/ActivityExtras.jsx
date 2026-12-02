@@ -11,7 +11,7 @@ import { withTag } from "../lib/gallery.js";
 import { fetchPosts, readNewsCache } from "../lib/news.js";
 import { t } from "../lib/i18n.js";
 
-const POSTS_MAX = 6;
+const POSTS_MAX = 8; // lưới 4×2, còn lại xem ở trang thẻ
 const PHOTOS_MAX = 12;
 const lines = (list) => (Array.isArray(list) ? list.map((x) => String(x || "").trim()).filter(Boolean) : []);
 
@@ -93,7 +93,7 @@ export function PostsSection({ tag }) {
             {t("Xem tất cả bài có tag")} <PiArrowRight size={16} aria-hidden="true" />
           </Link>
         </div>
-        <div className="news-grid">
+        <div className="news-grid news-grid-4">
           {matched.slice(0, POSTS_MAX).map((post, i) => (
             <NewsCard key={post.id} post={post} index={i} />
           ))}

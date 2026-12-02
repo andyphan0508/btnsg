@@ -25,7 +25,7 @@ export default function NewsCard({ post, index = 0 }) {
     <Link
       to={postPath(post)}
       className="news-card glass sfx-rise"
-      style={{ "--i": index % 3 }}
+      style={{ "--i": index % 4 }}
       onMouseEnter={() => prefetchPost(post.id)}
       onFocus={() => prefetchPost(post.id)}
     >

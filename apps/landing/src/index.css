@@ -2329,6 +2329,102 @@ a.chip:hover {
   }
 }
 
+/* Lưới phân trang 4×2 (Tin tức, Tĩnh nguyện, Bài giảng, Thẻ): thẻ gọn, cao bằng nhau, chữ cắt gọn. */
+.news-toolbar {
+  margin-bottom: 1.25rem;
+}
+
+.news-toolbar,
+#sermon-list-top,
+.tag-page h2 {
+  scroll-margin-top: 7rem;
+}
+
+.news-featured {
+  min-height: clamp(18rem, 30vw, 24rem);
+  margin-bottom: 1.1rem;
+}
+
+.news-featured .news-body {
+  justify-content: center;
+}
+
+.news-featured .news-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+.news-grid-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.1rem;
+}
+
+.news-grid-4 .news-card .news-media {
+  aspect-ratio: 4 / 3;
+  max-height: none;
+}
+
+.news-grid-4 .news-body {
+  flex: 1;
+  gap: 0.55rem;
+  padding: 1.1rem 1.25rem 1.3rem;
+}
+
+.news-grid-4 .news-title {
+  font-size: clamp(1.02rem, 1.2vw, 1.14rem);
+  line-height: 1.35;
+}
+
+.news-grid-4 .news-title,
+.news-grid-4 .news-desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+.news-grid-4 .news-desc {
+  -webkit-line-clamp: 2;
+  font-size: 0.92rem;
+}
+
+.news-grid-4 .news-tags {
+  margin-top: 0;
+  max-height: 1.3em;
+  overflow: hidden;
+}
+
+.news-grid-4 .news-more {
+  padding-top: 0.35rem;
+  font-size: 0.92rem;
+}
+
+.news-grid-4 .news-card:hover .news-more svg {
+  transform: translateX(3px);
+}
+
+.news-more svg {
+  transition: transform 0.2s ease;
+}
+
+.news-grid-4 + .pagination {
+  margin-top: 2.5rem;
+}
+
+@media (max-width: 1100px) {
+  .news-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .news-grid-4 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .article-page {
   padding-block: clamp(7rem, 14vh, 9rem) clamp(4rem, 8vw, 7rem);
 }

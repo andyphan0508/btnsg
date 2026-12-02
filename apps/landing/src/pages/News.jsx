@@ -6,6 +6,7 @@ import PageHero from '../components/PageHero.jsx'
 import NewsCard from '../components/NewsCard.jsx'
 import NewsFeaturedCard from '../components/NewsFeaturedCard.jsx'
 import EmptyState from '../components/EmptyState.jsx'
+import Pagination, { PAGE_SIZE, usePaged } from '../components/Pagination.jsx'
 import { NewsSkeleton } from '../components/Skeleton.jsx'
 import { fetchPosts, readNewsCache, subscribeWindowFocus } from '../lib/news.js'
 import { content } from '../lib/siteContent.js'
@@ -48,7 +49,9 @@ export default function News({ category = 'tin-tuc' }) {
     })
   }, [posts, search])
 
-  const [featuredPost, ...otherPosts] = filteredPosts
+  // Trang 1: 1 bài lớn + 4 bài nhỏ; từ trang 2: lưới 4×2.
+  const { page: pageNo, total, pageItems, setPage } = usePaged(filteredPosts, { first: 5, size: PAGE_SIZE, resetKey: search.trim() })
+  const [featuredPost, ...otherPosts] = pageNo === 1 ? pageItems : [null, ...pageItems]
   const ready = !isLoadingPosts && !postsError
 
   const onRetry = () => {
@@ -95,11 +98,12 @@ export default function News({ category = 'tin-tuc' }) {
           )}
 
           {ready && posts.length > 0 && (
-            <div className="video-filter-bar" style={{ marginBottom: '1.5rem' }}>
+            <div className="video-filter-bar news-toolbar" id="news-list-top">
               <span className="cell-muted" style={{ fontSize: '0.9rem' }}>
                 {search.trim()
                   ? t('{count} bài viết cho "{query}"', { count: filteredPosts.length, query: search.trim() })
                   : t('{count} bài viết', { count: filteredPosts.length })}
+                {total > 1 && ` · ${t('Trang {page}/{total}', { page: pageNo, total })}`}
               </span>
               <label className="news-search-wrap">
                 <PiMagnifyingGlass size={16} aria-hidden="true" />
@@ -127,12 +131,14 @@ export default function News({ category = 'tin-tuc' }) {
           {ready && featuredPost && <NewsFeaturedCard post={featuredPost} />}
 
           {ready && otherPosts.length > 0 && (
-            <div className="news-grid">
+            <div className="news-grid news-grid-4">
               {otherPosts.map((post, i) => (
                 <NewsCard key={post.id} post={post} index={i} />
               ))}
             </div>
           )}
+
+          {ready && <Pagination page={pageNo} total={total} onChange={setPage} scrollTo="news-list-top" />}
         </div>
       </main>
     </>

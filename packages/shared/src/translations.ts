@@ -479,6 +479,8 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   "Nội dung bằng tiếng Việt": "Content in Vietnamese",
   "Phát video {title}": "Play video {title}",
   "Phân trang": "Pagination",
+  "Trang {n}": "Page {n}",
+  "Trang {page}/{total}": "Page {page}/{total}",
   "Phóng to ảnh {name}": "Enlarge photo {name}",
   "Sao chép & mở Zalo để gửi": "Copy & open Zalo to send",
   "Sao chép lời bài hát": "Copy lyrics",

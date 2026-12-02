@@ -7,6 +7,7 @@ import PageHero from "../components/PageHero.jsx";
 import TagChips from "../components/TagChips.jsx";
 import ShareBar from "../components/ShareBar.jsx";
 import EmptyState from "../components/EmptyState.jsx";
+import Pagination, { usePaged } from "../components/Pagination.jsx";
 import { ArticleSkeleton, SermonListSkeleton } from "../components/Skeleton.jsx";
 import { formatNewsDate } from "../lib/news.js";
 import { weekLabel } from "../lib/gallery.js";
@@ -182,6 +183,10 @@ function SermonList() {
     );
   }, [sermons, query, weekFilter, onlyAudio, sortMode]);
 
+  const { page, total, pageItems, setPage } = usePaged(filtered, {
+    resetKey: [query.trim(), weekFilter, onlyAudio, sortMode].join("|"),
+  });
+
   const onResetFilters = () => {
     setQuery("");
     setWeekFilter("");
@@ -223,7 +228,7 @@ function SermonList() {
 
           {!loading && !error && sermons.length > 0 && (
             <>
-              <div className="toolbar glass">
+              <div className="toolbar glass" id="sermon-list-top">
                 <label className="search-box">
                   <PiMagnifyingGlass aria-hidden="true" />
                   <input
@@ -291,11 +296,14 @@ function SermonList() {
                   action={{ label: t("Xóa bộ lọc"), onClick: onResetFilters }}
                 />
               ) : (
-                <div className="news-grid">
-                  {filtered.map((sermon, i) => (
-                    <SermonCard key={sermon.id} sermon={sermon} index={i} />
-                  ))}
-                </div>
+                <>
+                  <div className="news-grid news-grid-4">
+                    {pageItems.map((sermon, i) => (
+                      <SermonCard key={sermon.id} sermon={sermon} index={i} />
+                    ))}
+                  </div>
+                  <Pagination page={page} total={total} onChange={setPage} scrollTo="sermon-list-top" />
+                </>
               )}
             </>
           )}

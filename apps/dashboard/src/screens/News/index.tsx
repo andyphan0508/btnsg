@@ -19,7 +19,8 @@ import NewsImagePicker from './components/NewsImagePicker';
 import NewsMarkdownPreview from './components/NewsMarkdownPreview';
 import NewsPostList from './components/NewsPostList';
 
-const todayIso = (): string => new Date().toISOString().slice(0, 10);
+// Ngày theo giờ máy (VN), không phải UTC — trước 7 giờ sáng toISOString() ra ngày hôm qua.
+const todayIso = (): string => new Date().toLocaleDateString('en-CA');
 const normalizeName = (name: string): string => name.normalize('NFC').toLowerCase();
 const stripExtension = (name: string): string => name.replace(/\.[a-z0-9]+$/i, '');
 

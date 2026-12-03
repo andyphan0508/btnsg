@@ -13,4 +13,4 @@ alter table public.posts drop constraint if exists posts_category_check;
 alter table public.posts add constraint posts_category_check check (category in ('tin-tuc', 'tinh-nguyen'));
 
 create index if not exists posts_category_order on public.posts (category, date desc nulls last, created_at desc);
-create index if not exists posts_tags on public.posts using gin (tags);
+create index if not exists posts_tags on public.posts using gin (tags); 

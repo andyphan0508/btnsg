@@ -22,7 +22,8 @@ export type QuizGame = {
   endedAt: string;
   players: number;
   results: {
-    leaderboard?: { name: string; score: number; correct: number }[];
+    // Xếp hạng: câu đúng ↓ → time (tổng ms trả lời, có từ bản v2) ↑ → điểm ↓.
+    leaderboard?: { name: string; score: number; correct: number; time?: number }[];
     // Bản cũ (chỉ trắc nghiệm): correct + options + counts. Bản mới: answer + answered/right/partial.
     questions?: {
       type?: QuestionType;

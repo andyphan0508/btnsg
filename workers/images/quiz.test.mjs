@@ -1,4 +1,4 @@
-// Kiểm tra phòng Đố Kinh Thánh: 1 host + 30 người chơi qua WebSocket trên wrangler dev.
+// Kiểm tra phòng Đố Kinh Thánh: 1 host + 1 màn chiếu + 30 người chơi qua WebSocket trên wrangler dev.
 // Chạy: node workers/images/quiz.test.mjs
 import { spawn } from 'node:child_process';
 import http from 'node:http';
@@ -32,8 +32,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 /** Một kết nối: giữ trạng thái mới nhất, chờ được tới khi thoả điều kiện. */
 function connect(pin, hello) {
   const ws = new WebSocket(`${base.replace('http', 'ws')}/quiz/ws?pin=${pin}`);
-  const c = { ws, state: null, frames: [], error: null };
+  const c = { ws, state: null, frames: [], error: null, closeCode: null };
   ws.addEventListener('open', () => hello && ws.send(JSON.stringify(hello)));
+  ws.addEventListener('close', (e) => (c.closeCode = e.code));
   ws.addEventListener('message', (e) => {
     const msg = JSON.parse(e.data);
     c.frames.push(msg);
@@ -77,6 +78,12 @@ const rounds = [
   },
 ];
 
+/** Thứ tự xếp hạng: người đã rời xếp cuối → câu đúng ↓ → thời gian ↑ → điểm ↓ → tên. */
+const gone = (p) => (p.status === 'left' ? 1 : 0);
+const cmp = (a, b) => gone(a) - gone(b) || b.correct - a.correct || a.time - b.time || b.score - a.score || a.name.localeCompare(b.name);
+const assertRanked = (rows, label) => rows.forEach((p, i) => i && assert.ok(cmp(rows[i - 1], p) <= 0, `${label}: sai thứ tự ở hạng ${i + 1}`));
+const status = (host, pid) => host.state.roster.find((p) => p.pid === pid)?.status;
+
 const create = (token, body) =>
   fetch(`${base}/quiz/rooms`, { method: 'POST', headers: { Authorization: `Bearer ${token}`, Origin: 'http://localhost:5174' }, body: JSON.stringify(body) });
 
@@ -100,6 +107,14 @@ try {
   await host.until((c) => c.state?.host && c.state.phase === 'lobby', 'host vào sảnh');
   assert.equal(host.state.total, 7, 'câu lỗi phải bị bỏ');
   assert.equal(host.state.rounds, 3);
+  assert.deepEqual(host.state.upNext, { index: 0, type: 'choice', prompt: 'Ai đóng tàu?', image: '', roundTitle: 'Cựu Ước', newRound: true });
+
+  // Màn chiếu: cùng host key, chỉ nhận dữ liệu công khai; host thấy đã có 1 màn chiếu.
+  const display = connect(pin, { t: 'host', key: hostKey, view: 'display' });
+  await display.until((c) => c.state?.display && c.state.phase === 'lobby', 'màn chiếu vào sảnh');
+  await host.until((c) => c.state.displays === 1, 'host thấy màn chiếu');
+  assert.equal(display.state.host, undefined);
+  display.send({ t: 'next' }); // màn chiếu không điều khiển được
 
   const N = 30;
   const pids = Array.from({ length: N }, () => crypto.randomUUID());
@@ -107,10 +122,22 @@ try {
   await Promise.all(players.map((p) => p.until((c) => c.state?.phase === 'lobby' && c.state.me, 'người chơi vào sảnh')));
   await host.until((c) => c.state.roster.length === N && c.state.roster.every((p) => p.online), 'host thấy 30 người');
   assert.equal(players[1].state.me.name, 'Người 0 2', 'tên trùng phải thêm số');
+  await display.until((c) => c.state.names.length === N && c.state.online === N, 'màn chiếu thấy tên 30 người');
+  assert.ok(display.state.names.includes('Người 0 2'));
+  assert.equal(host.state.phase, 'lobby', 'màn chiếu gửi next bị bỏ qua');
+  assert.ok(host.state.roster.every((p) => p.status === 'online' && p.lastSeenAgo >= 0 && p.statusAgo >= 0 && p.time === 0));
 
   // Câu 1: trả lời lệch giờ, người 5 sai → tất cả trả lời xong thì tự công bố.
   host.send({ t: 'next' });
   await Promise.all(players.map((p) => p.until((c) => c.state.phase === 'question', 'câu 1')));
+  await host.until((c) => c.state.phase === 'question' && c.state.peek, 'host thấy đáp án riêng');
+  assert.deepEqual(host.state.peek, { correct: 0, scripture: 'Sáng 6:14' });
+  host.send({ t: 'next', at: 'lobby:-1' }); // bấm trễ từ bước cũ → bỏ qua, không công bố
+  await sleep(300);
+  assert.equal(host.state.phase, 'question', 'next mang bước cũ phải bị bỏ qua');
+  assert.equal(host.state.q.correct, undefined, 'đáp án riêng không nằm trong q');
+  assert.deepEqual(host.state.upNext, { index: 1, type: 'choice', prompt: 'Đa-vít đánh ai?', image: '', roundTitle: 'Cựu Ước', newRound: false });
+  assert.deepEqual(host.state.live, { answered: 0, right: 0, partial: 0, counts: [0, 0, 0, 0], avgMs: null });
   for (let i = 0; i < N; i++) {
     players[i].send({ t: 'answer', q: 0, a: i === 5 ? 2 : 0 });
     if (i % 10 === 0) await sleep(300);
@@ -124,6 +151,21 @@ try {
   assert.equal(players[5].state.q.gain, 0);
   assert.equal(players[3].state.q.mine, 0, 'lần trả lời thứ 2 không đè');
   assert.equal(players[0].state.q.scripture, 'Sáng 6:14');
+  const ms0 = players[0].state.q.ms;
+  assert.ok(Number.isInteger(ms0) && ms0 >= 0 && ms0 <= 10000, `có thời gian trả lời (${ms0})`);
+  assert.ok(players[29].state.q.ms > ms0, 'trả lời muộn hơn → thời gian lớn hơn');
+  assert.equal(players[0].state.me.time, ms0);
+  assert.equal(players[0].state.me.correct, 1);
+  await host.until((c) => c.state.phase === 'reveal' && c.state.live?.counts, 'host thấy thống kê');
+  assert.equal(host.state.peek, undefined, 'peek chỉ khi đang hỏi');
+  assert.deepEqual(host.state.live.counts, [N - 1, 0, 1, 0]);
+  assert.ok(host.state.live.avgMs > 0);
+  assertRanked(host.state.roster, 'sau câu 1');
+  assert.equal(host.state.roster[0].pid, pids[0], 'đúng + nhanh nhất đứng đầu');
+  assert.equal(host.state.roster.at(-1).pid, pids[5], 'trả lời sai đứng cuối');
+  const r0 = host.state.roster.find((p) => p.pid === pids[0]);
+  assert.deepEqual([r0.answered, r0.a, r0.f, r0.ms], [true, 0, 1, ms0]);
+  const ms7 = players[7].state.q.ms;
 
   // Câu 2: người 7 không trả lời → hết 5 giây máy chủ tự công bố; trả lời trễ bị từ chối.
   host.send({ t: 'next' });
@@ -137,25 +179,44 @@ try {
   await sleep(300);
   assert.equal(players[7].state.me.score, score7, 'trả lời trễ không được điểm');
   assert.equal(players[7].state.q.gain, 0);
+  assert.equal(players[7].state.q.ms, null, 'không trả lời → không có thời gian');
+  assert.equal(players[7].state.me.time, ms7 + 5000, 'câu không trả lời tính đủ thời gian câu');
+  assertRanked(host.state.roster, 'sau câu 2');
 
   // Rớt mạng rồi vào lại cùng pid → giữ điểm.
   const before = players[0].state.me.score;
   players[0].ws.close();
   await host.until((c) => c.state.roster.find((p) => p.pid === pids[0])?.online === false, 'host thấy người 0 offline');
+  assert.equal(status(host, pids[0]), 'offline', 'rớt mạng → mất kết nối (không phải đã rời)');
+  assert.equal(host.state.roster.find((p) => p.pid === pids[0]).lastSeenAgo, null);
   players[0] = connect(pin, { t: 'join', pid: pids[0], name: 'tên khác' });
   await players[0].until((c) => c.state?.me, 'vào lại');
+  await host.until((c) => status(c, pids[0]) === 'online', 'host thấy người 0 vào lại');
   assert.equal(players[0].state.me.score, before, 'vào lại phải giữ điểm');
   assert.equal(players[0].state.me.name, 'Người 0', 'vào lại giữ tên cũ');
 
   // Hết vòng 1 → bảng xếp hạng vòng.
   host.send({ t: 'next' });
   await players[0].until((c) => c.state.phase === 'round', 'bảng xếp hạng vòng');
-  assert.ok(players[0].state.top.length === 10 && players[0].state.top[0].score >= players[0].state.top[9].score);
+  await host.until((c) => c.state.phase === 'round', 'host: bảng vòng');
+  assert.equal(players[0].state.top.length, 10);
+  assertRanked(players[0].state.top, 'bảng vòng');
+  assert.deepEqual(players[0].state.top.map((p) => p.name), host.state.roster.slice(0, 10).map((p) => p.name), 'top = 10 người đầu roster');
+  assert.equal(host.state.upNext.newRound, true);
+  assert.equal(host.state.upNext.roundTitle, 'Tân Ước');
+  await display.until((c) => c.state.phase === 'round' && c.state.top?.length === 10, 'màn chiếu thấy bảng vòng');
+
+  // Người 12 bấm "Rời phòng" → đã rời (không phải mất kết nối), mất tên trên màn chiếu.
+  players[12].send({ t: 'leave' });
+  await players[12].until((c) => c.closeCode === 1000, 'rời phòng đóng kết nối 1000');
+  await host.until((c) => status(c, pids[12]) === 'left', 'host thấy người 12 đã rời');
+  await display.until((c) => c.state.names.length === N - 1 && !c.state.names.includes('Người 12'), 'màn chiếu bỏ tên người đã rời');
 
   // Đuổi người 9.
   host.send({ t: 'kick', pid: pids[9] });
   await players[9].until((c) => c.error === 'kicked', 'bị mời ra');
   await host.until((c) => c.state.roster.length === N - 1, 'host bớt 1 người');
+  assert.equal(status(host, pids[12]), 'left', 'đã rời vẫn là đã rời');
 
   host.send({ t: 'next' });
   await players[0].until((c) => c.state.phase === 'question' && c.state.q.round === 1, 'vòng 2');
@@ -218,17 +279,46 @@ try {
 
   host.send({ t: 'next' });
   await host.until((c) => c.state.phase === 'final' && c.state.results, 'kết thúc');
+  assert.equal(host.state.podium, false, 'kết thúc → đang tổng kết');
+  assert.ok(host.state.top?.length && host.state.upNext === undefined && host.state.live === undefined);
+  assertRanked(host.state.roster, 'chung cuộc');
   assert.equal(host.state.results.questions.length, 7);
   assert.equal(host.state.results.questions[5].answer, 'Ban đầu có Ngôi Lời, Ngôi Lời ở cùng Đức Chúa Trời.');
   assert.match(host.state.results.questions[6].answer, /Môi-se → Xuất Ê-díp-tô Ký/);
   assert.equal(host.state.results.setId, 'abc');
-  await players[0].until((c) => c.state.phase === 'final' && c.state.top, 'người chơi thấy kết quả');
+  // Chưa công bố: người chơi không có hạng, màn chiếu không có bảng; chỉ host mới bật được.
+  await players[0].until((c) => c.state.phase === 'final', 'người chơi thấy kết thúc');
+  await display.until((c) => c.state.phase === 'final', 'màn chiếu thấy kết thúc');
+  const hiddenOk = () => {
+    assert.equal(players[0].state.podium, false);
+    assert.equal(players[0].state.me.rank, null, 'chưa công bố → chưa có hạng');
+    assert.equal(players[0].state.top, undefined);
+    assert.ok(Number.isInteger(players[0].state.me.time) && Number.isInteger(players[0].state.me.correct));
+    assert.equal(display.state.top, undefined, 'màn chiếu chưa có bảng');
+    assert.equal(display.state.podium, false);
+  };
+  hiddenOk();
+  players[1].send({ t: 'podium' });
+  display.send({ t: 'podium' });
+  await sleep(400);
+  hiddenOk();
+  assert.equal(host.state.podium, false, 'người chơi / màn chiếu không bật được bục');
+  host.send({ t: 'podium' });
+  await players[0].until((c) => c.state.podium === true && c.state.top, 'người chơi thấy kết quả');
+  await display.until((c) => c.state.podium === true && c.state.top, 'màn chiếu thấy bục');
+  const hostRank = host.state.roster.findIndex((p) => p.pid === pids[0]) + 1;
+  assert.equal(players[0].state.me.rank, hostRank, 'hạng người chơi khớp roster host');
+  assert.deepEqual(display.state.top.slice(0, 3).map((p) => p.name), host.state.roster.slice(0, 3).map((p) => p.name), 'bục = 3 người đầu');
+  assert.ok(display.state.top.every((p) => Number.isInteger(p.time)));
 
-  // Không frame nào trong lúc hỏi lộ đáp án (cả host).
-  for (const c of [host, ...players]) {
+  // Không frame nào trong lúc hỏi lộ đáp án trong q (cả host); màn chiếu / người chơi không bao giờ nhận dữ liệu riêng của host.
+  const asked = display.frames.filter((fr) => fr.phase === 'question');
+  assert.ok(asked.length >= 7 && asked.every((fr) => fr.display && Array.isArray(fr.names) && Number.isInteger(fr.answered)), 'màn chiếu nhận khung câu hỏi');
+  for (const c of [host, display, ...players]) {
     for (const fr of c.frames) {
+      if (c !== host) for (const k of ['roster', 'live', 'peek', 'upNext', 'results', 'displays']) assert.equal(fr[k], undefined, `lộ ${k} ra ngoài host`);
       if (fr.phase !== 'question') continue;
-      for (const k of ['correct', 'answers', 'blanks', 'key', 'counts', 'stats']) assert.equal(fr.q?.[k], undefined, `lộ ${k} khi đang hỏi`);
+      for (const k of ['correct', 'answers', 'blanks', 'key', 'counts', 'stats', 'scripture']) assert.equal(fr.q?.[k], undefined, `lộ ${k} khi đang hỏi`);
     }
   }
   // Phòng đã kết thúc: người mới không vào được, tạo phòng khác vẫn được.

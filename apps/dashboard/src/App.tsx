@@ -37,6 +37,7 @@ const ThemeYearEditorScreen = lazy(() => import('./screens/ThemeYearEditor'));
 const VideosScreen = lazy(() => import('./screens/Videos'));
 const QuizScreen = lazy(() => import('./screens/Quiz'));
 const QuizHostScreen = lazy(() => import('./screens/Quiz/Host'));
+const QuizDisplayScreen = lazy(() => import('./screens/Quiz/Display'));
 
 export default function App() {
   return (
@@ -46,8 +47,9 @@ export default function App() {
         <Routes>
           <Route path="/dang-nhap" element={<LoginScreen />} />
           <Route element={<RequireAuth />}>
-            {/* Màn hình chiếu của host: toàn màn hình, không sidebar. */}
+            {/* Bảng điều khiển phòng + cửa sổ màn chiếu (màn hình thứ 2): toàn màn hình, không sidebar. */}
             <Route path="/do-kinh-thanh/phong/:pin" element={<QuizHostScreen />} />
+            <Route path="/do-kinh-thanh/phong/:pin/man-chieu" element={<QuizDisplayScreen />} />
             <Route element={<DashboardLayout />}>
               {INTERNAL_ENABLED ? (
                 <>

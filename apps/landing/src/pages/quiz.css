@@ -4,13 +4,22 @@
   --opt-1: #1f5c8a;
   --opt-2: #b07a1c;
   --opt-3: #2f6846;
-  min-height: 100dvh;
+  /* Bám vùng nhìn thấy (useVisualViewport): bàn phím ảo mở thì khung thu lại, không bị che. */
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: var(--qp-top, 0);
+  height: var(--qp-vh, 100dvh);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   background: radial-gradient(120% 70% at 50% 0%, #3a2a1f 0%, #16110d 75%);
   color: #fbf4ec;
-  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  overflow-wrap: anywhere;
 }
+.qp button { -webkit-tap-highlight-color: transparent; }
 .qp .opt-0 { --c: var(--opt-0); }
 .qp .opt-1 { --c: var(--opt-1); }
 .qp .opt-2 { --c: var(--opt-2); }
@@ -21,16 +30,18 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   text-align: center;
   gap: 12px;
-  padding: 24px;
+  padding: 20px;
 }
+.qp-center > :first-child { margin-top: auto; }
+.qp-center > :last-child { margin-bottom: auto; }
 .qp-center h2 { font-size: clamp(1.6rem, 7vw, 2.2rem); line-height: 1.2; margin: 0; }
 .qp-center h2 small { font-size: 0.55em; opacity: 0.6; font-weight: 600; }
 .qp-kicker { margin: 0; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #eab159; }
 .qp-wait { opacity: 0.75; margin: 0; }
-.qp-center.qp-wait, .qp-center .qp-wait:last-child { animation: qp-pulse 1.8s ease-in-out infinite; }
+.qp-center .qp-wait:last-child { animation: qp-pulse 1.8s ease-in-out infinite; }
 
 .qp-btn {
   border: 0;
@@ -75,19 +86,28 @@
 .qp-error { color: #ff9b85; margin: 0; font-weight: 600; }
 
 /* Thanh trên */
-.qp-bar { display: flex; align-items: center; gap: 10px; padding: 12px 16px; font-weight: 700; }
+.qp-bar { flex: none; display: flex; align-items: center; gap: 8px; padding: 6px 10px 6px 16px; min-height: 56px; font-weight: 700; }
+.qp-quit {
+  flex: none; min-height: 44px; padding: 0 12px; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 999px;
+  background: transparent; color: inherit; font: inherit; font-size: 0.78rem; font-weight: 700; opacity: 0.7; cursor: pointer;
+}
 .qp-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .qp-offline { display: inline-flex; align-items: center; gap: 6px; color: #ffb48f; font-size: 0.85rem; }
 .qp-score { background: rgba(255, 255, 255, 0.1); border-radius: 999px; padding: 4px 12px; font-variant-numeric: tabular-nums; }
 
 /* Câu hỏi */
-.qp-question { flex: 1; display: flex; flex-direction: column; padding: 0 14px 14px; gap: 12px; }
+.qp-question { flex: 1 0 auto; display: flex; flex-direction: column; padding: 0 14px 12px; gap: 10px; }
+.qp-q-head { flex: none; display: flex; flex-direction: column; gap: 8px; }
+.qp-how { margin: 0; font-size: 0.85rem; font-weight: 700; color: #eab159; }
 .qp-q-top { display: flex; justify-content: space-between; align-items: center; font-weight: 700; opacity: 0.9; }
 .qp-time { font-size: 1.5rem; font-weight: 900; font-variant-numeric: tabular-nums; }
 .qp-timebar { height: 6px; border-radius: 6px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
 .qp-timebar i { display: block; height: 100%; background: #eab159; transform-origin: left; transition: transform 0.2s linear; }
-.qp-prompt { font-size: clamp(1.25rem, 5.5vw, 1.7rem); line-height: 1.3; margin: 8px 0; text-wrap: balance; }
-.qp-options { flex: 1; display: grid; gap: 10px; grid-auto-rows: 1fr; min-height: 52vh; }
+.qp-prompt { font-size: clamp(1.15rem, 5.4vw, 1.6rem); line-height: 1.3; margin: 2px 0; text-wrap: balance; }
+.qp-prompt.is-long { font-size: clamp(1rem, 4.6vw, 1.3rem); }
+.qp-prompt.is-xlong { font-size: clamp(0.92rem, 4vw, 1.1rem); line-height: 1.35; }
+/* Đáp án chia đều phần còn lại của màn hình, luôn thấy đủ cả 4 ô. */
+.qp-options { flex: 1 0 auto; display: grid; gap: 10px; grid-auto-rows: minmax(56px, 1fr); }
 .qp-opt {
   display: flex;
   align-items: center;
@@ -98,7 +118,8 @@
   background: var(--c);
   color: #fff;
   font: inherit;
-  font-size: 1.1rem;
+  font-size: clamp(1rem, 4.4vw, 1.15rem);
+  line-height: 1.25;
   font-weight: 700;
   text-align: left;
   cursor: pointer;
@@ -147,6 +168,7 @@
 .is-wrong .qp-verdict { background: #b9471f; }
 .qp-gain { font-size: 2rem; font-weight: 900; color: #8be0aa; margin: 0; }
 .qp-scripture { font-style: italic; opacity: 0.85; margin: 0; }
+.qp-ms { font-weight: 700; opacity: 0.85; }
 .qp-reveal p { margin: 0; }
 
 /* Bảng điểm */
@@ -162,7 +184,10 @@
   text-align: left;
 }
 .qp-top li::before { counter-increment: r; content: counter(r); font-weight: 900; opacity: 0.6; width: 1.2em; }
-.qp-top li span { flex: 1; font-weight: 700; }
+.qp-top li span { flex: 1; min-width: 0; font-weight: 700; }
+.qp-top li small { flex: none; opacity: 0.7; font-variant-numeric: tabular-nums; align-self: center; }
+.qp-mine { font-weight: 700; opacity: 0.85; }
+.qp-center h2.qp-look { font-size: clamp(1.3rem, 6vw, 1.8rem); text-wrap: balance; }
 .qp-top li.is-me { background: rgba(234, 177, 89, 0.25); }
 
 @keyframes qp-pop { from { transform: scale(0.5); opacity: 0; } }
@@ -173,9 +198,11 @@
 }
 
 /* --- Ảnh + các dạng câu --- */
-.qp-image { width: 100%; max-height: 24vh; object-fit: contain; border-radius: 16px; background: rgba(255, 255, 255, 0.05); }
-.qp-image ~ .qp-options { min-height: 0; }
-.qp-question > .qp-kicker { margin-top: 4px; }
+/* Ảnh nhỏ cho đủ chỗ trả lời — xem rõ trên màn hình lớn. */
+.qp-figure { margin: 0; display: grid; gap: 4px; }
+.qp-image { display: block; width: 100%; max-height: min(22dvh, 220px); object-fit: contain; border-radius: 14px; background: rgba(255, 255, 255, 0.05); }
+.is-choice .qp-image { max-height: min(17dvh, 180px); }
+.qp-figure figcaption { font-size: 0.75rem; opacity: 0.65; text-align: center; }
 .qp-prompt.is-verse { font-style: italic; font-weight: 600; margin-top: 0; }
 .qp-sent { font-size: 1.4rem; font-weight: 800; margin: 0; }
 
@@ -190,9 +217,9 @@
 .qp-btn:disabled { opacity: 0.45; }
 
 .qp-blanks, .qp-match { display: grid; gap: 14px; margin-top: auto; }
-.qp-sentence { font-size: 1.15rem; line-height: 2.2; margin: 0; }
+.qp-sentence { font-size: 1.1rem; line-height: 2.9; margin: 0; }
 .qp-slot {
-  display: inline-block; min-width: 3.6em; min-height: 1.9em; margin: 0 2px; padding: 0 10px; vertical-align: middle;
+  display: inline-block; min-width: 3.6em; min-height: 44px; margin: 0 2px; padding: 0 10px; vertical-align: middle;
   border: 2px dashed rgba(234, 177, 89, 0.7); border-radius: 10px; background: rgba(255, 255, 255, 0.06);
   color: rgba(255, 255, 255, 0.55); font: inherit; font-weight: 800; line-height: 1.6; cursor: pointer;
 }
@@ -210,7 +237,7 @@
 .qp-match-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .qp-match-cols > div { display: grid; gap: 8px; align-content: start; }
 .qp-match-item {
-  display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 10px 12px; border-radius: 14px; text-align: left;
+  display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 10px; border-radius: 14px; text-align: left;
   border: 2px solid transparent; background: rgba(255, 255, 255, 0.09); color: inherit; font: inherit; font-weight: 700; cursor: pointer;
 }
 .qp-match-item[style*="--pc"] { background: color-mix(in srgb, var(--pc) 55%, transparent); }
@@ -231,3 +258,39 @@
 .qp-pairs li.is-ok { box-shadow: inset 4px 0 0 #4cbf7a; }
 .qp-pairs li.is-bad { box-shadow: inset 4px 0 0 #d96236; }
 .qp-yours { opacity: 0.75; }
+
+/* Đáp án dài: chữ nhỏ lại để 4 ô vẫn vừa màn hình. */
+.qp-options.is-long .qp-opt { font-size: clamp(0.92rem, 4vw, 1.05rem); padding: 10px 12px; gap: 10px; }
+.qp-options.is-xlong .qp-opt { font-size: clamp(0.85rem, 3.7vw, 1rem); line-height: 1.2; padding: 8px 12px; gap: 10px; }
+.qp-options:is(.is-long, .is-xlong) .qp-letter { width: 32px; height: 32px; border-radius: 10px; }
+
+/* Bàn phím ảo đang mở: bỏ phần phụ, giữ đề (rút gọn) + ô gõ ngay trên bàn phím. */
+.qp.is-kb .qp-bar { min-height: 0; padding-block: 2px; }
+.qp.is-kb .qp-figure, .qp.is-kb .qp-how, .qp.is-kb .qp-question > .qp-q-head > .qp-kicker { display: none; }
+.qp.is-kb .qp-prompt { font-size: 1rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Màn hình thấp (≤ 600px): thu gọn khoảng cách. */
+@media (max-height: 600px) {
+  .qp-question { gap: 8px; }
+  .qp-options { gap: 8px; grid-auto-rows: minmax(48px, 1fr); }
+  .qp-opt { padding: 6px 12px; gap: 10px; }
+  .qp-letter { width: 32px; height: 32px; border-radius: 10px; }
+  .qp-bar { min-height: 50px; padding-block: 3px; }
+  .qp-verdict { width: 72px; height: 72px; font-size: 2.2rem; }
+  .qp-center { gap: 8px; padding: 14px; }
+}
+
+/* Điện thoại xoay ngang: đề bên trái, đáp án bên phải. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .qp-bar { min-height: 48px; padding-block: 2px; }
+  /* Mỗi cột tự cuộn khi đề quá dài — nút Gửi luôn nằm trong màn hình. */
+  .qp-question { flex: 1 1 0; min-height: 0; flex-direction: row; gap: 16px; padding-bottom: 10px; }
+  .qp-q-head { width: 42%; flex: none; overflow-y: auto; }
+  .qp-question > :not(.qp-q-head) { overflow-y: auto; }
+  .qp-question > :not(.qp-q-head) { flex: 1; min-width: 0; }
+  .qp-image, .is-choice .qp-image { max-height: 28dvh; }
+  .qp-options { grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(44px, 1fr); }
+  .qp-options.n2 { grid-template-columns: 1fr; }
+  .qp-sentence { line-height: 2.7; }
+  .qp-picked { width: 80px; height: 80px; font-size: 2.2rem; }
+}

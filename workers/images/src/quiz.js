@@ -1,10 +1,19 @@
 // Đố Kinh Thánh trực tiếp: mỗi phòng (mã PIN 6 số) là một Durable Object QuizRoom.
-// Host (dashboard) và người chơi (landing /do-vui) nối WebSocket tới đây; máy chủ giữ giờ và tính điểm,
-// đáp án đúng chỉ gửi đi khi đã công bố (kể cả màn hình host — máy chiếu ai cũng thấy).
+// Bảng điều khiển (host, dashboard), màn chiếu (display, cửa sổ thứ 2 của dashboard) và người chơi (landing /do-vui)
+// nối WebSocket tới đây; máy chủ giữ giờ, đo thời gian trả lời và tính điểm.
+// Màn chiếu chỉ nhận dữ liệu công khai (đáp án chỉ khi đã công bố); bảng điều khiển là màn riêng nên thấy cả đáp án
+// đang hỏi (peek), thống kê trực tiếp (live), câu tiếp theo (upNext) và tình trạng từng người.
+// Xếp hạng: số câu đúng ↓ → tổng thời gian ↑ (câu không trả lời tính đủ thời gian câu) → điểm tốc độ ↓ → tên.
 //
-// Tin nhắn từ trình duyệt: { t: 'join', pid, name } | { t: 'host', key } | { t: 'answer', q, a } | { t: 'ping' }
-//   host thêm: { t: 'next' } (bắt đầu / công bố sớm / câu tiếp) | { t: 'end' } | { t: 'kick', pid }
-// Máy chủ gửi: { t: 'state', ... } (ảnh chụp trạng thái riêng cho từng người) | { t: 'error', code } | { t: 'pong' }
+// Tin nhắn từ trình duyệt:
+//   người chơi: { t: 'join', pid, name } | { t: 'answer', q, a } | { t: 'leave' } (bấm "Rời phòng") | { t: 'ping' }
+//   bảng điều khiển: { t: 'host', key } · màn chiếu: { t: 'host', key, view: 'display' } (cùng host key)
+//   chỉ host: { t: 'next' } (bắt đầu / công bố sớm / câu tiếp) | { t: 'end' } | { t: 'kick', pid }
+//             | { t: 'podium' } (đã tổng kết → công bố bục vinh quang trên màn chiếu)
+// Máy chủ gửi: { t: 'state', ... } (ảnh chụp trạng thái riêng cho từng vai) | { t: 'error', code } | { t: 'pong' }
+//   (host ping thì nhận thêm 1 state để các mốc thời gian statusAgo / lastSeenAgo không bị cũ).
+// Kết thúc: phase 'final' + podium=false (đang tổng kết, chưa lộ hạng) → host gửi podium → podium=true;
+// trình duyệt tự đóng kết nối khi final && podium. 15 phút sau khi kết thúc máy chủ tự bật podium rồi đóng hết.
 
 import { answerKey, formatBibleRef, parseBibleRef, parseBlanks, refMatches, textMatches } from '../../../packages/shared/src/quizAnswers.ts';
 
@@ -151,7 +160,8 @@ export class QuizRoom {
   constructor(ctx, env) {
     this.ctx = ctx;
     this.env = env;
-    this.sockets = new Map(); // WebSocket -> { role: 'host' | 'player' | null, pid }
+    this.sockets = new Map(); // WebSocket -> { role: 'host' | 'display' | 'player' | null, pid }
+    this.lastSeen = new Map(); // pid -> lúc nhận tin nhắn gần nhất (chỉ trong bộ nhớ)
     this.s = null;
     ctx.blockConcurrencyWhile(async () => {
       this.s = (await ctx.storage.get('s')) || null;
@@ -163,8 +173,9 @@ export class QuizRoom {
     return Boolean(s) && (s.phase === 'final' || Date.now() - s.createdAt < ROOM_TTL_MS);
   }
 
-  async save() {
-    this.s.updatedAt = Date.now();
+  /** touch=false: ghi mà không tính là "có hoạt động" (vào/ra mạng không giữ phòng bỏ dở sống mãi). */
+  async save(touch = true) {
+    if (touch) this.s.updatedAt = Date.now();
     await this.ctx.storage.put('s', this.s);
   }
 
@@ -210,8 +221,9 @@ export class QuizRoom {
       deadline: 0,
       questions,
       roundTitles,
-      players: {}, // pid -> { name, score, answers: { [qi]: { a, gain } } }
+      players: {}, // pid -> { name, score, status, statusAt, answers: { [qi]: { a, gain, f, ok, ms } } }
       kicked: [],
+      podium: false,
     };
     await this.save();
     await this.ctx.storage.setAlarm(now + IDLE_CLOSE_MS);
@@ -230,12 +242,18 @@ export class QuizRoom {
     if (!conn || !this.s) return;
     const s = this.s;
 
-    if (msg.t === 'ping') return ws.send('{"t":"pong"}');
+    if (conn.pid) this.lastSeen.set(conn.pid, Date.now());
+    if (msg.t === 'ping') {
+      ws.send('{"t":"pong"}');
+      if (conn.role === 'host') this.sendState(ws);
+      return;
+    }
 
     if (msg.t === 'host') {
       if (msg.key !== s.hostKey) return this.fail(ws, 'bad-key');
-      conn.role = 'host';
-      return this.sendState(ws);
+      conn.role = msg.view === 'display' ? 'display' : 'host';
+      this.sendState(ws);
+      return this.sendStaff(); // host thấy số màn chiếu
     }
 
     if (msg.t === 'join') {
@@ -250,24 +268,55 @@ export class QuizRoom {
         s.players[pid] = { name: this.uniqueName(name), score: 0, answers: {} };
         await this.save();
       }
+      const wasOpen = this.onlinePids().has(pid);
       // Cùng pid mở ở tab khác → đóng tab cũ.
       for (const [other, c] of this.sockets) if (other !== ws && c.pid === pid) other.close(4000, 'replaced');
       conn.role = 'player';
       conn.pid = pid;
+      this.lastSeen.set(pid, Date.now());
+      const p = s.players[pid];
+      if (p.status !== 'online' || !wasOpen) {
+        p.status = 'online';
+        p.statusAt = Date.now();
+        await this.save(false);
+      }
       this.sendState(ws);
-      return this.sendHosts();
+      return this.sendStaff();
     }
 
     if (msg.t === 'answer' && conn.role === 'player') return this.answer(ws, conn.pid, msg);
+    if (msg.t === 'leave' && conn.role === 'player') {
+      const p = s.players[conn.pid];
+      if (p) {
+        p.status = 'left';
+        p.statusAt = Date.now();
+        await this.save(false);
+      }
+      try {
+        ws.close(1000, 'left');
+      } catch {}
+      return this.onClose(ws);
+    }
 
     if (conn.role !== 'host') return;
-    if (msg.t === 'next') return this.next();
+    if (msg.t === 'next') {
+      // Host gửi kèm bước đang thấy (at: 'phase:qi'); lệch (máy chủ vừa tự công bố) → bỏ, tránh nhảy 2 bước.
+      if (msg.at !== undefined && msg.at !== `${s.phase}:${s.qi}`) return;
+      return this.next();
+    }
     if (msg.t === 'end') return this.finish();
+    if (msg.t === 'podium') {
+      if (s.phase !== 'final' || s.podium !== false) return;
+      s.podium = true;
+      await this.save();
+      return this.broadcast();
+    }
     if (msg.t === 'kick') {
       const pid = cleanText(msg.pid, 64);
       if (!s.players[pid]) return;
       delete s.players[pid];
       s.kicked.push(pid);
+      this.lastSeen.delete(pid);
       for (const [other, c] of this.sockets) {
         if (c.pid === pid) {
           this.fail(other, 'kicked');
@@ -275,8 +324,16 @@ export class QuizRoom {
         }
       }
       await this.save();
+      if (this.allAnswered()) return this.reveal();
       return this.broadcast();
     }
+  }
+
+  /** Đang hỏi và mọi người còn kết nối đều đã trả lời. */
+  allAnswered() {
+    const s = this.s;
+    const online = this.onlinePids();
+    return s.phase === 'question' && online.size > 0 && [...online].every((p) => s.players[p]?.answers[s.qi]);
   }
 
   uniqueName(name) {
@@ -296,13 +353,14 @@ export class QuizRoom {
     if (!result) return;
     const { a, f } = result;
     const gain = f > 0 ? Math.round(f * scoreFor(q.points, s.deadline - now + GRACE_MS, q.time * 1000)) : 0;
-    player.answers[s.qi] = { a, gain, f, ok: f === 1 };
+    const ms = Math.min(q.time * 1000, Math.max(0, now - s.qStart)); // đo ở máy chủ, không tin đồng hồ máy khách
+    player.answers[s.qi] = { a, gain, f, ok: f === 1, ms };
     player.score += gain;
     this.sendState(ws);
     // Ai đang trong phòng cũng đã trả lời → công bố luôn, khỏi chờ hết giờ.
     const online = this.onlinePids();
     if ([...online].every((p) => s.players[p]?.answers[s.qi])) return this.reveal();
-    this.sendHosts();
+    this.sendStaff();
   }
 
   onlinePids() {
@@ -350,6 +408,7 @@ export class QuizRoom {
   async finish() {
     if (this.s.phase === 'final') return;
     this.s.phase = 'final';
+    this.s.podium = false;
     this.s.endedAt = Date.now();
     await this.save();
     await this.ctx.storage.setAlarm(Date.now() + FINAL_CLOSE_MS);
@@ -373,6 +432,12 @@ export class QuizRoom {
     }
     const closeAt = s.phase === 'final' ? s.endedAt + FINAL_CLOSE_MS : s.updatedAt + IDLE_CLOSE_MS;
     if (now >= closeAt - 1000) {
+      // Host quên bấm "Hiện xếp hạng" → tự công bố trước khi đóng.
+      if (s.phase === 'final' && s.podium === false) {
+        s.podium = true;
+        await this.save(false);
+        this.broadcast();
+      }
       // Đã kết thúc: đóng êm (trình duyệt giữ màn kết quả). Bỏ dở: báo lỗi để trình duyệt thôi nối lại.
       for (const ws of [...this.sockets.keys()]) s.phase === 'final' ? ws.close(4005, 'ended') : this.fail(ws, 'closed');
       this.sockets.clear();
@@ -382,14 +447,20 @@ export class QuizRoom {
   }
 
   onClose(ws) {
+    const conn = this.sockets.get(ws);
     if (!this.sockets.delete(ws)) return;
-    // Người còn lại đều đã trả lời → công bố.
     const s = this.s;
-    if (s?.phase === 'question') {
-      const online = this.onlinePids();
-      if (online.size && [...online].every((p) => s.players[p]?.answers[s.qi])) return void this.reveal();
+    if (!s) return;
+    // Rớt mạng (không phải tự rời) và không còn tab nào khác của người này → mất kết nối.
+    const p = conn.role === 'player' ? s.players[conn.pid] : null;
+    if (p && p.status !== 'left' && !this.onlinePids().has(conn.pid)) {
+      p.status = 'offline';
+      p.statusAt = Date.now();
+      this.save(false).catch(() => {});
     }
-    this.sendHosts();
+    // Người còn lại đều đã trả lời → công bố.
+    if (this.allAnswered()) return void this.reveal();
+    this.sendStaff();
   }
 
   fail(ws, code) {
@@ -399,16 +470,25 @@ export class QuizRoom {
     } catch {}
   }
 
+  /** Xếp hạng (dùng ở mọi nơi): câu đúng ↓ → tổng thời gian ↑ → điểm ↓ → tên. */
   leaderboard() {
     const s = this.s;
+    // Câu đã hỏi xong: trước câu hiện tại, cộng câu hiện tại nếu đã qua lúc hỏi. Không trả lời = đủ thời gian câu.
+    const done = s.qi < 0 ? 0 : s.phase === 'question' ? s.qi : s.qi + 1;
     return Object.entries(s.players)
-      .map(([pid, p]) => ({
-        pid,
-        name: p.name,
-        score: p.score,
-        correct: Object.values(p.answers).filter((x) => x.ok).length,
-      }))
-      .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+      .map(([pid, p]) => {
+        let time = 0;
+        for (let i = 0; i < done; i++) time += p.answers[i]?.ms ?? s.questions[i].time * 1000;
+        // Chỉ tính câu đã công bố → thứ tự không lộ ai vừa trả lời đúng câu đang hỏi.
+        let correct = 0;
+        let score = 0;
+        for (let i = 0; i < done; i++) {
+          if (p.answers[i]?.ok) correct++;
+          score += p.answers[i]?.gain ?? 0;
+        }
+        return { pid, name: p.name, score, correct, time, left: p.status === 'left' };
+      })
+      .sort((a, b) => a.left - b.left || b.correct - a.correct || a.time - b.time || b.score - a.score || a.name.localeCompare(b.name));
   }
 
   /** Trạng thái chung (không lộ đáp án khi đang hỏi). */
@@ -423,6 +503,7 @@ export class QuizRoom {
       rounds: s.roundTitles.length,
       players: Object.keys(s.players).length,
     };
+    if (s.phase === 'final') state.podium = s.podium !== false; // phòng cũ (chưa có cờ) coi như đã công bố
     if (q && s.phase !== 'lobby') {
       const showAnswer = s.phase !== 'question';
       state.q = {
@@ -475,22 +556,75 @@ export class QuizRoom {
     return st;
   }
 
-  stateFor(conn) {
+  /** Trạng thái hiện tại của người chơi: còn tab mở → online; 'left' giữ nguyên; còn lại → offline. */
+  presence(pid, p, open, now) {
+    const status = p.status === 'left' ? 'left' : open.has(pid) ? 'online' : 'offline';
+    const seen = this.lastSeen.get(pid);
+    return {
+      status,
+      statusAgo: now - (p.statusAt ?? this.s.updatedAt),
+      lastSeenAgo: open.has(pid) && seen ? now - seen : null,
+      online: status === 'online',
+    };
+  }
+
+  stateFor(conn, board = this.leaderboard()) {
     const s = this.s;
     const state = this.baseState();
-    const board = this.leaderboard();
+    const asking = s.phase === 'question';
+    const cur = s.questions[s.qi];
+    const hidden = s.phase === 'final' && !state.podium; // đang tổng kết: chưa lộ hạng cho phòng
     const showBoard = s.phase === 'round' || s.phase === 'final';
-    if (showBoard) state.top = board.slice(0, TOP_N).map(({ name, score, correct }) => ({ name, score, correct }));
+    if (showBoard && (!hidden || conn.role === 'host')) {
+      state.top = board.filter((p) => !p.left).slice(0, TOP_N).map(({ name, score, correct, time }) => ({ name, score, correct, time }));
+    }
+    const open = this.onlinePids();
+
+    if (conn.role === 'display' || conn.role === 'host') {
+      const active = Object.values(s.players).filter((p) => p.status !== 'left');
+      state.names = active.map((p) => p.name);
+      state.online = open.size;
+      if (asking && conn.role === 'display') state.answered = active.filter((p) => p.answers[s.qi]).length;
+    }
+    if (conn.role === 'display') {
+      state.display = true;
+      return state;
+    }
 
     if (conn.role === 'host') {
-      const online = this.onlinePids();
+      const now = Date.now();
+      const withQ = cur && (asking || s.phase === 'reveal');
       state.host = true;
-      state.roster = board.map((p) => ({
-        ...p,
-        online: online.has(p.pid),
-        answered: s.phase === 'question' ? Boolean(s.players[p.pid].answers[s.qi]) : undefined,
-      }));
-      if (s.phase === 'question') state.answered = state.roster.filter((p) => p.answered).length;
+      state.displays = [...this.sockets.values()].filter((c) => c.role === 'display').length;
+      state.roster = board.map((p) => {
+        const x = withQ ? s.players[p.pid].answers[s.qi] : undefined;
+        return {
+          ...p,
+          ...this.presence(p.pid, s.players[p.pid], open, now),
+          ...(withQ && { answered: Boolean(x), ...(x && { a: x.a, f: x.f ?? (x.ok ? 1 : 0), ms: x.ms ?? null }) }),
+        };
+      });
+      if (asking) state.answered = state.roster.filter((p) => p.answered).length;
+      if (withQ) {
+        const xs = Object.values(s.players).map((p) => p.answers[s.qi]).filter(Boolean);
+        const ms = xs.map((x) => x.ms).filter((v) => v != null);
+        state.live = {
+          ...this.stats(s.qi),
+          ...(cur.type === 'choice' && { counts: this.counts(s.qi) }),
+          avgMs: ms.length ? Math.round(ms.reduce((a, b) => a + b, 0) / ms.length) : null,
+        };
+      }
+      if (asking) {
+        const sol = this.solution(cur, s.qi);
+        delete sol.counts; // số chọn từng ô nằm ở live.counts
+        state.peek = { ...sol, scripture: cur.scripture };
+      }
+      if (s.phase !== 'final') {
+        const nq = s.questions[s.qi + 1];
+        state.upNext = nq
+          ? { index: s.qi + 1, type: nq.type, prompt: nq.prompt, image: nq.image, roundTitle: s.roundTitles[nq.r], newRound: nq.r !== cur?.r }
+          : null;
+      }
       if (s.phase === 'final') {
         state.results = {
           startedAt: s.startedAt,
@@ -504,36 +638,40 @@ export class QuizRoom {
 
     const me = s.players[conn.pid];
     if (!me) return state;
-    const rank = board.findIndex((p) => p.pid === conn.pid) + 1;
-    state.me = { name: me.name, score: me.score, rank };
+    const mineRow = board.find((p) => p.pid === conn.pid);
+    const rank = hidden ? null : board.indexOf(mineRow) + 1;
+    state.me = { name: me.name, score: me.score, rank, correct: mineRow.correct, time: mineRow.time };
     const mine = s.qi >= 0 ? me.answers[s.qi] : undefined;
     if (state.q) {
       state.q.mine = mine ? mine.a : null;
-      if (s.phase !== 'question') {
+      if (!asking) {
         state.q.gain = mine ? mine.gain : 0;
         state.q.f = mine ? mine.f ?? (mine.ok ? 1 : 0) : 0;
+        state.q.ms = mine?.ms ?? null;
       }
     }
     return state;
   }
 
-  sendState(ws) {
+  sendState(ws, board) {
     const conn = this.sockets.get(ws);
     if (!conn) return;
     try {
-      ws.send(JSON.stringify(this.stateFor(conn)));
+      ws.send(JSON.stringify(this.stateFor(conn, board)));
     } catch {}
   }
 
-  sendHosts() {
-    for (const [ws, c] of this.sockets) if (c.role === 'host') this.sendState(ws);
+  /** Bảng điều khiển + màn chiếu (danh sách tên, số đã trả lời, số màn chiếu…). */
+  sendStaff() {
+    const board = this.leaderboard();
+    for (const [ws, c] of this.sockets) if (c.role === 'host' || c.role === 'display') this.sendState(ws, board);
   }
 
   broadcast() {
-    for (const [ws, c] of this.sockets) if (c.role) this.sendState(ws);
+    const board = this.leaderboard();
+    for (const [ws, c] of this.sockets) if (c.role) this.sendState(ws, board);
   }
 }
-
 /** Route /quiz/* của Worker. Trả null nếu không phải đường dẫn quiz. */
 export async function handleQuiz(request, env, key, cors, isApproved, json) {
   if (key === 'quiz/ws') {

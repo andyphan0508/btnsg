@@ -33,6 +33,13 @@ const store = {
       /* chế độ riêng tư: chỉ nhớ trong phiên */
     }
   },
+  del: (k) => {
+    try {
+      localStorage.removeItem(k);
+    } catch {
+      /* như trên */
+    }
+  },
 };
 const pidFor = (pin) => {
   let pid = store.get(`quiz-pid-${pin}`);
@@ -50,6 +57,7 @@ function useRoom(session) {
   const [online, setOnline] = useState(true);
   const [conn, setConn] = useState(0); // tăng mỗi lần nối (lại) thành công
   const wsRef = useRef(null);
+  const stopRef = useRef(() => {});
 
   useEffect(() => {
     if (!session) return undefined;
@@ -57,6 +65,7 @@ function useRoom(session) {
     let retry = 0;
     let timer;
     let ping;
+    stopRef.current = () => (stopped = true);
     const open = () => {
       window.clearTimeout(timer);
       const ws = new WebSocket(`${QUIZ_URL.replace(/^http/, "ws")}/quiz/ws?pin=${session.pin}`);
@@ -66,14 +75,15 @@ function useRoom(session) {
         setOnline(true);
         setConn((n) => n + 1);
         ws.send(JSON.stringify({ t: "join", pid: session.pid, name: session.name }));
-        ping = window.setInterval(() => ws.readyState === 1 && ws.send('{"t":"ping"}'), 25000);
+        ping = window.setInterval(() => ws.readyState === 1 && ws.send('{"t":"ping"}'), 15000); // máy điều khiển báo "mất kết nối" sau 35 giây im lặng
       };
       ws.onmessage = (e) => {
         const msg = JSON.parse(e.data);
         if (msg.t === "state") {
           setState({ ...msg, receivedAt: performance.now() });
-          // Đã có kết quả cuối → thôi giữ kết nối (máy chủ tính giờ theo kết nối đang mở).
-          if (msg.phase === "final") {
+          // Đã công bố xếp hạng → thôi giữ kết nối (máy chủ tính giờ theo kết nối đang mở).
+          // Đang tổng kết (chưa podium) thì giữ để nhận hạng khi host bấm "Hiện xếp hạng".
+          if (msg.phase === "final" && msg.podium) {
             stopped = true;
             ws.close();
           }
@@ -110,7 +120,12 @@ function useRoom(session) {
     wsRef.current.send(JSON.stringify(msg));
     return true;
   };
-  return { state, error, online, conn, send };
+  // Rời phòng: thôi nối lại rồi báo máy chủ (máy chủ đánh dấu 'left' và đóng kết nối).
+  const leave = () => {
+    stopRef.current();
+    send({ t: "leave" });
+  };
+  return { state, error, online, conn, send, leave };
 }
 
 function useCountdown(state) {
@@ -125,6 +140,45 @@ function useCountdown(state) {
   return Math.max(0, state.q.remainingMs - Math.max(0, now - state.receivedAt));
 }
 
+/** Giây có 1 số lẻ, dấu phẩy: 3,2 giây · 1:05,3 khi quá 1 phút. */
+const fmtTime = (ms) => {
+  const s = Math.round((ms ?? 0) / 100) / 10;
+  if (s < 60) return `${s.toFixed(1).replace(".", ",")} giây`;
+  const sec = (s % 60).toFixed(1).replace(".", ",");
+  return `${Math.floor(s / 60)}:${sec.padStart(4, "0")}`;
+};
+// Cách chơi trên điện thoại, theo dạng câu.
+const HOW = {
+  choice: "Chạm 1 đáp án",
+  text: "Gõ đáp án rồi bấm Gửi",
+  ref: "Ghi địa chỉ (VD: Giăng 3:16) rồi bấm Gửi",
+  blanks: "Kéo hoặc chạm chữ vào ô trống, rồi bấm Gửi",
+  match: "Chạm ô trái, rồi chạm ô phải khớp với nó",
+};
+// Đề dài → chữ nhỏ lại để còn chỗ cho đáp án.
+const sizeClass = (text, long = 90, xlong = 170) => ((text?.length ?? 0) > xlong ? " is-xlong" : (text?.length ?? 0) > long ? " is-long" : "");
+
+/** Bám theo vùng nhìn thấy (visualViewport): bàn phím ảo mở thì khung chơi thu lại, ô gõ nằm ngay trên bàn phím. */
+function useVisualViewport(ref) {
+  useEffect(() => {
+    const vv = window.visualViewport;
+    const el = ref.current;
+    if (!vv || !el) return undefined;
+    const sync = () => {
+      el.style.setProperty("--qp-vh", `${vv.height}px`);
+      el.style.setProperty("--qp-top", `${vv.offsetTop}px`);
+      el.classList.toggle("is-kb", window.innerHeight - vv.height > 120);
+    };
+    sync();
+    vv.addEventListener("resize", sync);
+    vv.addEventListener("scroll", sync);
+    return () => {
+      vv.removeEventListener("resize", sync);
+      vv.removeEventListener("scroll", sync);
+    };
+  }, [ref]);
+}
+
 export default function Quiz() {
   const [params, setParams] = useSearchParams();
   const urlPin = (params.get("pin") || "").replace(/\D/g, "").slice(0, 6);
@@ -134,7 +188,10 @@ export default function Quiz() {
       ? { pin: urlPin, pid: store.get(`quiz-pid-${urlPin}`), name: store.get("quiz-name") }
       : null,
   );
+  const root = useRef(null);
+  useVisualViewport(root);
 
+  // Rời phòng / nhập mã khác: giữ mã người chơi → vào lại cùng phòng vẫn giữ điểm.
   const leave = () => {
     setSession(null);
     setParams({}, { replace: true });
@@ -145,7 +202,7 @@ export default function Quiz() {
   }, []);
 
   return (
-    <div className="qp">
+    <div className="qp" ref={root}>
       {session ? <Game key={`${session.pin}-${session.pid}`} session={session} onLeave={leave} /> : <JoinForm initialPin={urlPin} onJoin={setSession} />}
     </div>
   );
@@ -192,7 +249,7 @@ function JoinForm({ initialPin, onJoin }) {
 }
 
 function Game({ session, onLeave }) {
-  const { state, error, online, conn, send } = useRoom(session);
+  const { state, error, online, conn, send, leave } = useRoom(session);
   const remaining = useCountdown(state);
   const [picked, setPicked] = useState(null); // chọn xong hiện ngay, không chờ máy chủ
   const q = state?.q;
@@ -209,19 +266,30 @@ function Game({ session, onLeave }) {
     return (
       <div className="qp-center">
         <h2>{ERRORS[error] || "Có lỗi, thử lại."}</h2>
-        <button className="qp-btn" type="button" onClick={onLeave}>
+        <button className="qp-btn" type="button" onClick={() => onLeave()}>
           Nhập mã khác
         </button>
       </div>
     );
   }
-  if (!state) return <div className="qp-center qp-wait">Đang vào phòng {session.pin}…</div>;
+  if (!state)
+    return (
+      <div className="qp-center">
+        <p className="qp-wait">Đang vào phòng {session.pin}…</p>
+      </div>
+    );
 
   const mine = q?.mine ?? picked;
   const submit = (a) => {
     if (send({ t: "answer", q: q.index, a })) setPicked(a);
   };
   const me = state.me;
+  const type = q?.type ?? "choice";
+  const quit = () => {
+    if (!window.confirm("Rời phòng? Muốn chơi tiếp thì vào lại bằng mã phòng này — điểm vẫn được giữ.")) return;
+    leave();
+    onLeave();
+  };
 
   return (
     <>
@@ -233,41 +301,54 @@ function Game({ session, onLeave }) {
           </span>
         )}
         <span className="qp-score">{(me?.score ?? 0).toLocaleString("vi-VN")}</span>
+        {phase !== "final" && (
+          <button className="qp-quit" type="button" onClick={quit}>
+            Rời phòng
+          </button>
+        )}
       </header>
 
       {phase === "lobby" && (
         <div className="qp-center">
           <p className="qp-kicker">Đã vào phòng {session.pin}</p>
           <h2>Chào {me?.name}!</h2>
-          <p className="qp-wait">Nhìn lên màn hình — chờ bắt đầu… ({state.players} người)</p>
+          <p className="qp-wait">Nhìn lên màn hình lớn — chờ bắt đầu…</p>
         </div>
       )}
 
       {phase === "question" && q && (
-        <div className="qp-question">
-          <div className="qp-q-top">
-            <span>
-              Câu {q.index + 1}/{state.total}
-            </span>
-            <span className="qp-time">{Math.ceil(remaining / 1000)}</span>
+        <div className={`qp-question is-${type}`}>
+          <div className="qp-q-head">
+            <div className="qp-q-top">
+              <span>
+                Câu {q.index + 1}/{state.total}
+              </span>
+              <span className="qp-time">{Math.ceil(remaining / 1000)}</span>
+            </div>
+            <div className="qp-timebar">
+              <i style={{ transform: `scaleX(${remaining / (q.time * 1000)})` }} />
+            </div>
+            {q.image && (
+              <figure className="qp-figure">
+                <img className="qp-image" src={`${QUIZ_URL}/${q.image}`} alt="" />
+                <figcaption>Nhìn màn hình lớn để xem hình rõ hơn</figcaption>
+              </figure>
+            )}
+            {type === "ref" ? (
+              <>
+                <p className="qp-kicker">Câu này ở đâu trong Kinh Thánh?</p>
+                <h2 className={`qp-prompt is-verse${sizeClass(q.prompt, 120, 220)}`}>“{q.prompt}”</h2>
+              </>
+            ) : (
+              q.prompt && <h2 className={`qp-prompt${sizeClass(q.prompt)}`}>{q.prompt}</h2>
+            )}
+            {(mine === null || mine === undefined) && <p className="qp-how">{HOW[type]}</p>}
           </div>
-          <div className="qp-timebar">
-            <i style={{ transform: `scaleX(${remaining / (q.time * 1000)})` }} />
-          </div>
-          {q.image && <img className="qp-image" src={`${QUIZ_URL}/${q.image}`} alt="" />}
-          {q.type === "ref" ? (
-            <>
-              <p className="qp-kicker">Câu này ở đâu trong Kinh Thánh?</p>
-              <h2 className="qp-prompt is-verse">“{q.prompt}”</h2>
-            </>
-          ) : (
-            <h2 className="qp-prompt">{q.prompt}</h2>
-          )}
           {mine === null || mine === undefined ? (
             <AnswerInput key={q.index} q={q} disabled={remaining <= 0} onSubmit={submit} />
           ) : (
             <div className="qp-center">
-              {(q.type ?? "choice") === "choice" ? (
+              {type === "choice" ? (
                 <div className={`qp-picked opt-${mine}`}>{LETTERS[mine]}</div>
               ) : typeof mine === "string" ? (
                 <p className="qp-sent">“{mine}”</p>
@@ -280,32 +361,58 @@ function Game({ session, onLeave }) {
 
       {phase === "reveal" && q && <Reveal q={q} me={me} />}
 
-      {(phase === "round" || phase === "final") && (
+      {phase === "round" && (
         <div className="qp-center qp-board">
           <PiTrophy className="qp-trophy" />
-          <p className="qp-kicker">{phase === "final" ? "Kết thúc!" : `Hết ${q?.roundTitle ?? "vòng"}`}</p>
-          <h2>
-            Hạng {me?.rank ?? "–"}
-            <small> / {state.players}</small>
-          </h2>
-          <p>{(me?.score ?? 0).toLocaleString("vi-VN")} điểm</p>
-          <ol className="qp-top">
-            {(state.top ?? []).slice(0, 5).map((p, i) => (
-              <li key={`${p.name}-${i}`} className={p.name === me?.name ? "is-me" : ""}>
-                <span>{p.name}</span>
-                <b>{p.score.toLocaleString("vi-VN")}</b>
-              </li>
-            ))}
-          </ol>
-          {phase === "final" ? (
-            <button className="qp-btn" type="button" onClick={onLeave}>
-              Xong
-            </button>
-          ) : (
-            <p className="qp-wait">Chờ vòng tiếp theo…</p>
-          )}
+          <p className="qp-kicker">Hết {q?.roundTitle ?? "vòng"}</p>
+          <Standing state={state} me={me} />
+          <p className="qp-wait">Chờ vòng tiếp theo…</p>
         </div>
       )}
+
+      {phase === "final" &&
+        (state.podium ? (
+          <div className="qp-center qp-board">
+            <PiTrophy className="qp-trophy" />
+            <p className="qp-kicker">Kết thúc!</p>
+            <Standing state={state} me={me} />
+            <button className="qp-btn" type="button" onClick={() => onLeave()}>
+              Xong
+            </button>
+          </div>
+        ) : (
+          <div className="qp-center qp-board">
+            <PiTrophy className="qp-trophy" />
+            <p className="qp-kicker">Kết thúc!</p>
+            <h2 className="qp-look">Nhìn lên màn hình lớn — đang công bố kết quả!</h2>
+            <p className="qp-wait">Hạng của bạn sẽ hiện ở đây ngay sau đó…</p>
+          </div>
+        ))}
+    </>
+  );
+}
+
+/** Hạng của mình + top 5 (xếp theo số câu đúng, rồi tổng thời gian). */
+function Standing({ state, me }) {
+  return (
+    <>
+      <h2>
+        Hạng {me?.rank ?? "–"}
+        <small> / {state.players}</small>
+      </h2>
+      <p className="qp-mine">
+        {me?.correct ?? 0}/{state.total} câu đúng · {fmtTime(me?.time)}
+      </p>
+      <ol className="qp-top">
+        {(state.top ?? []).slice(0, 5).map((p, i) => (
+          <li key={`${p.name}-${i}`} className={p.name === me?.name ? "is-me" : ""}>
+            <span>{p.name}</span>
+            <small>
+              {p.correct} câu · {fmtTime(p.time)}
+            </small>
+          </li>
+        ))}
+      </ol>
     </>
   );
 }
@@ -329,10 +436,11 @@ function Reveal({ q, me }) {
               : "Hết giờ"}
       </h2>
       {q.gain > 0 && <p className="qp-gain">+{q.gain.toLocaleString("vi-VN")}</p>}
+      {answered && q.ms != null && <p className="qp-ms">Bạn trả lời trong {fmtTime(q.ms)}</p>}
       <Solution q={q} />
       {typeof q.mine === "string" && verdict !== "right" && <p className="qp-yours">Bạn ghi: “{q.mine}”</p>}
       {q.scripture && <p className="qp-scripture">{q.scripture}</p>}
-      {me && <p className="qp-wait">Bạn đang hạng {me.rank}</p>}
+      {me?.rank && <p className="qp-wait">Bạn đang hạng {me.rank}</p>}
     </div>
   );
 }
@@ -385,7 +493,7 @@ function AnswerInput({ q, disabled, onSubmit }) {
   const type = q.type ?? "choice";
   if (type === "choice")
     return (
-      <div className={`qp-options n${q.options.length}`}>
+      <div className={`qp-options n${q.options.length}${sizeClass(q.options.reduce((a, b) => (b.length > a.length ? b : a), ""), 28, 44)}`}>
         {q.options.map((opt, i) => (
           <button key={i} type="button" className={`qp-opt opt-${i}`} disabled={disabled} onClick={() => onSubmit(i)}>
             <span className="qp-letter">{LETTERS[i]}</span>
@@ -579,7 +687,6 @@ function MatchInput({ q, disabled, onSubmit }) {
           })}
         </div>
       </div>
-      <p className="qp-wait">Chạm ô bên trái ({sel + 1}), rồi chạm ô bên phải khớp với nó.</p>
       <button className="qp-btn" type="button" disabled={disabled || pairs.includes(null)} onClick={() => onSubmit(pairs)}>
         Gửi
       </button>

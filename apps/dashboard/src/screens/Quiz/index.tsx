@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { FiAward, FiEdit2, FiPlay, FiPlus, FiTrash2 } from 'react-icons/fi';
 import { compactQuestion, emptyQuestion, expandQuestion, isValidQuestion, quizApi, type QuizGame, type QuizRound, type QuizSet } from '../../api/quizApi';
 import SetEditor, { type Draft } from './Editor';
+import { fmtTime } from './useRoom';
 import { useDialog } from '../../ui/DialogProvider';
 import EmptyState from '../../ui/EmptyState';
 import LoadingState from '../../ui/LoadingState';
@@ -230,6 +231,7 @@ const QuizScreen = () => {
 function GameResults({ game }: { game: QuizGame }) {
   const board = game.results.leaderboard ?? [];
   const questions = game.results.questions ?? [];
+  const hasTime = board.some((p) => p.time != null);
   return (
     <div className="quiz-results">
       <table className="quiz-table">
@@ -238,6 +240,7 @@ function GameResults({ game }: { game: QuizGame }) {
             <th>#</th>
             <th>Tên</th>
             <th>Đúng</th>
+            {hasTime && <th>Thời gian</th>}
             <th>Điểm</th>
           </tr>
         </thead>
@@ -249,6 +252,7 @@ function GameResults({ game }: { game: QuizGame }) {
               <td>
                 {p.correct}/{questions.length}
               </td>
+              {hasTime && <td>{p.time != null ? fmtTime(p.time) : ''}</td>}
               <td>{p.score.toLocaleString('vi-VN')}</td>
             </tr>
           ))}

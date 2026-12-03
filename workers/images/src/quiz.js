@@ -9,6 +9,10 @@
 const GRACE_MS = 600; // bù độ trễ mạng 4G
 const ROOM_TTL_MS = 12 * 3600 * 1000; // phòng chưa kết thúc quá 12 giờ coi như bỏ
 const IDLE_DELETE_MS = 24 * 3600 * 1000; // dọn dữ liệu phòng sau 1 ngày không hoạt động
+// Còn kết nối mở là Durable Object còn tính giờ chạy (gói Free: 13.000 GB-s/ngày ≈ 29 giờ) → đóng kết nối
+// 15 phút sau khi kết thúc, hoặc khi phòng bỏ dở 3 giờ không có gì thay đổi.
+const FINAL_CLOSE_MS = 15 * 60 * 1000;
+const IDLE_CLOSE_MS = 3 * 3600 * 1000;
 const MAX_NAME = 24;
 const MAX_PLAYERS = 300;
 const TOP_N = 10;
@@ -118,7 +122,7 @@ export class QuizRoom {
       kicked: [],
     };
     await this.save();
-    await this.ctx.storage.setAlarm(now + IDLE_DELETE_MS);
+    await this.ctx.storage.setAlarm(now + IDLE_CLOSE_MS);
     return Response.json({ hostKey: this.s.hostKey });
   }
 
@@ -199,7 +203,7 @@ export class QuizRoom {
     const a = Number(msg.a);
     if (!Number.isInteger(a) || a < 0 || a >= q.options.length) return;
     const gain = a === q.correct ? scoreFor(q.points, s.deadline - now + GRACE_MS, q.time * 1000) : 0;
-    player.answers[s.qi] = { a, gain };
+    player.answers[s.qi] = { a, gain, ok: a === q.correct };
     player.score += gain;
     this.sendState(ws);
     // Ai đang trong phòng cũng đã trả lời → công bố luôn, khỏi chờ hết giờ.
@@ -246,7 +250,7 @@ export class QuizRoom {
     if (this.s.phase !== 'question') return;
     this.s.phase = 'reveal';
     await this.save();
-    await this.ctx.storage.setAlarm(Date.now() + IDLE_DELETE_MS);
+    await this.ctx.storage.setAlarm(Date.now() + IDLE_CLOSE_MS);
     this.broadcast();
   }
 
@@ -255,22 +259,33 @@ export class QuizRoom {
     this.s.phase = 'final';
     this.s.endedAt = Date.now();
     await this.save();
-    await this.ctx.storage.setAlarm(Date.now() + IDLE_DELETE_MS);
+    await this.ctx.storage.setAlarm(Date.now() + FINAL_CLOSE_MS);
     this.broadcast();
   }
 
   async alarm() {
     const s = this.s;
     if (!s) return;
-    if (s.phase === 'question' && Date.now() >= s.deadline) return this.reveal();
-    if (Date.now() - s.updatedAt >= IDLE_DELETE_MS - 60_000) {
+    const now = Date.now();
+    if (s.phase === 'question') {
+      if (now >= s.deadline) return this.reveal();
+      return this.ctx.storage.setAlarm(s.deadline + GRACE_MS);
+    }
+    if (now - s.updatedAt >= IDLE_DELETE_MS - 60_000) {
       for (const ws of this.sockets.keys()) ws.close(4004, 'expired');
       this.sockets.clear();
       this.s = null;
       await this.ctx.storage.deleteAll();
-    } else {
-      await this.ctx.storage.setAlarm(s.updatedAt + IDLE_DELETE_MS);
+      return;
     }
+    const closeAt = s.phase === 'final' ? s.endedAt + FINAL_CLOSE_MS : s.updatedAt + IDLE_CLOSE_MS;
+    if (now >= closeAt - 1000) {
+      // Đã kết thúc: đóng êm (trình duyệt giữ màn kết quả). Bỏ dở: báo lỗi để trình duyệt thôi nối lại.
+      for (const ws of [...this.sockets.keys()]) s.phase === 'final' ? ws.close(4005, 'ended') : this.fail(ws, 'closed');
+      this.sockets.clear();
+    }
+    // ponytail: người vào lại sau khi đã đóng chỉ bị cắt ở lần dọn 24 giờ — hiếm, chấp nhận.
+    await this.ctx.storage.setAlarm(this.sockets.size ? closeAt : s.updatedAt + IDLE_DELETE_MS);
   }
 
   onClose(ws) {
@@ -298,7 +313,7 @@ export class QuizRoom {
         pid,
         name: p.name,
         score: p.score,
-        correct: Object.values(p.answers).filter((x) => x.gain > 0).length,
+        correct: Object.values(p.answers).filter((x) => x.ok).length,
       }))
       .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
   }

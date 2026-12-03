@@ -40,6 +40,7 @@ const LETTERS = ['A', 'B', 'C', 'D'];
 const ERRORS: Record<string, string> = {
   'bad-key': 'Máy này không giữ quyền điều khiển phòng (khoá host không đúng).',
   'no-room': 'Phòng không còn (đã quá 12 giờ hoặc bị dọn). Hãy mở phòng mới.',
+  closed: 'Phòng đã đóng vì 3 giờ không có hoạt động. Hãy mở phòng mới.',
 };
 
 /** Nối WebSocket, tự nối lại khi rớt mạng; ping 25 giây/lần để nhà mạng không cắt kết nối đang rảnh. */
@@ -66,16 +67,23 @@ function useRoom(pin: string, hostKey: string | undefined) {
       };
       ws.onmessage = (e) => {
         const msg = JSON.parse(e.data);
-        if (msg.t === 'state') setState({ ...msg, receivedAt: performance.now() });
+        if (msg.t === 'state') {
+          setState({ ...msg, receivedAt: performance.now() });
+          // Đã có kết quả cuối (kèm dữ liệu để lưu) → thôi giữ kết nối.
+          if (msg.phase === 'final') {
+            stopped = true;
+            ws.close();
+          }
+        }
         if (msg.t === 'error') {
           stopped = true;
           setError(ERRORS[msg.code] || `Lỗi phòng: ${msg.code}`);
         }
       };
-      ws.onclose = () => {
+      ws.onclose = (e) => {
         setOnline(false);
         window.clearInterval(ping);
-        if (stopped) return;
+        if (stopped || e.code === 4005) return;
         timer = window.setTimeout(open, Math.min(5000, 500 * 2 ** retry++));
       };
     };
@@ -102,7 +110,7 @@ function useCountdown(state: HostState | null) {
     return () => window.clearInterval(id);
   }, [running]);
   if (!running || !state?.q) return 0;
-  return Math.max(0, state.q.remainingMs - (now - (state.receivedAt ?? now)));
+  return Math.max(0, state.q.remainingMs - Math.max(0, now - (state.receivedAt ?? now)));
 }
 
 const readHost = (pin: string): { hostKey: string; setId: string; title: string } | null => {
@@ -197,7 +205,7 @@ export default function QuizHostScreen() {
             Mã phòng <b>{pin}</b>
           </span>
         )}
-        <span className={`qh-dot${online ? ' is-on' : ''}`} title={online ? 'Đã kết nối' : 'Đang nối lại…'} />
+        {phase !== 'final' && <span className={`qh-dot${online ? ' is-on' : ''}`} title={online ? 'Đã kết nối' : 'Đang nối lại…'} />}
         <span className="qh-count">
           <FiUsers /> {state?.players ?? 0}
         </span>

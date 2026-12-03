@@ -14,6 +14,7 @@ const ERRORS = {
   full: "Phòng đã đủ người.",
   "bad-name": "Nhập tên của bạn.",
   "bad-join": "Không vào được phòng, thử lại.",
+  closed: "Phòng đã đóng vì lâu không có hoạt động.",
 };
 
 const store = {
@@ -46,6 +47,7 @@ function useRoom(session) {
   const [state, setState] = useState(null);
   const [error, setError] = useState("");
   const [online, setOnline] = useState(true);
+  const [conn, setConn] = useState(0); // tăng mỗi lần nối (lại) thành công
   const wsRef = useRef(null);
 
   useEffect(() => {
@@ -61,12 +63,20 @@ function useRoom(session) {
       ws.onopen = () => {
         retry = 0;
         setOnline(true);
+        setConn((n) => n + 1);
         ws.send(JSON.stringify({ t: "join", pid: session.pid, name: session.name }));
         ping = window.setInterval(() => ws.readyState === 1 && ws.send('{"t":"ping"}'), 25000);
       };
       ws.onmessage = (e) => {
         const msg = JSON.parse(e.data);
-        if (msg.t === "state") setState({ ...msg, receivedAt: performance.now() });
+        if (msg.t === "state") {
+          setState({ ...msg, receivedAt: performance.now() });
+          // Đã có kết quả cuối → thôi giữ kết nối (máy chủ tính giờ theo kết nối đang mở).
+          if (msg.phase === "final") {
+            stopped = true;
+            ws.close();
+          }
+        }
         if (msg.t === "error") {
           stopped = true;
           setError(msg.code);
@@ -74,7 +84,7 @@ function useRoom(session) {
       };
       ws.onclose = (e) => {
         window.clearInterval(ping);
-        if (stopped || e.code === 4000) return; // 4000: đã mở phòng ở tab khác
+        if (stopped || e.code === 4000 || e.code === 4005) return; // 4000: đã mở ở tab khác · 4005: phòng đã kết thúc
         setOnline(false);
         timer = window.setTimeout(open, Math.min(5000, 400 * 2 ** retry++));
       };
@@ -94,8 +104,12 @@ function useRoom(session) {
     };
   }, [session]);
 
-  const send = (msg) => wsRef.current?.readyState === 1 && wsRef.current.send(JSON.stringify(msg));
-  return { state, error, online, send };
+  const send = (msg) => {
+    if (wsRef.current?.readyState !== 1) return false;
+    wsRef.current.send(JSON.stringify(msg));
+    return true;
+  };
+  return { state, error, online, conn, send };
 }
 
 function useCountdown(state) {
@@ -107,7 +121,7 @@ function useCountdown(state) {
     return () => window.clearInterval(id);
   }, [running]);
   if (!running || !state.q) return 0;
-  return Math.max(0, state.q.remainingMs - (now - state.receivedAt));
+  return Math.max(0, state.q.remainingMs - Math.max(0, now - state.receivedAt));
 }
 
 export default function Quiz() {
@@ -177,13 +191,14 @@ function JoinForm({ initialPin, onJoin }) {
 }
 
 function Game({ session, onLeave }) {
-  const { state, error, online, send } = useRoom(session);
+  const { state, error, online, conn, send } = useRoom(session);
   const remaining = useCountdown(state);
   const [picked, setPicked] = useState(null); // chọn xong hiện ngay, không chờ máy chủ
   const q = state?.q;
   const phase = state?.phase;
 
-  useEffect(() => setPicked(null), [q?.index]);
+  // Câu mới, hoặc vừa nối lại (máy chủ báo câu trả lời thật — chưa nhận thì cho chọn lại).
+  useEffect(() => setPicked(null), [q?.index, conn]);
   // Rung nhẹ khi công bố đáp án.
   useEffect(() => {
     if (phase === "reveal" && q?.mine !== null && q?.mine !== undefined) navigator.vibrate?.(q.mine === q.correct ? 60 : [40, 60, 40]);
@@ -245,8 +260,7 @@ function Game({ session, onLeave }) {
                   className={`qp-opt opt-${i}`}
                   disabled={remaining <= 0}
                   onClick={() => {
-                    setPicked(i);
-                    send({ t: "answer", q: q.index, a: i });
+                    if (send({ t: "answer", q: q.index, a: i })) setPicked(i);
                   }}
                 >
                   <span className="qp-letter">{LETTERS[i]}</span>

@@ -60,7 +60,7 @@ const rounds = [
       { prompt: 'Đa-vít đánh ai?', options: ['Sau-lơ', 'Gô-li-át'], correct: 1, time: 5, points: 1000 },
     ],
   },
-  { title: 'Tân Ước', questions: [{ prompt: 'Chúa Giê-xu sinh tại?', options: ['Na-xa-rét', 'Bết-lê-hem', 'Giê-ru-sa-lem'], correct: 1, time: 10 }] },
+  { title: 'Tân Ước', questions: [{ prompt: 'Chúa Giê-xu sinh tại?', options: ['Na-xa-rét', 'Bết-lê-hem', 'Giê-ru-sa-lem'], correct: 1, time: 10, points: 0 }] },
   { title: 'Rỗng', questions: [{ prompt: '', options: ['a'] }] }, // câu lỗi → bị bỏ
 ];
 
@@ -146,8 +146,14 @@ try {
 
   host.send({ t: 'next' });
   await players[0].until((c) => c.state.phase === 'question' && c.state.q.round === 1, 'vòng 2');
+  const correctBefore = (await host.until((c) => c.state.roster, 'roster')).state.roster.find((p) => p.pid === pids[0]).correct;
+  const scoreBefore = players[0].state.me.score;
+  players[0].send({ t: 'answer', q: 2, a: 1 });
+  await players[0].until((c) => c.state.q.mine === 1, 'trả lời câu không tính điểm');
   host.send({ t: 'next' }); // công bố sớm
   await players[0].until((c) => c.state.phase === 'reveal', 'host công bố sớm');
+  assert.equal(players[0].state.me.score, scoreBefore, 'câu không tính điểm không cộng điểm');
+  await host.until((c) => c.state.roster.find((p) => p.pid === pids[0]).correct === correctBefore + 1, 'câu không tính điểm vẫn đếm là đúng');
   host.send({ t: 'next' });
   await host.until((c) => c.state.phase === 'final' && c.state.results, 'kết thúc');
   assert.equal(host.state.results.questions.length, 3);

@@ -6285,3 +6285,298 @@ button.nav-group-btn { border: 0; background: none; font: inherit; font-size: 0.
     width: min(15rem, 70vw);
   }
 }
+
+/* ============================================================
+   40. LÀM MỚI 12/2026 — bỏ viền mảnh (thẻ nổi bằng bóng mềm), chuyển trang mượt,
+       hero mới cho các preset chọn trong dashboard (split / cover / centered / warm / minimal).
+   ============================================================ */
+
+:root {
+  --r-hero: 28px;
+  --lift: inset 0 0 0 1px rgb(255 255 255 / 0.045), 0 18px 40px -26px rgb(0 0 0 / 0.85);
+  --lift-hover: inset 0 0 0 1px rgb(255 255 255 / 0.07), 0 26px 52px -26px rgb(0 0 0 / 0.95);
+}
+
+:root[data-theme="light"] {
+  --lift: 0 1px 2px rgb(90 50 22 / 0.05), 0 14px 34px -20px rgb(90 50 22 / 0.2);
+  --lift-hover: 0 2px 4px rgb(90 50 22 / 0.06), 0 26px 50px -24px rgb(90 50 22 / 0.3);
+}
+
+/* Thẻ: không viền, nổi nhẹ bằng bóng ấm */
+.glass,
+.glass.is-solid {
+  border-color: transparent !important;
+  box-shadow: var(--lift) !important;
+}
+
+.bento-card:hover,
+.news-card:hover,
+.news-featured:hover,
+.duty-card:hover,
+.contact-card:hover,
+.member:hover,
+.give-card:hover {
+  border-color: transparent !important;
+  box-shadow: var(--lift-hover) !important;
+}
+
+/* translate (không phải transform) để không đụng hiệu ứng cuộn sfx-rise */
+.news-card,
+.news-featured,
+.bento-card,
+.give-card {
+  transition: translate 0.45s var(--ease-out), box-shadow 0.45s var(--ease-out);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .news-card:hover,
+  .bento-card:hover,
+  .give-card:hover {
+    translate: 0 -4px;
+  }
+
+  .news-featured:hover {
+    translate: 0 -2px;
+  }
+}
+
+/* Nút phụ, chip, nút tròn: nền mềm thay cho viền */
+.btn-glass,
+.btn-glass:hover {
+  border-color: transparent;
+}
+
+.btn-glass {
+  background: var(--surface-2);
+}
+
+.btn-glass:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.chip,
+.icon-btn {
+  background: var(--surface-2) !important;
+  border-color: transparent !important;
+}
+
+.chip:hover:not(:disabled),
+.icon-btn:hover {
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+  border-color: transparent !important;
+}
+
+.chip.is-active,
+.page-num.is-active {
+  border-color: transparent !important;
+}
+
+.page-num {
+  border-color: transparent;
+  background: var(--surface-2);
+}
+
+/* Thanh menu: kính mờ, không viền */
+.nav-pill {
+  border-color: transparent !important;
+  background: color-mix(in srgb, var(--surface) 84%, transparent) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
+  backdrop-filter: blur(18px) saturate(160%) !important;
+  box-shadow: var(--lift) !important;
+}
+
+/* ---------- Hero trang chủ ---------- */
+.hero-quick-facts {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.hero-photo-card,
+.page-hero-photo {
+  border: 0;
+  border-radius: var(--r-hero);
+  box-shadow: var(--lift);
+}
+
+/* centered: chữ giữa, ảnh rộng toàn khung kiểu điện ảnh */
+.hero-theme--centered .hero-visual {
+  width: 100%;
+}
+
+.hero-theme--centered .hero-photo-card img {
+  aspect-ratio: 21 / 9;
+}
+
+.hero-human.hero-theme--centered .hero-grid {
+  gap: clamp(2rem, 4vw, 3.25rem);
+}
+
+/* split: ảnh dọc cao, bo lớn */
+.hero-theme--split .hero-photo-card img {
+  aspect-ratio: 4 / 5;
+  max-height: 72svh;
+}
+
+/* cover: ảnh tràn màn hình, chữ neo góc dưới trái trên lớp phủ chuyển sắc */
+.hero.hero-theme--cover {
+  min-height: clamp(34rem, 92svh, 58rem);
+  align-items: flex-end;
+}
+
+.hero-theme--cover .hero-grid {
+  min-height: 0;
+}
+
+.hero-cover-scrim,
+.page-hero-scrim {
+  background: linear-gradient(to top, rgb(18 14 11 / 0.86) 0%, rgb(18 14 11 / 0.42) 52%, rgb(18 14 11 / 0.18) 100%);
+}
+
+@media (max-width: 900px) {
+  .hero-theme--centered .hero-photo-card img {
+    aspect-ratio: 16 / 10;
+  }
+
+  .hero-theme--split .hero-photo-card img {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+/* ---------- Đầu trang con ---------- */
+/* cover: khung ảnh bo tròn lùi vào khỏi mép, tiêu đề lớn neo đáy */
+.page-hero.page-hero--cover {
+  margin: 5.4rem clamp(0.5rem, 1.6vw, 1.25rem) 0;
+  border-radius: var(--r-hero);
+  min-height: clamp(19rem, 46vh, 30rem);
+  align-items: flex-end;
+  padding-block: clamp(4rem, 10vh, 6rem) clamp(1.75rem, 4vw, 3rem);
+}
+
+.page-hero--cover .page-hero-grid {
+  min-height: 0;
+}
+
+.page-hero--cover .page-hero-title {
+  font-size: clamp(2.3rem, 5vw, 4.1rem);
+  letter-spacing: -0.03em;
+  max-width: 18ch;
+}
+
+.page-hero--centered .page-hero-photo {
+  aspect-ratio: 21 / 9;
+}
+
+/* ---------- Chuyển cảnh ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  /* Trang mới: phần đầu trang hiện trước, nội dung theo sau một nhịp. translate chỉ tồn tại lúc chạy
+     (fill backwards) nên không làm hỏng position: fixed/sticky bên trong sau khi xong. */
+  .page {
+    animation: none;
+  }
+
+  .page > * {
+    animation: route-in 0.7s var(--ease-out) backwards;
+  }
+
+  .page > :nth-child(2) {
+    animation-delay: 0.09s;
+  }
+
+  .page > :nth-child(n + 3) {
+    animation-delay: 0.16s;
+  }
+
+  /* Chữ hero lần lượt trồi lên */
+  .hero-org,
+  .hero-title .hero-line,
+  .hero-lead-clean,
+  .hero-actions-clean,
+  .hero-quick-facts,
+  .page-hero-title,
+  .page-hero .eyebrow {
+    animation: hero-rise 0.95s var(--ease-out) backwards;
+  }
+
+  .hero-title .hero-line:nth-child(1) { animation-delay: 0.08s; }
+  .hero-title .hero-line:nth-child(2) { animation-delay: 0.16s; }
+  .hero-lead-clean { animation-delay: 0.26s; }
+  .hero-actions-clean { animation-delay: 0.34s; }
+  .hero-quick-facts { animation-delay: 0.42s; }
+  .page-hero-title { animation-delay: 0.1s; }
+
+  /* Ảnh hero mở ra từ khung nhỏ; ảnh bìa thu nhẹ về đúng cỡ */
+  .hero-photo-card,
+  .page-hero-photo {
+    animation: hero-reveal 1.25s var(--ease-out) 0.12s backwards;
+  }
+
+  .hero-photo-card img,
+  .page-hero-photo .media-tile,
+  .hero-cover-bg img,
+  .page-hero-bg .media-tile {
+    animation: hero-zoom 1.8s var(--ease-out) backwards;
+  }
+}
+
+@keyframes route-in {
+  from {
+    opacity: 0;
+    translate: 0 1.25rem;
+  }
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    translate: 0 0.9em;
+  }
+}
+
+@keyframes hero-reveal {
+  from {
+    clip-path: inset(8% 6% 0 6% round var(--r-hero));
+    opacity: 0.4;
+  }
+  to {
+    clip-path: inset(0 round var(--r-hero));
+    opacity: 1;
+  }
+}
+
+@keyframes hero-zoom {
+  from {
+    scale: 1.12;
+  }
+}
+
+/* Hero căn giữa trên điện thoại: icon đi cùng dòng chữ khi địa chỉ xuống dòng */
+.hero-theme--centered .hero-quick-facts span {
+  display: block;
+  text-align: center;
+}
+
+.hero-theme--centered .hero-quick-facts svg {
+  margin-right: 0.4rem;
+  vertical-align: -0.12em;
+}
+
+/* Chữ trên ảnh bìa: phủ tối phía chữ (trái + đáy), chữ nhấn cam sáng để đủ tương phản */
+.hero-cover-scrim {
+  background:
+    linear-gradient(90deg, rgb(18 14 11 / 0.74) 0%, rgb(18 14 11 / 0.38) 52%, rgb(18 14 11 / 0) 82%),
+    linear-gradient(to top, rgb(18 14 11 / 0.8) 0%, rgb(18 14 11 / 0.2) 55%, rgb(18 14 11 / 0.12) 100%);
+}
+
+@media (max-width: 700px) {
+  .hero-cover-scrim,
+  .page-hero-scrim {
+    background: linear-gradient(to top, rgb(18 14 11 / 0.9) 0%, rgb(18 14 11 / 0.62) 60%, rgb(18 14 11 / 0.4) 100%);
+  }
+}
+
+.hero-theme--cover .text-sun,
+.page-hero--cover .text-sun {
+  color: #f7a985 !important;
+}

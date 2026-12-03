@@ -3,16 +3,10 @@
 
 import { supabase } from '../lib/supabase';
 import { IMAGES_URL } from '../lib/images';
+import type { QuestionType, QuizRound } from '../lib/quizModel';
 
-export type QuizQuestion = {
-  prompt: string;
-  options: string[];
-  correct: number;
-  time: number;
-  points: number;
-  scripture: string;
-};
-export type QuizRound = { title: string; questions: QuizQuestion[] };
+export * from '../lib/quizModel';
+
 export type QuizSet = {
   id: string;
   title: string;
@@ -29,7 +23,18 @@ export type QuizGame = {
   players: number;
   results: {
     leaderboard?: { name: string; score: number; correct: number }[];
-    questions?: { prompt: string; correct: number; options: string[]; counts: number[] }[];
+    // Bản cũ (chỉ trắc nghiệm): correct + options + counts. Bản mới: answer + answered/right/partial.
+    questions?: {
+      type?: QuestionType;
+      prompt: string;
+      answer?: string;
+      answered?: number;
+      right?: number;
+      partial?: number;
+      correct?: number;
+      options?: string[];
+      counts?: number[];
+    }[];
   };
 };
 
@@ -47,8 +52,6 @@ const explain = (message: string) =>
   /quiz_(sets|games)/.test(message) && /does not exist|schema cache/.test(message)
     ? 'Chưa có bảng Đố Kinh Thánh — cần chạy migration 0015_quiz.sql trong Supabase SQL Editor.'
     : message;
-
-export const emptyQuestion = (): QuizQuestion => ({ prompt: '', options: ['', '', '', ''], correct: 0, time: 20, points: 1000, scripture: '' });
 
 type SetRow = { id: string; title: string; description: string; rounds: QuizRound[] | null; updated_at: string };
 
@@ -133,14 +136,3 @@ export const quizApi = {
   },
 };
 
-/** Câu hỏi hợp lệ (giống luật lọc ở Worker): có đề, ≥2 lựa chọn, đáp án đúng trỏ vào lựa chọn có chữ. */
-export const isValidQuestion = (q: QuizQuestion) => {
-  const filled = q.options.map((o) => o.trim());
-  return q.prompt.trim() !== '' && filled.filter(Boolean).length >= 2 && filled[q.correct] !== '';
-};
-
-/** Bỏ lựa chọn trống trước khi lưu, giữ đúng đáp án. */
-export const compactQuestion = (q: QuizQuestion): QuizQuestion => {
-  const kept = q.options.map((o, i) => ({ o: o.trim(), i })).filter((x) => x.o);
-  return { ...q, prompt: q.prompt.trim(), scripture: q.scripture.trim(), options: kept.map((x) => x.o), correct: Math.max(0, kept.findIndex((x) => x.i === q.correct)) };
-};

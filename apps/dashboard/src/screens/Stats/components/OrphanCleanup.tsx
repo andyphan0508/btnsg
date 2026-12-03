@@ -7,7 +7,9 @@ import { useDialog } from '../../../ui/DialogProvider';
 
 // Bảng có thể chứa link ảnh/audio. Đọc nguyên dòng rồi tìm key bằng regex nên cột nào cũng được tính.
 // Không gom được bảng nào → dừng, KHÔNG đoán (thiếu dữ liệu = xoá nhầm ảnh đang dùng).
-const TABLES = ['site_content', 'posts', 'moments', 'notes', 'programs'];
+const TABLES = ['site_content', 'posts', 'moments', 'notes', 'programs', 'quiz_sets'];
+// Bảng có thể chưa tạo (migration chưa chạy) → chưa có dòng nào dùng ảnh, bỏ qua được.
+const OPTIONAL_TABLES = new Set(['quiz_sets']);
 const PAGE = 1000;
 
 async function collectReferencedKeys(): Promise<Set<string>> {
@@ -16,6 +18,7 @@ async function collectReferencedKeys(): Promise<Set<string>> {
   for (const table of TABLES) {
     for (let from = 0; ; from += PAGE) {
       const { data, error } = await supabase.from(table).select('*').range(from, from + PAGE - 1);
+      if (error && OPTIONAL_TABLES.has(table) && /does not exist|schema cache/.test(error.message)) break;
       if (error) throw new Error(`Không đọc được bảng ${table}: ${error.message}`);
       extractKeys(JSON.stringify(data)).forEach((key) => keys.add(key));
       if ((data?.length ?? 0) < PAGE) break;

@@ -847,3 +847,4 @@ export * from './richHtml';
 export * from './videoEmbed';
 export * from './share';
 export * from './translations';
+export * from './quizAnswers';

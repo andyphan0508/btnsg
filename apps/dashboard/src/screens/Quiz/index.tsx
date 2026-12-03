@@ -1,39 +1,20 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FiArrowDown, FiArrowUp, FiAward, FiCheck, FiEdit2, FiPlay, FiPlus, FiTrash2, FiX } from 'react-icons/fi';
-import {
-  compactQuestion,
-  emptyQuestion,
-  isValidQuestion,
-  quizApi,
-  type QuizGame,
-  type QuizQuestion,
-  type QuizRound,
-  type QuizSet,
-} from '../../api/quizApi';
+import { FiAward, FiEdit2, FiPlay, FiPlus, FiTrash2 } from 'react-icons/fi';
+import { compactQuestion, emptyQuestion, expandQuestion, isValidQuestion, quizApi, type QuizGame, type QuizRound, type QuizSet } from '../../api/quizApi';
+import SetEditor, { type Draft } from './Editor';
 import { useDialog } from '../../ui/DialogProvider';
 import EmptyState from '../../ui/EmptyState';
 import LoadingState from '../../ui/LoadingState';
 import Modal from '../../ui/Modal';
 import './quiz.css';
 
-type Draft = { id?: string; title: string; description: string; rounds: QuizRound[] };
-
-const LETTERS = ['A', 'B', 'C', 'D'];
-const TIMES = [10, 15, 20, 30, 45, 60, 90];
-const POINTS = [
-  { value: 1000, label: 'Thường (1000)' },
-  { value: 2000, label: 'Gấp đôi (2000)' },
-  { value: 0, label: 'Không tính điểm' },
-];
-
 const countQuestions = (rounds: QuizRound[]) => rounds.reduce((n, r) => n + r.questions.length, 0);
-const padOptions = (q: QuizQuestion): QuizQuestion => ({ ...q, options: [...q.options, '', '', '', ''].slice(0, 4) });
 const toDraft = (set: QuizSet): Draft => ({
   id: set.id,
   title: set.title,
   description: set.description,
-  rounds: set.rounds.map((r) => ({ ...r, questions: r.questions.map(padOptions) })),
+  rounds: set.rounds.map((r) => ({ ...r, questions: r.questions.map(expandQuestion) })),
 });
 const newDraft = (): Draft => ({ title: '', description: '', rounds: [{ title: 'Vòng 1', questions: [emptyQuestion()] }] });
 const fmtDate = (iso: string) => new Date(iso).toLocaleString('vi-VN', { dateStyle: 'medium', timeStyle: 'short' });
@@ -97,11 +78,11 @@ const QuizScreen = () => {
       .map((r, i) => ({ title: r.title.trim() || `Vòng ${i + 1}`, questions: r.questions.filter(isValidQuestion).map(compactQuestion) }))
       .filter((r) => r.questions.length);
     const dropped = countQuestions(draft.rounds) - countQuestions(rounds);
-    if (!rounds.length) return notify('Cần ít nhất 1 câu có đề và 2 lựa chọn (đáp án đúng không được trống).', 'error');
+    if (!rounds.length) return notify('Chưa có câu nào đủ nội dung và đáp án.', 'error');
     if (dropped > 0) {
       const ok = await confirm({
         title: 'Có câu chưa hoàn chỉnh',
-        message: `${dropped} câu thiếu đề, thiếu lựa chọn hoặc đáp án đúng đang để trống sẽ bị bỏ khi lưu. Tiếp tục?`,
+        message: `${dropped} câu chưa đủ nội dung hoặc đáp án (câu có viền vàng) sẽ bị bỏ khi lưu. Tiếp tục?`,
         confirmLabel: 'Lưu, bỏ các câu đó',
       });
       if (!ok) return;
@@ -278,12 +259,16 @@ function GameResults({ game }: { game: QuizGame }) {
           <h4>Từng câu</h4>
           <ol className="quiz-q-stats">
             {questions.map((q, i) => {
-              const total = q.counts.reduce((a, b) => a + b, 0);
+              // Kết quả lưu trước khi có nhiều dạng câu: chỉ có counts + correct.
+              const answered = q.answered ?? (q.counts ?? []).reduce((a, b) => a + b, 0);
+              const right = q.right ?? q.counts?.[q.correct ?? 0] ?? 0;
+              const answer = q.answer ?? q.options?.[q.correct ?? 0] ?? '';
               return (
                 <li key={i}>
-                  <span>{q.prompt}</span>
+                  <span>{q.prompt || answer}</span>
                   <small>
-                    Đáp án: {q.options[q.correct]} · {total ? Math.round((100 * q.counts[q.correct]) / total) : 0}% trả lời đúng
+                    Đáp án: {answer} · {answered ? Math.round((100 * right) / answered) : 0}% trả lời đúng
+                    {q.partial ? ` · ${q.partial} người đúng một phần` : ''}
                   </small>
                 </li>
               );
@@ -291,186 +276,6 @@ function GameResults({ game }: { game: QuizGame }) {
           </ol>
         </>
       )}
-    </div>
-  );
-}
-
-type EditorProps = {
-  draft: Draft;
-  onChange: (d: Draft) => void;
-  saving: boolean;
-  onSave: (andStart?: boolean) => void;
-  onCancel: () => void;
-};
-
-function SetEditor({ draft, onChange, saving, onSave, onCancel }: EditorProps) {
-  const setRound = (ri: number, round: QuizRound) => onChange({ ...draft, rounds: draft.rounds.map((r, i) => (i === ri ? round : r)) });
-  const setQuestion = (ri: number, qi: number, patch: Partial<QuizQuestion>) =>
-    setRound(ri, { ...draft.rounds[ri], questions: draft.rounds[ri].questions.map((q, i) => (i === qi ? { ...q, ...patch } : q)) });
-  const moveQuestion = (ri: number, qi: number, step: number) => {
-    const qs = [...draft.rounds[ri].questions];
-    const to = qi + step;
-    if (to < 0 || to >= qs.length) return;
-    [qs[qi], qs[to]] = [qs[to], qs[qi]];
-    setRound(ri, { ...draft.rounds[ri], questions: qs });
-  };
-  let number = 0;
-
-  return (
-    <div className="screen quiz-editor">
-      <div className="page-head">
-        <div>
-          <h2 className="page-title">{draft.id ? 'Sửa bộ đề' : 'Bộ đề mới'}</h2>
-          <p className="page-sub">Mỗi câu 2–4 lựa chọn, bấm vào chữ cái để chọn đáp án đúng. Trả lời đúng càng nhanh càng nhiều điểm.</p>
-        </div>
-        <div className="head-actions">
-          <button type="button" className="btn btn-ghost" onClick={onCancel}>
-            <FiX /> Đóng
-          </button>
-        </div>
-      </div>
-
-      <div className="card quiz-head-card">
-        <label className="field">
-          <span className="field-label">Tên bộ đề</span>
-          <input className="input" value={draft.title} maxLength={200} placeholder="VD: Đố vui Giáng Sinh 2026" onChange={(e) => onChange({ ...draft, title: e.target.value })} />
-        </label>
-        <label className="field">
-          <span className="field-label">Ghi chú (không hiện cho người chơi)</span>
-          <input className="input" value={draft.description} onChange={(e) => onChange({ ...draft, description: e.target.value })} />
-        </label>
-      </div>
-
-      {draft.rounds.map((round, ri) => (
-        <section key={ri} className="quiz-round">
-          <div className="quiz-round-head">
-            <input
-              className="input quiz-round-title"
-              value={round.title}
-              placeholder={`Vòng ${ri + 1}`}
-              aria-label={`Tên vòng ${ri + 1}`}
-              onChange={(e) => setRound(ri, { ...round, title: e.target.value })}
-            />
-            {draft.rounds.length > 1 && (
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => onChange({ ...draft, rounds: draft.rounds.filter((_, i) => i !== ri) })}>
-                <FiTrash2 /> Xoá vòng
-              </button>
-            )}
-          </div>
-
-          {round.questions.map((q, qi) => {
-            number++;
-            return (
-              <div key={qi} className={`card quiz-q${isValidQuestion(q) ? '' : ' is-incomplete'}`}>
-                <div className="quiz-q-head">
-                  <b>Câu {number}</b>
-                  <span className="quiz-q-tools">
-                    <button type="button" className="btn btn-ghost btn-icon" aria-label="Đưa lên" disabled={qi === 0} onClick={() => moveQuestion(ri, qi, -1)}>
-                      <FiArrowUp />
-                    </button>
-                    <button type="button" className="btn btn-ghost btn-icon" aria-label="Đưa xuống" disabled={qi === round.questions.length - 1} onClick={() => moveQuestion(ri, qi, 1)}>
-                      <FiArrowDown />
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-ghost btn-icon"
-                      aria-label="Xoá câu"
-                      onClick={() => setRound(ri, { ...round, questions: round.questions.filter((_, i) => i !== qi) })}
-                    >
-                      <FiTrash2 />
-                    </button>
-                  </span>
-                </div>
-                <textarea
-                  className="textarea"
-                  rows={2}
-                  maxLength={500}
-                  placeholder="Câu hỏi, VD: Ai là người đóng tàu?"
-                  value={q.prompt}
-                  onChange={(e) => setQuestion(ri, qi, { prompt: e.target.value })}
-                />
-                <div className="quiz-options">
-                  {q.options.map((opt, oi) => (
-                    <div key={oi} className={`quiz-option opt-${oi}${q.correct === oi ? ' is-correct' : ''}`}>
-                      <button
-                        type="button"
-                        className="quiz-letter"
-                        aria-pressed={q.correct === oi}
-                        title="Chọn làm đáp án đúng"
-                        onClick={() => setQuestion(ri, qi, { correct: oi })}
-                      >
-                        {q.correct === oi ? <FiCheck /> : LETTERS[oi]}
-                      </button>
-                      <input
-                        className="input"
-                        value={opt}
-                        maxLength={200}
-                        placeholder={oi < 2 ? `Lựa chọn ${LETTERS[oi]}` : `Lựa chọn ${LETTERS[oi]} (không bắt buộc)`}
-                        onChange={(e) => setQuestion(ri, qi, { options: q.options.map((o, i) => (i === oi ? e.target.value : o)) })}
-                      />
-                    </div>
-                  ))}
-                </div>
-                <div className="quiz-q-meta">
-                  <label className="field">
-                    <span className="field-label">Thời gian</span>
-                    <select className="select" value={q.time} onChange={(e) => setQuestion(ri, qi, { time: Number(e.target.value) })}>
-                      {TIMES.map((t) => (
-                        <option key={t} value={t}>
-                          {t} giây
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="field">
-                    <span className="field-label">Điểm</span>
-                    <select className="select" value={q.points} onChange={(e) => setQuestion(ri, qi, { points: Number(e.target.value) })}>
-                      {POINTS.map((p) => (
-                        <option key={p.value} value={p.value}>
-                          {p.label}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="field quiz-scripture">
-                    <span className="field-label">Câu Kinh Thánh (hiện khi công bố đáp án)</span>
-                    <input className="input" maxLength={200} placeholder="VD: Sáng Thế Ký 6:14" value={q.scripture} onChange={(e) => setQuestion(ri, qi, { scripture: e.target.value })} />
-                  </label>
-                </div>
-              </div>
-            );
-          })}
-
-          <button
-            type="button"
-            className="btn btn-outline quiz-add"
-            onClick={() => setRound(ri, { ...round, questions: [...round.questions, { ...emptyQuestion(), time: round.questions.at(-1)?.time ?? 20 }] })}
-          >
-            <FiPlus /> Thêm câu
-          </button>
-        </section>
-      ))}
-
-      <button
-        type="button"
-        className="btn btn-ghost quiz-add"
-        onClick={() => onChange({ ...draft, rounds: [...draft.rounds, { title: `Vòng ${draft.rounds.length + 1}`, questions: [emptyQuestion()] }] })}
-      >
-        <FiPlus /> Thêm vòng
-      </button>
-
-      <div className="sticky-actions">
-        <span className="save-state">{countQuestions(draft.rounds)} câu · {draft.rounds.length} vòng</span>
-        <button type="button" className="btn btn-ghost" disabled={saving} onClick={onCancel}>
-          Huỷ
-        </button>
-        <button type="button" className="btn btn-outline" disabled={saving} onClick={() => onSave(false)}>
-          {saving ? 'Đang lưu…' : 'Lưu'}
-        </button>
-        <button type="button" className="btn btn-primary" disabled={saving} onClick={() => onSave(true)}>
-          <FiPlay /> Lưu & bắt đầu chơi
-        </button>
-      </div>
     </div>
   );
 }

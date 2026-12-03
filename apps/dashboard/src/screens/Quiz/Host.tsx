@@ -4,7 +4,8 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Link, useParams } from 'react-router-dom';
 import qrcode from 'qrcode-generator';
 import { FiAward, FiCheck, FiMaximize, FiMinimize, FiUsers, FiX } from 'react-icons/fi';
-import { quizApi, quizSocketUrl, type QuizGame } from '../../api/quizApi';
+import { quizApi, quizSocketUrl, type QuestionType, type QuizGame } from '../../api/quizApi';
+import { imageUrl } from '../../lib/images';
 import { PUBLIC_LANDING_URL } from '../../ui/FacebookShareModal';
 import { useDialog } from '../../ui/DialogProvider';
 import './quiz.css';
@@ -21,14 +22,25 @@ type HostState = {
     index: number;
     round: number;
     roundTitle: string;
+    type?: QuestionType;
     prompt: string;
-    options: string[];
+    image?: string;
+    options?: string[];
+    parts?: (string | null)[];
+    bank?: string[];
+    left?: string[];
+    right?: string[];
     time: number;
     points: number;
     remainingMs: number;
+    // Chỉ có sau khi công bố:
     correct?: number;
-    scripture?: string;
     counts?: number[];
+    answers?: string[];
+    blanks?: string[];
+    key?: number[];
+    scripture?: string;
+    stats?: { answered: number; right: number; partial: number };
   };
   roster: Player[];
   answered?: number;
@@ -270,26 +282,7 @@ export default function QuizHostScreen() {
               </span>
             )}
           </div>
-          <h1 className="qh-prompt">{q.prompt}</h1>
-          <div className={`qh-options n${q.options.length}`}>
-            {q.options.map((opt, i) => {
-              const counts = q.counts ?? [];
-              const total = counts.reduce((a, b) => a + b, 0) || 1;
-              const verdict = phase === 'reveal' ? (i === q.correct ? ' is-correct' : ' is-wrong') : '';
-              return (
-                <div key={i} className={`qh-opt opt-${i}${verdict}`}>
-                  <span className="qh-letter">{LETTERS[i]}</span>
-                  <span className="qh-opt-text">{opt}</span>
-                  {phase === 'reveal' && (
-                    <span className="qh-opt-count">
-                      {i === q.correct && <FiCheck />} {counts[i] ?? 0}
-                      <i style={{ width: `${((counts[i] ?? 0) / total) * 100}%` }} />
-                    </span>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+          <QuestionBody q={q} reveal={phase === 'reveal'} />
           {phase === 'reveal' && q.scripture && <p className="qh-scripture">{q.scripture}</p>}
           <div className="qh-actions">
             {phase === 'question' ? (
@@ -361,5 +354,106 @@ function Podium({ top }: { top: { name: string; score: number }[] }) {
         </div>
       ))}
     </div>
+  );
+}
+
+type Q = NonNullable<HostState['q']>;
+
+/** Nội dung câu trên máy chiếu theo dạng câu; reveal = đã công bố (hiện đáp án + thống kê). */
+function QuestionBody({ q, reveal }: { q: Q; reveal: boolean }) {
+  const type = q.type ?? 'choice';
+  const stats = q.stats;
+  const statLine = reveal && stats && type !== 'choice' && (
+    <p className="qh-stat">
+      <b>{stats.right}</b>/{stats.answered} người đúng{stats.partial ? ` · ${stats.partial} người đúng một phần` : ''}
+    </p>
+  );
+  return (
+    <>
+      <div className={`qh-q-main${q.image ? ' has-image' : ''}`}>
+        {q.image && <img className="qh-image" src={imageUrl(q.image)} alt="" />}
+        <div className="qh-q-text">
+          {type === 'ref' ? (
+            <>
+              <p className="qh-kicker">Câu Kinh Thánh này ở đâu?</p>
+              <h1 className="qh-prompt is-verse">“{q.prompt}”</h1>
+            </>
+          ) : (
+            <h1 className="qh-prompt">{q.prompt}</h1>
+          )}
+        </div>
+      </div>
+
+      {type === 'choice' && (
+        <div className={`qh-options n${q.options?.length ?? 0}`}>
+          {(q.options ?? []).map((opt, i) => {
+            const counts = q.counts ?? [];
+            const total = counts.reduce((a, b) => a + b, 0) || 1;
+            const verdict = reveal ? (i === q.correct ? ' is-correct' : ' is-wrong') : '';
+            return (
+              <div key={i} className={`qh-opt opt-${i}${verdict}`}>
+                <span className="qh-letter">{LETTERS[i]}</span>
+                <span className="qh-opt-text">{opt}</span>
+                {reveal && (
+                  <span className="qh-opt-count">
+                    {i === q.correct && <FiCheck />} {counts[i] ?? 0}
+                    <i style={{ width: `${((counts[i] ?? 0) / total) * 100}%` }} />
+                  </span>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {(type === 'text' || type === 'ref') &&
+        (reveal ? (
+          <div className="qh-answer">
+            <span className="qh-answer-main">{q.answers?.[0]}</span>
+            {(q.answers?.length ?? 0) > 1 && <span className="qh-answer-alt">Cũng đúng: {q.answers!.slice(1).join(' · ')}</span>}
+          </div>
+        ) : (
+          <p className="qh-instruction">{type === 'ref' ? 'Ghi địa chỉ (VD: Giăng 3:16) trên điện thoại' : 'Gõ câu trả lời trên điện thoại'}</p>
+        ))}
+
+      {type === 'blanks' && (
+        <>
+          <p className="qh-sentence">
+            {(() => {
+              let n = 0;
+              return (q.parts ?? []).map((part, i) => {
+                if (part !== null) return <span key={i}>{part}</span>;
+                const k = n++;
+                return (
+                  <span key={i} className={`qh-blank${reveal ? ' is-filled' : ''}`}>
+                    {reveal ? q.blanks?.[k] : k + 1}
+                  </span>
+                );
+              });
+            })()}
+          </p>
+          {!reveal && (
+            <div className="qh-bank">
+              {(q.bank ?? []).map((w, i) => (
+                <span key={i}>{w}</span>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+
+      {type === 'match' && (
+        <div className="qh-match">
+          {(q.left ?? []).map((l, i) => (
+            <div key={i} className="qh-match-row">
+              <span className="qh-match-left">{reveal ? l : `${i + 1}. ${l}`}</span>
+              <span className="qh-match-arrow">{reveal ? '→' : ''}</span>
+              <span className={`qh-match-right${reveal ? ' is-correct' : ''}`}>{reveal ? q.right?.[q.key?.[i] ?? 0] : `${String.fromCharCode(65 + i)}. ${q.right?.[i] ?? ''}`}</span>
+            </div>
+          ))}
+        </div>
+      )}
+      {statLine}
+    </>
   );
 }

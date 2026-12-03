@@ -3,6 +3,7 @@
 // lưu trong máy, giữ nguyên điểm.
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { formatBibleRef, parseBibleRef } from "@btnsg/shared";
 import { PiCheckBold, PiTrophy, PiWifiSlash, PiXBold } from "react-icons/pi";
 import "./quiz.css";
 
@@ -201,7 +202,7 @@ function Game({ session, onLeave }) {
   useEffect(() => setPicked(null), [q?.index, conn]);
   // Rung nhẹ khi công bố đáp án.
   useEffect(() => {
-    if (phase === "reveal" && q?.mine !== null && q?.mine !== undefined) navigator.vibrate?.(q.mine === q.correct ? 60 : [40, 60, 40]);
+    if (phase === "reveal" && q?.mine !== null && q?.mine !== undefined) navigator.vibrate?.(q.f === 1 ? 60 : [40, 60, 40]);
   }, [phase, q?.index]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (error) {
@@ -217,6 +218,9 @@ function Game({ session, onLeave }) {
   if (!state) return <div className="qp-center qp-wait">Đang vào phòng {session.pin}…</div>;
 
   const mine = q?.mine ?? picked;
+  const submit = (a) => {
+    if (send({ t: "answer", q: q.index, a })) setPicked(a);
+  };
   const me = state.me;
 
   return (
@@ -250,28 +254,25 @@ function Game({ session, onLeave }) {
           <div className="qp-timebar">
             <i style={{ transform: `scaleX(${remaining / (q.time * 1000)})` }} />
           </div>
-          <h2 className="qp-prompt">{q.prompt}</h2>
+          {q.image && <img className="qp-image" src={`${QUIZ_URL}/${q.image}`} alt="" />}
+          {q.type === "ref" ? (
+            <>
+              <p className="qp-kicker">Câu này ở đâu trong Kinh Thánh?</p>
+              <h2 className="qp-prompt is-verse">“{q.prompt}”</h2>
+            </>
+          ) : (
+            <h2 className="qp-prompt">{q.prompt}</h2>
+          )}
           {mine === null || mine === undefined ? (
-            <div className={`qp-options n${q.options.length}`}>
-              {q.options.map((opt, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  className={`qp-opt opt-${i}`}
-                  disabled={remaining <= 0}
-                  onClick={() => {
-                    if (send({ t: "answer", q: q.index, a: i })) setPicked(i);
-                  }}
-                >
-                  <span className="qp-letter">{LETTERS[i]}</span>
-                  <span>{opt}</span>
-                </button>
-              ))}
-            </div>
+            <AnswerInput key={q.index} q={q} disabled={remaining <= 0} onSubmit={submit} />
           ) : (
             <div className="qp-center">
-              <div className={`qp-picked opt-${mine}`}>{LETTERS[mine]}</div>
-              <p className="qp-wait">Đã chọn — chờ công bố đáp án…</p>
+              {(q.type ?? "choice") === "choice" ? (
+                <div className={`qp-picked opt-${mine}`}>{LETTERS[mine]}</div>
+              ) : typeof mine === "string" ? (
+                <p className="qp-sent">“{mine}”</p>
+              ) : null}
+              <p className="qp-wait">Đã gửi — chờ công bố đáp án…</p>
             </div>
           )}
         </div>
@@ -310,18 +311,278 @@ function Game({ session, onLeave }) {
 }
 
 function Reveal({ q, me }) {
+  const type = q.type ?? "choice";
   const answered = q.mine !== null && q.mine !== undefined;
-  const right = answered && q.mine === q.correct;
+  const f = q.f ?? 0;
+  const verdict = f === 1 ? "right" : f > 0 ? "partial" : "wrong";
+  const parts = type === "blanks" ? q.blanks.length : type === "match" ? q.left.length : 1;
   return (
-    <div className={`qp-center qp-reveal ${right ? "is-right" : "is-wrong"}`}>
-      <div className="qp-verdict">{right ? <PiCheckBold /> : <PiXBold />}</div>
-      <h2>{right ? "Chính xác!" : answered ? "Chưa đúng rồi" : "Hết giờ"}</h2>
-      {right && q.gain > 0 && <p className="qp-gain">+{q.gain.toLocaleString("vi-VN")}</p>}
+    <div className={`qp-center qp-reveal is-${verdict}`}>
+      <div className="qp-verdict">{verdict === "right" ? <PiCheckBold /> : verdict === "partial" ? <PiCheckBold /> : <PiXBold />}</div>
+      <h2>
+        {verdict === "right"
+          ? "Chính xác!"
+          : verdict === "partial"
+            ? `Đúng ${Math.round(f * parts)}/${parts} ${type === "match" ? "cặp" : "ô"}`
+            : answered
+              ? "Chưa đúng rồi"
+              : "Hết giờ"}
+      </h2>
+      {q.gain > 0 && <p className="qp-gain">+{q.gain.toLocaleString("vi-VN")}</p>}
+      <Solution q={q} />
+      {typeof q.mine === "string" && verdict !== "right" && <p className="qp-yours">Bạn ghi: “{q.mine}”</p>}
+      {q.scripture && <p className="qp-scripture">{q.scripture}</p>}
+      {me && <p className="qp-wait">Bạn đang hạng {me.rank}</p>}
+    </div>
+  );
+}
+
+/** Đáp án đúng khi công bố, theo dạng câu. */
+function Solution({ q }) {
+  const type = q.type ?? "choice";
+  if (type === "choice")
+    return (
       <p>
         Đáp án: <b>{LETTERS[q.correct]}. {q.options[q.correct]}</b>
       </p>
-      {q.scripture && <p className="qp-scripture">{q.scripture}</p>}
-      {me && <p className="qp-wait">Bạn đang hạng {me.rank}</p>}
+    );
+  if (type === "text" || type === "ref")
+    return (
+      <p>
+        Đáp án: <b>{q.answers.join(" · ")}</b>
+      </p>
+    );
+  if (type === "blanks") {
+    let n = 0;
+    return (
+      <p className="qp-solution">
+        {q.parts.map((p, i) => {
+          if (p !== null) return <span key={i}>{p}</span>;
+          const k = n++;
+          const ok = Array.isArray(q.mine) && q.bank[q.mine[k]] === q.blanks[k];
+          return (
+            <b key={i} className={`qp-fill ${ok ? "is-ok" : "is-bad"}`}>
+              {q.blanks[k]}
+            </b>
+          );
+        })}
+      </p>
+    );
+  }
+  return (
+    <ul className="qp-pairs">
+      {q.left.map((l, i) => (
+        <li key={i} className={Array.isArray(q.mine) && q.mine[i] === q.key[i] ? "is-ok" : "is-bad"}>
+          <span>{l}</span> → <b>{q.right[q.key[i]]}</b>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Ô trả lời theo dạng câu. onSubmit(a): a = số (trắc nghiệm), chữ (gõ / địa chỉ), mảng chỉ số (kéo chữ, nối cột). */
+function AnswerInput({ q, disabled, onSubmit }) {
+  const type = q.type ?? "choice";
+  if (type === "choice")
+    return (
+      <div className={`qp-options n${q.options.length}`}>
+        {q.options.map((opt, i) => (
+          <button key={i} type="button" className={`qp-opt opt-${i}`} disabled={disabled} onClick={() => onSubmit(i)}>
+            <span className="qp-letter">{LETTERS[i]}</span>
+            <span>{opt}</span>
+          </button>
+        ))}
+      </div>
+    );
+  if (type === "text" || type === "ref") return <TextInput isRef={type === "ref"} disabled={disabled} onSubmit={onSubmit} />;
+  if (type === "blanks") return <BlanksInput q={q} disabled={disabled} onSubmit={onSubmit} />;
+  return <MatchInput q={q} disabled={disabled} onSubmit={onSubmit} />;
+}
+
+function TextInput({ isRef, disabled, onSubmit }) {
+  const [value, setValue] = useState("");
+  const ref = isRef && value.trim() ? parseBibleRef(value) : null;
+  return (
+    <form
+      className="qp-text"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (value.trim()) onSubmit(value.trim());
+      }}
+    >
+      <input
+        autoFocus
+        maxLength={200}
+        enterKeyHint="send"
+        autoComplete="off"
+        autoCapitalize="sentences"
+        placeholder={isRef ? "VD: Giăng 3:16" : "Gõ câu trả lời"}
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+      />
+      {isRef && value.trim() && (
+        <p className={`qp-parse ${ref ? "is-ok" : ""}`}>{ref ? `Đã hiểu: ${formatBibleRef(ref)}` : "Chưa hiểu tên sách — ghi như Giăng 3:16 hoặc Gi 3:16"}</p>
+      )}
+      <button className="qp-btn" type="submit" disabled={disabled || !value.trim()}>
+        Gửi
+      </button>
+    </form>
+  );
+}
+
+/** Kéo chữ vào ô trống: chạm chữ để điền vào ô đang chọn, hoặc kéo thả vào ô bất kỳ; chạm ô đã điền để gỡ ra. */
+function BlanksInput({ q, disabled, onSubmit }) {
+  const count = q.parts.filter((p) => p === null).length;
+  const [slots, setSlots] = useState(() => Array(count).fill(null));
+  const [active, setActive] = useState(0);
+  const drag = useRef(null);
+  const used = new Set(slots.filter((x) => x !== null));
+
+  const place = (word, slot) => {
+    const target = slot ?? (slots[active] === null ? active : slots.indexOf(null));
+    if (target < 0 || target >= count) return;
+    const next = slots.map((x) => (x === word ? null : x));
+    next[target] = word;
+    setSlots(next);
+    const empty = next.indexOf(null);
+    setActive(empty >= 0 ? empty : target);
+  };
+  const clear = (slot) => {
+    if (slots[slot] === null) return setActive(slot);
+    setSlots(slots.map((x, i) => (i === slot ? null : x)));
+    setActive(slot);
+  };
+
+  const onDown = (e, word) => {
+    if (disabled) return;
+    drag.current = { word, x: e.clientX, y: e.clientY, el: e.currentTarget, moved: false };
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      /* trình duyệt cũ: vẫn kéo được trong phạm vi chữ */
+    }
+  };
+  const onMove = (e) => {
+    const d = drag.current;
+    if (!d) return;
+    const dx = e.clientX - d.x;
+    const dy = e.clientY - d.y;
+    if (!d.moved && Math.hypot(dx, dy) < 8) return;
+    d.moved = true;
+    d.el.style.transform = `translate(${dx}px, ${dy}px) scale(1.06)`;
+    d.el.classList.add("is-dragging");
+  };
+  const onUp = (e) => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d) return;
+    d.el.style.transform = "";
+    d.el.classList.remove("is-dragging");
+    if (!d.moved) return place(d.word);
+    d.el.style.visibility = "hidden";
+    const slot = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-slot]");
+    d.el.style.visibility = "";
+    if (slot) place(d.word, Number(slot.dataset.slot));
+  };
+
+  let n = 0;
+  return (
+    <div className="qp-blanks">
+      <p className="qp-sentence">
+        {q.parts.map((part, i) => {
+          if (part !== null) return <span key={i}>{part}</span>;
+          const k = n++;
+          return (
+            <button
+              key={i}
+              type="button"
+              data-slot={k}
+              className={`qp-slot${slots[k] !== null ? " is-filled" : ""}${active === k ? " is-active" : ""}`}
+              onClick={() => clear(k)}
+            >
+              {slots[k] !== null ? q.bank[slots[k]] : k + 1}
+            </button>
+          );
+        })}
+      </p>
+      <div className="qp-bank">
+        {q.bank.map((w, i) => (
+          <button
+            key={i}
+            type="button"
+            className={`qp-chip${used.has(i) ? " is-used" : ""}`}
+            disabled={disabled || used.has(i)}
+            onPointerDown={(e) => onDown(e, i)}
+            onPointerMove={onMove}
+            onPointerUp={onUp}
+            onPointerCancel={onUp}
+            onClick={(e) => e.detail === 0 && place(i)} // bàn phím (Enter/Space)
+          >
+            {w}
+          </button>
+        ))}
+      </div>
+      <button className="qp-btn" type="button" disabled={disabled || slots.includes(null)} onClick={() => onSubmit(slots)}>
+        Gửi
+      </button>
+    </div>
+  );
+}
+
+const PAIR_COLORS = ["#d96236", "#1f5c8a", "#b07a1c", "#2f6846", "#8e44ad", "#c0392b", "#16a085", "#7f8c8d"];
+
+/** Nối 2 cột: chạm 1 ô bên trái rồi chạm ô bên phải tương ứng; cặp đã nối cùng màu, chạm lại để nối khác. */
+function MatchInput({ q, disabled, onSubmit }) {
+  const [pairs, setPairs] = useState(() => Array(q.left.length).fill(null));
+  const [sel, setSel] = useState(0);
+  const pick = (k) => {
+    const next = pairs.map((x) => (x === k ? null : x));
+    next[sel] = k;
+    setPairs(next);
+    const empty = next.indexOf(null);
+    if (empty >= 0) setSel(empty);
+  };
+  return (
+    <div className="qp-match">
+      <div className="qp-match-cols">
+        <div>
+          {q.left.map((l, i) => (
+            <button
+              key={i}
+              type="button"
+              className={`qp-match-item${sel === i ? " is-active" : ""}`}
+              style={pairs[i] !== null ? { "--pc": PAIR_COLORS[i] } : undefined}
+              disabled={disabled}
+              onClick={() => setSel(i)}
+            >
+              <span className="qp-match-dot">{i + 1}</span>
+              {l}
+            </button>
+          ))}
+        </div>
+        <div>
+          {q.right.map((r, k) => {
+            const owner = pairs.indexOf(k);
+            return (
+              <button
+                key={k}
+                type="button"
+                className="qp-match-item is-right"
+                style={owner >= 0 ? { "--pc": PAIR_COLORS[owner] } : undefined}
+                disabled={disabled}
+                onClick={() => pick(k)}
+              >
+                {owner >= 0 && <span className="qp-match-dot">{owner + 1}</span>}
+                {r}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <p className="qp-wait">Chạm ô bên trái ({sel + 1}), rồi chạm ô bên phải khớp với nó.</p>
+      <button className="qp-btn" type="button" disabled={disabled || pairs.includes(null)} onClick={() => onSubmit(pairs)}>
+        Gửi
+      </button>
     </div>
   );
 }

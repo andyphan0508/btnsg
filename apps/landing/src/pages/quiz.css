@@ -171,3 +171,63 @@
 @media (prefers-reduced-motion: reduce) {
   .qp *, .qp *::before { animation: none !important; transition: none !important; }
 }
+
+/* --- Ảnh + các dạng câu --- */
+.qp-image { width: 100%; max-height: 24vh; object-fit: contain; border-radius: 16px; background: rgba(255, 255, 255, 0.05); }
+.qp-image ~ .qp-options { min-height: 0; }
+.qp-question > .qp-kicker { margin-top: 4px; }
+.qp-prompt.is-verse { font-style: italic; font-weight: 600; margin-top: 0; }
+.qp-sent { font-size: 1.4rem; font-weight: 800; margin: 0; }
+
+.qp-text { display: grid; gap: 12px; margin-top: auto; }
+.qp-text input {
+  width: 100%; border: 2px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.07); color: inherit;
+  border-radius: 16px; padding: 16px; font: inherit; font-size: 1.25rem; font-weight: 700; outline: none;
+}
+.qp-text input:focus { border-color: #eab159; }
+.qp-parse { margin: 0; font-size: 0.9rem; color: #ffb48f; }
+.qp-parse.is-ok { color: #8be0aa; font-weight: 700; }
+.qp-btn:disabled { opacity: 0.45; }
+
+.qp-blanks, .qp-match { display: grid; gap: 14px; margin-top: auto; }
+.qp-sentence { font-size: 1.15rem; line-height: 2.2; margin: 0; }
+.qp-slot {
+  display: inline-block; min-width: 3.6em; min-height: 1.9em; margin: 0 2px; padding: 0 10px; vertical-align: middle;
+  border: 2px dashed rgba(234, 177, 89, 0.7); border-radius: 10px; background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.55); font: inherit; font-weight: 800; line-height: 1.6; cursor: pointer;
+}
+.qp-slot.is-active { border-color: #eab159; background: rgba(234, 177, 89, 0.18); }
+.qp-slot.is-filled { border-style: solid; border-color: transparent; background: #f4f0ea; color: #231b15; }
+.qp-bank { display: flex; flex-wrap: wrap; gap: 10px; }
+.qp-chip {
+  border: 0; border-radius: 12px; padding: 12px 16px; min-height: 48px; background: #eab159; color: #231b15;
+  font: inherit; font-weight: 800; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.18); transition: opacity 0.15s;
+}
+.qp-chip.is-dragging { position: relative; z-index: 10; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45); transition: none; cursor: grabbing; }
+.qp-chip.is-used { opacity: 0.25; }
+
+.qp-match-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.qp-match-cols > div { display: grid; gap: 8px; align-content: start; }
+.qp-match-item {
+  display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 10px 12px; border-radius: 14px; text-align: left;
+  border: 2px solid transparent; background: rgba(255, 255, 255, 0.09); color: inherit; font: inherit; font-weight: 700; cursor: pointer;
+}
+.qp-match-item[style*="--pc"] { background: color-mix(in srgb, var(--pc) 55%, transparent); }
+.qp-match-item.is-active { border-color: #eab159; }
+.qp-match-dot {
+  flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 0.8rem; font-weight: 900;
+  background: var(--pc, rgba(255, 255, 255, 0.2));
+}
+
+.qp-reveal.is-partial { background: radial-gradient(60% 50% at 50% 35%, rgba(234, 177, 89, 0.26), transparent 70%); }
+.is-partial .qp-verdict { background: #b07a1c; }
+.qp-solution { line-height: 1.9; margin: 0; }
+.qp-fill { padding: 2px 8px; border-radius: 8px; }
+.qp-fill.is-ok { background: #2f8a55; }
+.qp-fill.is-bad { background: rgba(217, 98, 54, 0.55); }
+.qp-pairs { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; text-align: left; }
+.qp-pairs li { padding: 8px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.08); }
+.qp-pairs li.is-ok { box-shadow: inset 4px 0 0 #4cbf7a; }
+.qp-pairs li.is-bad { box-shadow: inset 4px 0 0 #d96236; }
+.qp-yours { opacity: 0.75; }

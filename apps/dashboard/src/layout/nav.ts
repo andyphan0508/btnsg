@@ -29,6 +29,7 @@ import {
   FiBell,
   FiGrid,
   FiHeart,
+  FiAward,
 } from 'react-icons/fi';
 import { FINANCE_ENABLED, INTERNAL_ENABLED } from '../lib/features';
 
@@ -81,6 +82,7 @@ const WEB_GROUPS: NavGroup[] = [
       { to: '/video', label: 'Video', icon: FiVideo },
       { to: '/chuong-trinh', label: 'Chương trình tuần', icon: FiMusic },
       { to: '/thong-bao-day', label: 'Gửi thông báo', icon: FiSend },
+      { to: '/do-kinh-thanh', label: 'Đố Kinh Thánh', icon: FiAward },
     ],
   },
   {

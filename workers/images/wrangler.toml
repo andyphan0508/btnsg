@@ -20,3 +20,12 @@ ALLOWED_ORIGINS = "https://btnsg-dashboard.pages.dev,https://quanly-btnsg.vercel
 #   SUPABASE_ANON_KEY   anon key của Supabase (giống VITE_SUPABASE_ANON_KEY)
 #   ALERT_WEBHOOK_URL   URL Apps Script gửi email, kèm ?secret=... (giống VITE_APPS_SCRIPT_URL)
 #   ALERT_EMAIL         email nhận cảnh báo
+
+# Đố Kinh Thánh: mỗi phòng (PIN) là một Durable Object (SQLite — có trong gói Free).
+[[durable_objects.bindings]]
+name = "QUIZ"
+class_name = "QuizRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["QuizRoom"]

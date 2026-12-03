@@ -35,6 +35,8 @@ const ShowcaseEditorScreen = lazy(() => import('./screens/ShowcaseEditor'));
 const ActivityPagesScreen = lazy(() => import('./screens/ActivityPages'));
 const ThemeYearEditorScreen = lazy(() => import('./screens/ThemeYearEditor'));
 const VideosScreen = lazy(() => import('./screens/Videos'));
+const QuizScreen = lazy(() => import('./screens/Quiz'));
+const QuizHostScreen = lazy(() => import('./screens/Quiz/Host'));
 
 export default function App() {
   return (
@@ -44,6 +46,8 @@ export default function App() {
         <Routes>
           <Route path="/dang-nhap" element={<LoginScreen />} />
           <Route element={<RequireAuth />}>
+            {/* Màn hình chiếu của host: toàn màn hình, không sidebar. */}
+            <Route path="/do-kinh-thanh/phong/:pin" element={<QuizHostScreen />} />
             <Route element={<DashboardLayout />}>
               {INTERNAL_ENABLED ? (
                 <>
@@ -73,6 +77,7 @@ export default function App() {
               <Route path="/dang-bai" element={<NewsScreen />} />
               <Route path="/tinh-nguyen-bai" element={<NewsScreen key="tn" />} />
               <Route path="/video" element={<VideosScreen />} />
+              <Route path="/do-kinh-thanh" element={<QuizScreen />} />
               <Route path="/khoanh-khac" element={<MomentsScreen />} />
               <Route path="/thong-bao-day" element={<PushNotifyScreen />} />
               <Route path="/website/:pageId?" element={<WebsiteScreen />} />

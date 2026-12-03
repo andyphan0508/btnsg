@@ -48,6 +48,8 @@ const Tag = lazy(() => trackLoad(pages.Tag()));
 const Sermons = lazy(() => trackLoad(pages.Sermons()));
 const Videos = lazy(() => trackLoad(pages.Videos()));
 const VideoDetail = lazy(() => trackLoad(pages.VideoDetail()));
+// Đố Kinh Thánh: không tải trước lúc rảnh (khách thường không cần), chỉ tải khi mở /do-vui.
+const Quiz = lazy(() => trackLoad(import("./pages/Quiz.jsx")));
 
 const whenIdle = window.requestIdleCallback ?? ((callback) => setTimeout(callback, 1500));
 
@@ -66,6 +68,8 @@ function ScrollManager() {
 
 export default function App() {
   const location = useLocation();
+  // Màn chơi Đố Kinh Thánh chiếm trọn màn hình điện thoại: ẩn menu, chân trang, nút nổi.
+  const game = location.pathname === "/do-vui";
   useSiteContent();
   useAnalytics();
 
@@ -77,7 +81,7 @@ export default function App() {
     // domAnimation: chỉ animate/exit/hover/tap — không kéo thả, không layout.
     <LazyMotion features={domAnimation}>
       <ScrollManager />
-      <Nav />
+      {!game && <Nav />}
       <div className="page" key={location.pathname}>
         <ErrorBoundary resetKey={location.pathname}>
           <Suspense fallback={<PageSkeleton />}>
@@ -100,16 +104,17 @@ export default function App() {
               <Route path="/bai-giang/:sermonId" element={<Sermons />} />
               <Route path="/video" element={<Videos />} />
               <Route path="/video/:videoId" element={<VideoDetail />} />
+              <Route path="/do-vui" element={<Quiz />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
         </ErrorBoundary>
       </div>
-      <Footer />
-      <ContactFab />
-      {!isPreview && <PushPrompt />}
+      {!game && <Footer />}
+      {!game && <ContactFab />}
+      {!isPreview && !game && <PushPrompt />}
       {isPreview && <div className="preview-badge">{t("Bản xem trước")}</div>}
-      <BottomNav />
+      {!game && <BottomNav />}
     </LazyMotion>
   );
 }

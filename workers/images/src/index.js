@@ -7,6 +7,8 @@
  *   DELETE /<key>    xoá ảnh (chỉ thành viên đã duyệt)
  *   GET    /_usage   dung lượng / lượt ghi đã dùng để dashboard hiện cảnh báo
  *   GET    /_list    liệt kê file (chỉ thành viên đã duyệt) để dọn ảnh không còn dùng
+ *   POST   /quiz/rooms  tạo phòng Đố Kinh Thánh (thành viên đã duyệt) → { pin, hostKey }
+ *   GET    /quiz/ws?pin= WebSocket vào phòng (Durable Object QuizRoom, src/quiz.js)
  *   cron (6 giờ/lần) đếm lại dung lượng thật, gửi email khi vượt 80% / 95%, đăng bài tĩnh nguyện hôm nay
  *
  * Vì sao không thể phát sinh phí (miễn là bucket KHÔNG bật r2.dev / custom domain public
@@ -16,6 +18,8 @@
  *   - Lượt đọc (Class B, free 10 triệu/tháng): Workers Free tối đa 100.000 request/ngày
  *     ≈ 3 triệu/tháng — không thể chạm 10 triệu.
  */
+
+import { QuizRoom, handleQuiz } from './quiz.js';
 
 const USAGE_KEY = '_usage.json';
 const GB = 1024 ** 3;
@@ -166,7 +170,7 @@ function corsHeaders(request, env) {
   if (!allowed.includes(origin)) return {};
   return {
     'Access-Control-Allow-Origin': origin,
-    'Access-Control-Allow-Methods': 'GET, PUT, DELETE, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
     'Access-Control-Allow-Headers': 'Authorization, Content-Type',
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
@@ -328,6 +332,8 @@ async function recount(env) {
   return result.usage;
 }
 
+export { QuizRoom };
+
 export default {
   async fetch(request, env, ctx) {
     const cors = corsHeaders(request, env);
@@ -339,6 +345,9 @@ export default {
       return json(summarize(await readUsage(env), env), 200, { ...cors, 'Cache-Control': 'no-store' });
     }
     if (key === '_list') return handleList(request, env, cors);
+    if (key.startsWith('quiz/')) {
+      return (await handleQuiz(request, env, key, cors, isApproved, json)) || json({ error: 'Không tìm thấy' }, 404, cors);
+    }
     const kind = kindOf(key);
     if (!kind) return json({ error: 'Không tìm thấy' }, 404, cors);
 

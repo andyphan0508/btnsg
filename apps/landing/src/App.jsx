@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useLayoutEffect } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from "react";
 import { LazyMotion, domAnimation } from "motion/react";
 import { Route, Routes, useLocation } from "react-router-dom";
 import Nav from "./components/Nav.jsx";
@@ -54,8 +54,12 @@ const whenIdle = window.requestIdleCallback ?? ((callback) => setTimeout(callbac
 /** Cuộn lên đầu khi đổi route (trừ khi có anchor #). */
 function ScrollManager() {
   const { pathname, hash } = useLocation();
+  const first = useRef(true);
   useLayoutEffect(() => {
     if (!hash) scrollToTop();
+    // Từ lần chuyển trang thứ hai mới bật hiệu ứng chuyển cảnh (index.css: html.has-navigated).
+    if (first.current) first.current = false;
+    else document.documentElement.classList.add("has-navigated");
   }, [pathname, hash]);
   return null;
 }

@@ -35,9 +35,14 @@ export function imageUrl(image, width = 1200) {
  * Thuộc tính <img> kèm srcSet (bản nhỏ 800px + bản gốc / hai cỡ Drive) để trình duyệt tự chọn
  * theo bề rộng thẻ (`sizes`) và mật độ điểm ảnh, thay vì luôn tải bản gốc khi width > 800.
  */
+// Điện thoại màn dày (2–3x): bản 800px đã đủ nét cho ô ảnh ≤ ~400px — không tải bản gốc nặng gấp ~5 lần.
+// Ảnh bìa tràn màn hình (sizes="100vw") giữ nguyên để không bị mờ.
+const PHONE_SIZES = '(max-width: 600px) and (min-resolution: 2dppx) 45vw, '
+
 export function imageProps(image, width = 1200, sizes) {
   const src = imageUrl(image, width)
   if (!sizes || width <= THUMB_WIDTH) return { src }
+  if (sizes !== '100vw') sizes = PHONE_SIZES + sizes
   if (image.src) {
     const { w, h, thumb } = image
     if (!thumb || thumb === image.src || !w || !h || Math.max(w, h) <= THUMB_WIDTH) return { src }

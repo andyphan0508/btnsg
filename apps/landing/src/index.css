@@ -6580,3 +6580,202 @@ button.nav-group-btn { border: 0; background: none; font: inherit; font-size: 0.
 .page-hero--cover .text-sun {
   color: #f7a985 !important;
 }
+
+/* ---------- 41. Lightbox: 3 hàng (thông tin · ảnh · chia sẻ), không phần nào đè lên ảnh ---------- */
+.lightbox {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  place-items: stretch;
+  gap: clamp(0.6rem, 1.6vh, 1rem);
+  padding: max(0.85rem, env(safe-area-inset-top)) clamp(0.75rem, 6vw, 6rem) max(0.85rem, env(safe-area-inset-bottom));
+  background: rgb(12 10 9 / 0.94);
+}
+
+.lightbox-bar {
+  position: static;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.lightbox-info {
+  display: block;
+  flex: 1;
+  min-width: 0;
+}
+
+.lightbox-info h3 {
+  font-size: 1.02rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.lightbox-count {
+  margin-top: 0.05rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.lightbox-meta-row {
+  margin-top: 0.4rem;
+}
+
+.lightbox-meta-pill {
+  padding: 0.2rem 0.6rem;
+  background: rgb(255 255 255 / 0.1);
+  color: rgb(245 239 232 / 0.88);
+}
+
+.lightbox-meta-pill.is-link:hover {
+  background: rgb(255 255 255 / 0.2);
+  color: #fff;
+}
+
+.lightbox .chip,
+.lightbox .icon-btn {
+  color: #fff !important;
+  background: rgb(255 255 255 / 0.1) !important;
+  border-color: transparent !important;
+}
+
+.lightbox .chip:hover,
+.lightbox .icon-btn:hover {
+  background: rgb(255 255 255 / 0.2) !important;
+}
+
+.lightbox-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  overflow: visible;
+  border-radius: 0;
+  container-type: size;
+  touch-action: pinch-zoom;
+}
+
+.lightbox-slide {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+
+/* Khung vừa khít ảnh: rộng tối đa 100% vùng chứa, cao tối đa 100% vùng chứa, giữ đúng tỉ lệ */
+.lb-photo {
+  position: relative;
+  width: min(100cqw, 100cqh * var(--ar));
+  aspect-ratio: var(--ar);
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  background: rgb(255 255 255 / 0.04);
+}
+
+.lb-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lb-photo.is-contain img {
+  object-fit: contain;
+}
+
+.lb-thumb {
+  filter: blur(6px);
+  scale: 1.03;
+}
+
+.lb-full {
+  opacity: 0;
+  transition: opacity 0.35s var(--ease-soft);
+}
+
+.lb-photo.is-ready .lb-full {
+  opacity: 1;
+}
+
+/* Vạch chạy mảnh ở đáy ảnh trong lúc tải bản nét */
+.lb-loading {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  overflow: hidden;
+  background: rgb(255 255 255 / 0.12);
+}
+
+.lb-loading::after {
+  content: "";
+  display: block;
+  width: 35%;
+  height: 100%;
+  background: var(--accent);
+  animation: lb-run 1.1s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes lb-run {
+  from { translate: -100% 0; }
+  to { translate: 300% 0; }
+}
+
+.lightbox-share-foot {
+  margin-top: 0;
+}
+
+.lightbox-nav {
+  top: 50%;
+  border-color: transparent;
+  background: rgb(255 255 255 / 0.1);
+}
+
+.lightbox-nav.is-prev { left: clamp(0.5rem, 1.5vw, 1.5rem); }
+.lightbox-nav.is-next { right: clamp(0.5rem, 1.5vw, 1.5rem); }
+
+/* Điện thoại: vuốt để chuyển ảnh nên nút mũi tên nhỏ, nằm sát mép; bỏ chữ "Ảnh gốc" cho gọn */
+@media (max-width: 700px) {
+  .lightbox {
+    padding-inline: 0.6rem;
+  }
+
+  .lightbox-nav {
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: 1rem;
+    background: rgb(12 10 9 / 0.45);
+  }
+
+  .lightbox-nav.is-prev { left: 0.35rem; }
+  .lightbox-nav.is-next { right: 0.35rem; }
+
+  .lightbox-original span {
+    display: none;
+  }
+
+  .lb-photo {
+    border-radius: var(--r-md, 12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lb-loading::after { animation: none; }
+}
+
+/* Lần mở web đầu tiên không chạy hiệu ứng chuyển trang (để trang hiện nhanh nhất); chỉ chạy khi chuyển trang bên trong */
+html:not(.has-navigated) .page > * {
+  animation: none;
+}
+
+/* Thanh chia sẻ trong lightbox trên điện thoại: một hàng, nút tròn chỉ có icon (Facebook giữ chữ) */
+@media (max-width: 700px) {
+  .lightbox .share-bar-actions {
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: 0.4rem;
+  }
+
+  .lightbox .share-chip:not(.is-facebook) span {
+    display: none;
+  }
+}

@@ -355,7 +355,7 @@ export const MEMBER_STAGE_LABELS: Record<MemberStage, string> = {
 };
 
 export const PROFILE_ROLE_LABELS: Record<ProfileRole, string> = {
-  admin: "Admin tổng",
+  admin: "Trưởng ban (Admin tổng)",
   bdh: "Ban Điều Hành",
   linhvu: "Ban Linh vụ",
   quiz: "Ban Đố Kinh Thánh",
@@ -364,7 +364,7 @@ export const PROFILE_ROLE_LABELS: Record<ProfileRole, string> = {
 
 /** Mô tả quyền của từng vai trò (màn Tài khoản). */
 export const PROFILE_ROLE_HINTS: Record<ProfileRole, string> = {
-  admin: "Toàn quyền, kể cả tạo tài khoản và phân quyền.",
+  admin: "Trưởng ban — toàn quyền, kể cả tạo tài khoản và phân quyền cho các ban.",
   bdh: "Mọi mục trừ Tài khoản (như trước đây).",
   linhvu: "Đăng bài, ảnh, bài giảng, video, chương trình; sửa trang web; duyệt bài; tin nhắn, số liệu.",
   quiz: "Chỉ Đố Kinh Thánh: bộ đề, mở phòng, kết quả, nhạc & giao diện.",

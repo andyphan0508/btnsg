@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { fillDays, formatDuration, groupReferrers, pageName, vnDay, type DailyRow, type ReferrerRow } from '../../lib/analytics';
 import SubNav, { STATS_SUBNAV } from '../../ui/SubNav';
 import LoadingState from '../../ui/LoadingState';
+import { Bars, Card, DailyChart, num, pct } from './charts';
+import CloudflarePanel from './CloudflarePanel';
 
 type Summary = {
   days: number;
@@ -18,8 +20,6 @@ const RANGES = [7, 30, 90];
 const KEY = 'btnsg-analytics-days';
 const BUCKETS = ['Dưới 10 giây', '10–30 giây', '30–60 giây', '1–3 phút', 'Trên 3 phút'];
 const DEVICES: Record<string, string> = { mobile: 'Điện thoại', tablet: 'Máy tính bảng', desktop: 'Máy tính' };
-const num = (n: number) => (n ?? 0).toLocaleString('vi-VN');
-const pct = (r: number) => `${(r * 100).toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%`;
 /** Số đã là phần trăm (bounce_rate, exit_rate từ SQL) — không nhân 100 nữa. */
 const pctNum = (n: number) => `${Number(n).toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%`;
 
@@ -31,70 +31,6 @@ const readDays = () => {
     return 30;
   }
 };
-
-const Card = ({ title, className = '', children }: { title: string; className?: string; children: ReactNode }) => (
-  <section className={`card stx-card ${className}`}>
-    <h3 className="stx-card-title">{title}</h3>
-    {children}
-  </section>
-);
-
-const niceTicks = (max: number): number[] => {
-  const raw = max / 3;
-  const mag = 10 ** Math.floor(Math.log10(raw));
-  // Lượt xem là số nguyên → bước tối thiểu 1; có 2,5 để trục không cao gấp đôi dữ liệu.
-  const step = Math.max(1, Math.ceil(([1, 2, 2.5, 5, 10].find((m) => m * mag >= raw) ?? 10) * mag));
-  return [0, step, step * 2, step * 3];
-};
-
-const DailyChart = ({ rows, today }: { rows: DailyRow[]; today: string }) => {
-  const W = 720, H = 220, L = 38, R = 8, T = 10, B = 24;
-  const ticks = niceTicks(Math.max(...rows.map((r) => Math.max(r.views, r.sessions)), 1));
-  const top = ticks[ticks.length - 1];
-  const iw = W - L - R, ih = H - T - B;
-  const slot = iw / rows.length;
-  const bw = Math.max(2, slot * 0.68);
-  const y = (v: number) => T + ih - (v / top) * ih;
-  const x = (i: number) => L + slot * i + slot / 2;
-  const total = rows.reduce((s, r) => s + r.views, 0);
-  const every = rows.length > 40 ? 14 : 7;
-  const label = (d: string) => `${d.slice(8)}/${d.slice(5, 7)}`;
-  const line = rows.map((r, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(r.sessions).toFixed(1)}`).join(' ');
-  return (
-    <svg className="anx-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Lượt xem mỗi ngày trong ${rows.length} ngày, tổng ${num(total)} lượt`}>
-      {ticks.map((t) => (
-        <g key={t}>
-          <line x1={L} x2={W - R} y1={y(t)} y2={y(t)} className="anx-grid" />
-          <text x={L - 6} y={y(t) + 4} textAnchor="end" className="anx-axis">{num(t)}</text>
-        </g>
-      ))}
-      {rows.map((r, i) => (
-        <rect key={r.day} x={x(i) - bw / 2} y={y(r.views)} width={bw} height={Math.max(0, T + ih - y(r.views))} rx={1.5} className={r.day === today ? 'anx-bar is-today' : 'anx-bar'}>
-          <title>{`${label(r.day)}: ${num(r.views)} lượt xem, ${num(r.sessions)} lượt truy cập`}</title>
-        </rect>
-      ))}
-      <path d={line} className="anx-line" fill="none" />
-      {rows.length <= 31 && rows.map((r, i) => <circle key={r.day} cx={x(i)} cy={y(r.sessions)} r={2} className="anx-dot" />)}
-      {rows.map((r, i) => (i % every === (rows.length - 1) % every ? (
-        <text key={r.day} x={x(i)} y={H - 6} textAnchor="middle" className="anx-axis">{label(r.day)}</text>
-      ) : null))}
-    </svg>
-  );
-};
-
-const Bars = ({ items }: { items: { name: string; value: number; share: number }[] }) => (
-  <div className="anx-list">
-    {items.map((it) => (
-      <div key={it.name} className="anx-row">
-        <div className="anx-row-top">
-          <span>{it.name}</span>
-          <b>{num(it.value)} <small>({pct(it.share)})</small></b>
-        </div>
-        <div className="anx-track"><span style={{ width: `${Math.min(100, it.share * 100)}%` }} /></div>
-      </div>
-    ))}
-  </div>
-);
 
 const AnalyticsScreen = () => {
   const [days, setDays] = useState(readDays);
@@ -254,6 +190,8 @@ const AnalyticsScreen = () => {
           </div>
         )
       )}
+
+      <CloudflarePanel days={days} today={today} />
     </div>
   );
 };

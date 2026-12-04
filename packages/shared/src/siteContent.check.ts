@@ -1,5 +1,7 @@
 // Tự kiểm tra chuẩn hoá nội dung landing: npx tsx packages/shared/src/siteContent.check.ts
 import assert from 'node:assert/strict';
+// @ts-expect-error — file JS thuần của landing, không có kiểu
+import { slugify as slugJs } from '../../../apps/landing/api/_slug.js';
 import { activitySlugs, mergeSiteContent, sameTag, SITE_SECTIONS, slugify, toSiteImageUrl } from './siteContent';
 
 const defaults = mergeSiteContent(null);
@@ -42,6 +44,10 @@ assert.ok(!sameTag('', ''));
 
 // Đường dẫn trang hoạt động: bỏ dấu, ô slug thắng tên, trùng thì đánh số.
 assert.equal(slugify('Ban Điều Hành cầu nguyện'), 'ban-dieu-hanh-cau-nguyen');
+// Bản copy JS cho API landing (đường dẫn bài /tinh-nguyen/<slug>) phải ra cùng kết quả.
+for (const title of ['Khoe về thập tự giá', 'Đáng yêu thương & công chính!', '  Hồi trời: lời dặn  ']) {
+  assert.equal(slugJs(title), slugify(title), title);
+}
 assert.deepEqual(activitySlugs([{ what: 'Học Kinh Thánh' }, { what: 'Học Kinh Thánh' }, { what: 'Tập hát', slug: 'Tap Hat!' }, { what: '' }]), [
   'hoc-kinh-thanh',
   'hoc-kinh-thanh-2',

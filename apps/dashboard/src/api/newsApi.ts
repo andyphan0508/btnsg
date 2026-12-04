@@ -2,6 +2,7 @@
 // Ảnh trong bài đã nén sẵn ở trình duyệt, lưu trong kho ảnh (lib/images.ts) ở thư mục posts/<id bài>/.
 // Landing đọc qua /api/library?t=posts.
 
+import { slugify } from '@btnsg/shared';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { deleteImages, imageUrl, uploadImage } from '../lib/images';
 import { LANDING_URL } from './siteContentApi';
@@ -12,7 +13,9 @@ export type PostCategory = 'tin-tuc' | 'tinh-nguyen';
 export const POST_CATEGORY_LABEL: Record<PostCategory, string> = { 'tin-tuc': 'Tin tức', 'tinh-nguyen': 'Tĩnh nguyện' };
 
 /** Đường dẫn bài trên web theo chuyên mục. */
-export const postPath = (post: { id: string; category: PostCategory }): string => `/${post.category}/${post.id}`;
+/** Đường dẫn công khai: /tinh-nguyen/<tiêu-đề-không-dấu> (link cũ dạng id vẫn mở được và tự chuyển). */
+export const postPath = (post: { id: string; title: string; category: PostCategory }): string =>
+  `/${post.category}/${slugify(post.title) || post.id}`;
 
 export type NewsPostMeta = {
   id: string;

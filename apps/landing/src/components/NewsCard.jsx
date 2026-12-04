@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { PiArrowRight, PiCalendarBlank } from "react-icons/pi";
 import { driveImage } from "../lib/gallery.js";
-import { formatNewsDate, postPath, prefetchPost } from "../lib/news.js";
+import { formatNewsDate, postKey, postPath, prefetchPost } from "../lib/news.js";
 
 import { t } from "../lib/i18n.js";
 /** Ảnh bìa bài viết: ảnh Drive, gradient demo, hoặc nền trống khi bài chưa có bìa. */
@@ -26,8 +26,8 @@ export default function NewsCard({ post, index = 0 }) {
       to={postPath(post)}
       className="news-card glass sfx-rise"
       style={{ "--i": index % 4 }}
-      onMouseEnter={() => prefetchPost(post.id)}
-      onFocus={() => prefetchPost(post.id)}
+      onMouseEnter={() => prefetchPost(postKey(post))}
+      onFocus={() => prefetchPost(postKey(post))}
     >
       <div className="news-media">
         <NewsCover post={post} width={800} />

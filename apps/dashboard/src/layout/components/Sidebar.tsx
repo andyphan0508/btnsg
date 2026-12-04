@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { FiChevronDown, FiLogOut, FiSliders } from 'react-icons/fi';
+import { FiChevronDown, FiChevronLeft, FiChevronRight, FiLogOut, FiSliders } from 'react-icons/fi';
 import { PROFILE_ROLE_LABELS } from '@btnsg/shared';
 import logoImg from '../../assets/logobtnsg.jpg';
 import { useAuth } from '../../auth/AuthContext';
@@ -8,6 +8,7 @@ import type { NavCounts } from '../index';
 import { ADVANCED_WEBSITE_PATH, canUse, homeFor, isNavActive, navGroups, type NavItem } from '../nav';
 
 const OPEN_KEY = 'btnsg.nav.open';
+const MINI_KEY = 'btnsg.nav.mini';
 const readOpen = (): Record<string, boolean> => {
   try {
     return JSON.parse(localStorage.getItem(OPEN_KEY) ?? '{}') as Record<string, boolean>;
@@ -44,6 +45,14 @@ const Sidebar = ({ counts }: { counts: NavCounts }) => {
     localStorage.setItem(OPEN_KEY, JSON.stringify(open));
   }, [open]);
 
+  // Thu gọn chỉ còn icon: đặt cờ trên <html> để CSS đổi bề rộng cả sidebar lẫn lề nội dung.
+  const [mini, setMini] = useState(() => localStorage.getItem(MINI_KEY) === '1');
+  useLayoutEffect(() => {
+    if (mini) document.documentElement.dataset.nav = 'mini';
+    else delete document.documentElement.dataset.nav;
+    localStorage.setItem(MINI_KEY, mini ? '1' : '0');
+  }, [mini]);
+
   const badgeOf = (item: NavItem) =>
     item.badge === 'contacts' ? counts.contacts : item.badge === 'pending' ? counts.pending : 0;
 
@@ -53,6 +62,7 @@ const Sidebar = ({ counts }: { counts: NavCounts }) => {
       to={item.to}
       className={`sidebar-link${active(item) ? ' active' : ''}`}
       aria-current={active(item) ? 'page' : undefined}
+      title={mini ? item.label : undefined}
     >
       <span className="sidebar-tile" aria-hidden>
         <item.icon />
@@ -64,6 +74,16 @@ const Sidebar = ({ counts }: { counts: NavCounts }) => {
 
   return (
     <aside className="sidebar">
+      <button
+        type="button"
+        className="sidebar-collapse"
+        onClick={() => setMini((m) => !m)}
+        aria-label={mini ? 'Mở rộng menu' : 'Thu gọn menu (chỉ hiện icon)'}
+        title={mini ? 'Mở rộng menu' : 'Thu gọn menu'}
+        aria-expanded={!mini}
+      >
+        {mini ? <FiChevronRight /> : <FiChevronLeft />}
+      </button>
       <Link to={homeFor(role)} className="sidebar-brand">
         <img src={logoImg} alt="Logo BTNSG" className="sidebar-logo" />
         <div className="sidebar-brand-text">

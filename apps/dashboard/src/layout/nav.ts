@@ -23,7 +23,7 @@ import {
   FiMusic,
   FiSend,
   FiTarget,
-  FiUserCheck,
+  FiUserPlus,
   FiUsers,
   FiVideo,
   FiBell,
@@ -139,7 +139,8 @@ const WEB_GROUPS: NavGroup[] = [
 
 const ADMIN_GROUP: NavGroup = {
   title: 'Quản trị',
-  items: [{ to: '/tai-khoan', label: 'Tài khoản', icon: FiUserCheck, area: 'admin' }],
+  // Chỉ Trưởng ban (Admin tổng): tạo tài khoản cho từng ban + đổi quyền.
+  items: [{ to: '/tai-khoan', label: 'Tạo tài khoản', icon: FiUserPlus, area: 'admin' }],
 };
 
 /** Các nhóm menu của vai trò, theo thứ tự hiện. Nhóm đầu không có tiêu đề (mục "Bắt đầu"). */

@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { PiArrowRight, PiCalendarBlank } from "react-icons/pi";
-import { formatNewsDate, postPath, prefetchPost } from "../lib/news.js";
+import { formatNewsDate, postKey, postPath, prefetchPost } from "../lib/news.js";
 import { NewsCover } from "./NewsCard.jsx";
 
 import { t } from "../lib/i18n.js";
@@ -10,8 +10,8 @@ export default function NewsFeaturedCard({ post }) {
     <Link
       to={postPath(post)}
       className="news-featured glass sfx-rise"
-      onMouseEnter={() => prefetchPost(post.id)}
-      onFocus={() => prefetchPost(post.id)}
+      onMouseEnter={() => prefetchPost(postKey(post))}
+      onFocus={() => prefetchPost(postKey(post))}
     >
       <div className="news-media">
         <NewsCover post={post} width={1200} />

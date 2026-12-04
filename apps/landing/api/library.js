@@ -6,6 +6,7 @@
  * GET /api/library?t=sermons&id=<id>  → { sermon: { id, title, date, speaker, scripture, tags, content } }
  * GET /api/library?t=posts[&cat=tin-tuc|tinh-nguyen] → { posts: [{ id, title, date, description, cover, category, tags, scripture }] }
  * GET /api/library?t=posts&id=<id>    → { post: { …như trên, content, images: [] } }
+ * GET /api/library?t=posts&slug=<tiêu-đề-không-dấu> → như trên (đường dẫn đẹp /tinh-nguyen/<slug>)
  *
  * Đọc bằng anon key (RLS chỉ lộ ảnh + bài giảng đã công khai). CDN của Vercel giữ bản sao
  * nên Supabase chỉ bị gọi khoảng 1 lần/phút dù đông người; ảnh mới hiện ra sau tối đa ~1 phút.
@@ -13,6 +14,8 @@
  * Biến môi trường (đã có sẵn cho push-send): SUPABASE_URL, SUPABASE_ANON_KEY
  * Tuỳ chọn: IMAGES_BASE_URL = URL Worker R2 (workers/images) — có thì ảnh Khoảnh khắc lấy từ R2.
  */
+
+import { findPostIdBySlug, SLUG } from './_slug.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SERMON_FIELDS = 'id,title,date,speaker,scripture,tags,content,audio_url';
@@ -39,7 +42,9 @@ const excerpt = (content) =>
 export default async function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Chỉ hỗ trợ GET' });
 
-  const { t, id } = req.query;
+  const { t } = req.query;
+  let { id } = req.query;
+  const slug = t === 'posts' && id === undefined && SLUG.test(req.query.slug || '') ? req.query.slug : '';
   const cat = POST_CATEGORIES.has(req.query.cat) ? req.query.cat : '';
   const url = (process.env.SUPABASE_URL || '').trim().replace(/\/$/, '');
   const key = process.env.SUPABASE_ANON_KEY;
@@ -52,6 +57,14 @@ export default async function handler(req, res) {
     if (t === 'posts') return res.status(404).json({ error: 'Không tìm thấy bài viết.' });
     if (t === 'sermons') return res.status(404).json({ error: 'Không tìm thấy bài giảng.' });
     return res.status(400).json({ error: 'Tham số không hợp lệ.' });
+  }
+  if (slug) {
+    const read = (path) => fetch(`${url}/rest/v1/${path}`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
+    id = (await findPostIdBySlug(read, slug).catch(() => null)) ?? '';
+    if (!id) {
+      res.setHeader('Cache-Control', 'public, s-maxage=30');
+      return res.status(404).json({ error: 'Không tìm thấy bài viết' });
+    }
   }
   let query;
   if (t === 'moments') {

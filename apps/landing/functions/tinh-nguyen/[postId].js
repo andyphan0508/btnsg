@@ -1,8 +1,10 @@
 /**
  * Cloudflare Pages Function — tiêm thẻ Open Graph động (og:title, og:description, og:image)
- * khi bot Facebook / Zalo / Twitter truy cập trực tiếp đường dẫn /tinh-nguyen/<id>.
+ * khi bot Facebook / Zalo / Twitter truy cập trực tiếp đường dẫn /tinh-nguyen/<slug> (hoặc <id> cũ).
  * Người dùng thật được chuyển thẳng qua static SPA (context.next()) với độ trễ = 0.
  */
+
+import { findPostIdBySlug, SLUG } from '../../api/_slug.js';
 
 const CRAWLER_UA =
   /facebookexternalhit|Facebot|Zalo|Twitterbot|LinkedInBot|TelegramBot|Slackbot|Discordbot|WhatsApp/i;
@@ -21,9 +23,9 @@ const stripTags = (text = '') =>
 export async function onRequest(context) {
   const { request, env, params, waitUntil } = context;
   const ua = request.headers.get('user-agent') || '';
-  const postId = String(params?.postId || '');
+  let postId = String(params?.postId || '');
 
-  if (request.method !== 'GET' || !CRAWLER_UA.test(ua) || !UUID.test(postId)) {
+  if (request.method !== 'GET' || !CRAWLER_UA.test(ua) || !(UUID.test(postId) || SLUG.test(postId))) {
     return context.next();
   }
 
@@ -37,6 +39,12 @@ export async function onRequest(context) {
   if (cacheHit) return cacheHit;
 
   try {
+    if (!UUID.test(postId)) {
+      const read = (path) =>
+        fetch(`${supabaseUrl}/rest/v1/${path}`, { headers: { apikey: supabaseKey, Authorization: `Bearer ${supabaseKey}` } });
+      postId = (await findPostIdBySlug(read, postId)) ?? '';
+      if (!postId) return context.next();
+    }
     const apiRes = await fetch(
       `${supabaseUrl}/rest/v1/posts?select=title,description,cover,content&published=is.true&id=eq.${postId}`,
       { headers: { apikey: supabaseKey, Authorization: `Bearer ${supabaseKey}` } },

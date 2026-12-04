@@ -9,7 +9,7 @@ import { ArticleSkeleton } from "../components/Skeleton.jsx";
 import { driveImage } from "../lib/gallery.js";
 import NewsCard from "../components/NewsCard.jsx";
 import TagChips from "../components/TagChips.jsx";
-import { CATEGORIES, fetchPost, fetchPosts, formatNewsDate, postPath, readNewsCache, subscribeWindowFocus } from "../lib/news.js";
+import { CATEGORIES, fetchPost, fetchPosts, formatNewsDate, postKey, postPath, readNewsCache, subscribeWindowFocus } from "../lib/news.js";
 
 import { t, getLang } from "../lib/i18n.js";
 const estimateReadMinutes = (content) => {
@@ -72,10 +72,11 @@ export default function NewsPost({ category = "tin-tuc" }) {
   }, [post?.title, getLang()]);
 
   // Danh sách đã sắp mới → cũ: bài "trước" là bài cũ hơn, "sau" là bài mới hơn.
-  const idx = others.findIndex((p) => p.id === postId);
+  const currentId = post?.id;
+  const idx = others.findIndex((p) => p.id === currentId);
   const newerPost = idx > 0 ? others[idx - 1] : null;
   const olderPost = idx >= 0 ? others[idx + 1] : null;
-  const moreOthers = others.filter((p) => p.id !== postId).slice(0, 3);
+  const moreOthers = others.filter((p) => p.id !== currentId).slice(0, 3);
 
   const onRetry = () => {
     setIsLoadingPost(true);
@@ -109,8 +110,8 @@ export default function NewsPost({ category = "tin-tuc" }) {
         />
       )}
 
-      {/* Bài thuộc chuyên mục khác (mở nhầm đường dẫn) → chuyển sang đúng đường dẫn. */}
-      {!isLoadingPost && !postError && post && (post.category || "tin-tuc") !== category && <Navigate to={postPath(post)} replace />}
+      {/* Sai chuyên mục, hoặc link cũ dạng id → chuyển sang đường dẫn đúng (slug theo tiêu đề). */}
+      {!isLoadingPost && !postError && post && ((post.category || "tin-tuc") !== category || postKey(post) !== postId) && <Navigate to={postPath(post)} replace />}
 
       {!isLoadingPost && !postError && post && (post.category || "tin-tuc") === category && (
         <article className="article">

@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { PiArrowRight, PiCalendarBlank } from "react-icons/pi";
 import { stripHtmlToText } from "@btnsg/shared";
 import { driveImage } from "../lib/gallery.js";
-import { CATEGORIES, fetchPosts, formatNewsDate, postPath, prefetchPost, readNewsCache } from "../lib/news.js";
+import { CATEGORIES, fetchPosts, formatNewsDate, postKey, postPath, prefetchPost, readNewsCache } from "../lib/news.js";
 
 import { t } from "../lib/i18n.js";
 const excerptOf = (post) => {
@@ -66,7 +66,7 @@ export default function HomeStories() {
                 <Link
                   to={postPath(post)}
                   className="story-card-media"
-                  onMouseEnter={() => prefetchPost(post.id)}
+                  onMouseEnter={() => prefetchPost(postKey(post))}
                 >
                   {coverId ? (
                     <img
@@ -90,7 +90,7 @@ export default function HomeStories() {
                     )}
                   </div>
                   <h3 className="story-card-title">
-                    <Link to={postPath(post)} onMouseEnter={() => prefetchPost(post.id)}>
+                    <Link to={postPath(post)} onMouseEnter={() => prefetchPost(postKey(post))}>
                       {post.title}
                     </Link>
                   </h3>
@@ -98,7 +98,7 @@ export default function HomeStories() {
                   <Link
                     className="story-card-more"
                     to={postPath(post)}
-                    onMouseEnter={() => prefetchPost(post.id)}
+                    onMouseEnter={() => prefetchPost(postKey(post))}
                   >
                     {t("Đọc tiếp")} <PiArrowRight size={15} />
                   </Link>

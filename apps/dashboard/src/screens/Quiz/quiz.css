@@ -35,8 +35,9 @@
 .quiz-round { margin-bottom: 26px; }
 .quiz-round-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
 .quiz-round-title { font-weight: 800; font-size: 1.05rem; max-width: 360px; }
-.quiz-q { display: grid; gap: 12px; margin-bottom: 12px; padding: 18px; }
-.quiz-q.is-incomplete { box-shadow: inset 3px 0 0 var(--brand-2), var(--shadow-sm); }
+.quiz-q { display: grid; gap: 14px; margin-bottom: 14px; padding: 22px; }
+/* Câu chưa đủ: nền vàng rất nhạt thay cho viền trái */
+.quiz-q.is-incomplete { background: color-mix(in oklab, var(--brand-2) 9%, var(--surface)); }
 .quiz-q-head { display: flex; align-items: center; justify-content: space-between; }
 .quiz-q-tools { display: flex; gap: 2px; }
 .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }

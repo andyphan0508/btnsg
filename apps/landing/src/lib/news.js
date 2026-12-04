@@ -1,5 +1,6 @@
 // Lớp lấy dữ liệu Tin tức / Tĩnh nguyện: bài đăng từ dashboard (bảng posts trên Supabase, đọc qua /api/library?t=posts).
 
+import { slugify } from '@btnsg/shared'
 import { getLang, t } from './i18n.js'
 
 const POSTS_FEED = '/api/library?t=posts'
@@ -8,9 +9,14 @@ export const CATEGORIES = {
   'tin-tuc': { path: '/tin-tuc', label: 'Tin tức' },
   'tinh-nguyen': { path: '/tinh-nguyen', label: 'Tĩnh nguyện' },
 }
-export const postPath = (post) => `${(CATEGORIES[post.category] || CATEGORIES['tin-tuc']).path}/${post.id}`
+/** Phần cuối đường dẫn bài: tiêu đề không dấu nối bằng '-' (bài không có tiêu đề thì dùng id). */
+export const postKey = (post) => slugify(post.title) || post.id
+export const postPath = (post) => `${(CATEGORIES[post.category] || CATEGORIES['tin-tuc']).path}/${postKey(post)}`
 const withDefaults = (post) => ({ ...post, category: post.category in CATEGORIES ? post.category : 'tin-tuc', tags: post.tags || [] })
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const SLUG = /^[a-z0-9-]{1,80}$/
+/** Tham số trên URL: id cũ (link đã chia sẻ) hoặc slug tiêu đề. */
+const validKey = (key) => Boolean(key) && (UUID.test(key) || SLUG.test(key))
 
 /** /api/library trả JSON; chạy dev (không có /api) hoặc lỗi mạng → null. */
 // quiet = tải ngầm: priority 'low' để thanh tiến trình toàn trang (lib/loading.js) bỏ qua.
@@ -84,11 +90,12 @@ export async function fetchPosts(category = '', quiet) {
 
 /** Một bài viết đầy đủ: nội dung + danh sách ảnh của bài. */
 export async function fetchPost(postId, quiet) {
-  if (!postId || !UUID.test(postId)) throw new Error(t('Không tìm thấy bài viết.'))
-  const data = await getLibrary(`${POSTS_FEED}&id=${postId}`, quiet)
+  if (!validKey(postId)) throw new Error(t('Không tìm thấy bài viết.'))
+  const data = await getLibrary(`${POSTS_FEED}&${UUID.test(postId) ? 'id' : 'slug'}=${postId}`, quiet)
   if (!data?.post) throw new Error(t('Không tìm thấy bài viết.'))
   const post = withDefaults(data.post)
   writeNewsCache(`post:${postId}`, post)
+  writeNewsCache(`post:${postKey(post)}`, post)
   return post
 }
 
@@ -120,7 +127,7 @@ const prefetchedIds = new Set()
 
 /** Tải trước bài viết (fire-and-forget) — bấm vào là bài đã nằm sẵn trong cache. */
 export function prefetchPost(postId) {
-  if (!postId || !UUID.test(postId)) return
+  if (!validKey(postId)) return
   if (prefetchedIds.has(postId)) return
   prefetchedIds.add(postId)
   fetchPost(postId, true).catch(() => {

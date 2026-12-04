@@ -20,6 +20,7 @@
  */
 
 import { QuizRoom, handleQuiz } from './quiz.js';
+import { handleAnalytics } from './analytics.js';
 
 const USAGE_KEY = '_usage.json';
 const GB = 1024 ** 3;
@@ -350,6 +351,7 @@ export default {
       return json(summarize(await readUsage(env), env), 200, { ...cors, 'Cache-Control': 'no-store' });
     }
     if (key === '_list') return handleList(request, env, cors);
+    if (key === '_analytics') return handleAnalytics(request, env, cors, isApproved, json);
     if (key.startsWith('quiz/')) {
       const canQuiz = (req, e) => isApproved(req, e, 'can_quiz');
       return (await handleQuiz(request, env, key, cors, canQuiz, json)) || json({ error: 'Không tìm thấy' }, 404, cors);

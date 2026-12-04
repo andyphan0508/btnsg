@@ -6787,7 +6787,8 @@ html:not(.has-navigated) .page > * {
 
 /* (hover: hover): iPad ngang ≥1241px không rê chuột được → giữ thanh trên + dock dưới như cũ. */
 @media (min-width: 1241px) and (hover: hover) {
-  :root { --rail-w: 4.25rem; --rail-open: 15.5rem; --rail-gap: 1rem; }
+  /* Mép trên cố định (gần giữa màn hình): thanh chỉ dài xuống khi mở nhóm, các mục phía trên không nhảy chỗ. */
+  :root { --rail-w: 4.25rem; --rail-open: 15.5rem; --rail-gap: 1rem; --rail-top: max(var(--rail-gap), calc(50dvh - 25rem)); }
   /* :has — trang không có thanh dọc (màn chơi /do-vui) không bị chừa lề trái. */
   body:has(.srail) { padding-left: calc(var(--rail-w) + var(--rail-gap) * 1.5); }
   body:has(.srail) .nav-pill { display: none; }
@@ -6800,14 +6801,13 @@ html:not(.has-navigated) .page > * {
   .srail {
     position: fixed;
     left: var(--rail-gap);
-    top: 50%;
-    translate: 0 -50%;
+    top: var(--rail-top);
     z-index: 870; /* trên hộp mời nhận thông báo (855), dưới nút liên hệ & hộp thoại */
     display: flex;
     flex-direction: column;
     gap: 0.35rem;
     width: var(--rail-w);
-    max-height: calc(100dvh - 2 * var(--rail-gap));
+    max-height: calc(100dvh - var(--rail-top) - var(--rail-gap));
     padding: 0.5rem;
     border-radius: 1.6rem;
     background: var(--surface);
@@ -6899,7 +6899,6 @@ html:not(.has-navigated) .page > * {
     translate: 0 0;
     transition-delay: 0.1s;
   }
-  .srail-group > .srail-item.active .srail-caret { opacity: 1; }
 
   .srail-cta {
     display: flex;
@@ -6915,78 +6914,83 @@ html:not(.has-navigated) .page > * {
     font-weight: 600;
     text-decoration: none;
     white-space: nowrap;
-    visibility: hidden;
-    opacity: 0;
-    transition: opacity 0.18s, visibility 0s 0.18s;
   }
-  .srail:hover .srail-cta,
-  .srail:has(:focus-visible) .srail-cta {
-    visibility: visible;
-    opacity: 1;
-    transition: opacity 0.2s 0.12s, visibility 0s;
-  }
-  /* Thu gọn: nút Tham gia không chiếm chỗ → thanh gọn đúng các icon. */
-  .srail:not(:hover):not(:has(:focus-visible)) .srail-cta { height: 0; margin: 0; }
+  /* Thu gọn: nút Tham gia chỉ còn mũi tên tròn, giữ nguyên chiều cao → rê chuột mở rộng không đẩy các mục lên. */
+  .srail:not(:hover):not(:has(:focus-visible)) .srail-cta span { display: none; }
 
-  /* Bảng con của nhóm, mở sang phải thanh. */
-  .srail-group { position: relative; }
-  .srail-menu {
-    position: absolute;
-    top: -0.5rem;
-    left: calc(100% + 1rem);
-    z-index: 2;
+  /* Danh sách cuộn được khi mở nhóm dài (nhiều hoạt động) mà màn hình thấp. */
+  .srail-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
+  .srail-list::-webkit-scrollbar { display: none; }
+
+  /* Nhóm dạng accordion: bấm để xổ / thu mục con ngay bên dưới. */
+  .srail-caret { transition: opacity 0.18s, rotate 0.3s var(--ease-out); }
+  .srail-group.is-open > .srail-item .srail-caret { rotate: 180deg; }
+  .srail-item.has-active { color: var(--accent-btn); }
+  .srail-acc {
     display: grid;
-    gap: 0.1rem;
-    width: 17rem;
-    max-height: calc(100dvh - 4rem);
-    overflow-y: auto;
-    margin: 0;
-    padding: 0.45rem;
-    list-style: none;
-    border-radius: 1.2rem;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    box-shadow: 0 24px 60px -18px rgb(60 30 10 / 0.45);
-    animation: srail-in 0.22s var(--ease-out);
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.3s var(--ease-out);
   }
-  .srail-menu::before { content: ""; position: absolute; inset: 0 100% 0 -1.1rem; } /* cầu nối rê chuột */
-  .srail-menu-title {
-    padding: 0.35rem 0.7rem 0.25rem;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--text-3);
-  }
-  .srail-sub {
+  .srail-group.is-open > .srail-acc { grid-template-rows: 1fr; }
+  .srail-acc-list {
+    position: relative;
+    min-height: 0;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
-    gap: 0.05rem;
-    padding: 0.5rem 0.7rem;
-    border-radius: 0.8rem;
-    color: var(--text);
+    gap: 0.1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .srail-group.is-open .srail-acc-list { padding: 0.15rem 0 0.35rem; }
+  /* đường dọc nối các chấm, thẳng hàng với cột icon */
+  .srail-acc-list::before {
+    content: "";
+    position: absolute;
+    top: 0.5rem;
+    bottom: 0.9rem;
+    left: calc(0.78rem + 0.65rem - 0.5px);
+    width: 1px;
+    background: var(--line);
+  }
+  .srail-sub {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    height: 2.05rem;
+    padding: 0 0.78rem;
+    border-radius: var(--r-pill);
+    color: var(--text-2);
+    font-size: 0.86rem;
     text-decoration: none;
-    transition: background 0.2s;
+    transition: background 0.2s, color 0.2s;
   }
-  .srail-sub strong { font-size: 0.9rem; font-weight: 600; }
-  .srail-sub small { font-size: 0.78rem; line-height: 1.35; color: var(--text-3); }
-  .srail-sub:hover { background: var(--surface-2); }
-  .srail-sub.active { background: var(--accent-soft); }
-  .srail-sub.active strong { color: var(--accent-btn); }
-
-  @keyframes srail-in {
-    from { opacity: 0; translate: -0.5rem 0; }
+  .srail-dot { flex: none; display: grid; place-items: center; width: 1.3rem; }
+  .srail-dot::before {
+    content: "";
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.45;
+    box-shadow: 0 0 0 3px var(--surface);
+    transition: opacity 0.2s, scale 0.2s;
   }
+  .srail-sub:hover { background: var(--surface-2); color: var(--text); }
+  .srail-sub.active { background: var(--accent-soft); color: var(--accent-btn); font-weight: 600; }
+  .srail-sub.active .srail-dot::before { opacity: 1; scale: 1.35; }
 }
 
-@media (min-width: 1241px) and (hover: hover) and (max-height: 760px) {
+@media (min-width: 1241px) and (hover: hover) and (max-height: 940px) {
   .srail-item { height: 2.3rem; }
   .srail-logo img { width: 2.4rem; height: 2.4rem; }
 }
 
 @media (min-width: 1241px) and (hover: hover) and (prefers-reduced-motion: reduce) {
   .srail, .srail-label, .srail-caret, .srail-cta { transition: none; }
-  .srail-menu { animation: none; }
+  .srail-acc, .srail-caret { transition: none; }
 }
 
 /* ==========================================================================

@@ -1,11 +1,11 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import {
   PiArrowRight,
   PiBookOpenText,
   PiBooks,
   PiCalendarDots,
-  PiCaretRight,
+  PiCaretDown,
   PiChatCircleText,
   PiDotOutline,
   PiFlag,
@@ -44,79 +44,43 @@ const GROUP_ICONS = { "Bài đọc": PiBooks, "Hoạt động": PiCalendarDots }
 const DESCS = Object.fromEntries(sheetNav.map((item) => [item.to, item.desc]));
 const isIn = (pathname, to) => pathname === to || pathname.startsWith(`${to}/`);
 
-/** Nhóm (Bài đọc, Hoạt động): bấm/rê chuột mở bảng con bên phải; Esc, bấm ngoài, rời focus, đổi trang thì đóng. */
-function RailGroup({ group, items }) {
+/**
+ * Nhóm (Bài đọc, Hoạt động): bấm để xổ / thu các mục con ngay bên dưới (accordion), mỗi lần mở một nhóm.
+ * Mục con của nhóm đang mở luôn chiếm chỗ (thu gọn chỉ còn chấm) → rê chuột mở rộng thanh không làm các mục nhảy chỗ.
+ */
+function RailGroup({ group, items, open, onToggle }) {
   const { pathname } = useLocation();
-  const [open, setOpen] = useState(false);
-  const ref = useRef(null);
-  const hovering = useRef(false);
-  const menuId = useId();
+  const listId = useId();
   const Icon = GROUP_ICONS[group] ?? ICONS[items[0].to] ?? PiDotOutline;
-  const active = items.some((item) => isIn(pathname, item.to));
-
-  useEffect(() => setOpen(false), [pathname]);
-  useEffect(() => {
-    if (!open) return undefined;
-    const onDown = (e) => ref.current?.contains(e.target) || setOpen(false);
-    const onKey = (e) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("pointerdown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
+  const hasActive = items.some((item) => isIn(pathname, item.to));
+  // Nhóm thu lại mà chứa trang đang xem → tô đậm nút nhóm; đang mở thì để mục con tự tô.
+  const state = hasActive ? (open ? " has-active" : " active") : "";
 
   return (
-    <li
-      ref={ref}
-      className="srail-group"
-      onPointerEnter={(e) => {
-        if (e.pointerType !== "mouse") return;
-        hovering.current = true;
-        setOpen(true);
-      }}
-      onPointerLeave={(e) => {
-        if (e.pointerType !== "mouse") return;
-        hovering.current = false;
-        setOpen(false);
-      }}
-      onBlur={(e) => e.relatedTarget && !ref.current.contains(e.relatedTarget) && setOpen(false)}
-      onKeyDown={(e) => {
-        if (e.key !== "Escape" || !open) return;
-        setOpen(false);
-        ref.current.querySelector("button").focus();
-      }}
-    >
-      <button
-        type="button"
-        className={`srail-item${active ? " active" : ""}`}
-        aria-expanded={open}
-        aria-controls={menuId}
-        onClick={() => setOpen((o) => (hovering.current ? true : !o))}
-      >
+    <li className={`srail-group${open ? " is-open" : ""}`}>
+      <button type="button" className={`srail-item${state}`} aria-expanded={open} aria-controls={listId} onClick={onToggle}>
         <Icon className="srail-icon" aria-hidden="true" />
         <span className="srail-label">{t(group)}</span>
-        <PiCaretRight className="srail-caret" aria-hidden="true" />
+        <PiCaretDown className="srail-caret" aria-hidden="true" />
       </button>
-      {open && (
-        <ul id={menuId} className="srail-menu">
-          <li className="srail-menu-title" aria-hidden="true">
-            {t(group)}
-          </li>
-          {items.map((item) => {
-            const desc = item.desc ?? DESCS[item.to];
-            return (
-              <li key={item.to}>
-                <NavLink to={item.to} end={item.to === "/sinh-hoat"} className="srail-sub">
-                  <strong>{t(item.label)}</strong>
-                  {desc && <small>{t(desc)}</small>}
-                </NavLink>
-              </li>
-            );
-          })}
+      {/* inert khi thu lại: mục con ẩn không nhận Tab / trình đọc màn hình. */}
+      <div className="srail-acc" id={listId} inert={open ? undefined : ""}>
+        <ul className="srail-acc-list">
+          {items.map((item) => (
+            <li key={item.to}>
+              <NavLink
+                to={item.to}
+                end={item.to === "/sinh-hoat"}
+                className="srail-sub"
+                title={t(item.desc ?? DESCS[item.to] ?? item.label)}
+              >
+                <span className="srail-dot" aria-hidden="true" />
+                <span className="srail-label">{t(item.label)}</span>
+              </NavLink>
+            </li>
+          ))}
         </ul>
-      )}
+      </div>
     </li>
   );
 }
@@ -129,10 +93,18 @@ export default function SideRail() {
   const [theme, toggleTheme] = useTheme();
   const isEn = getLang() === "en";
   const { general, navItems, givingPage } = content;
+  const { pathname } = useLocation();
   const visibleNav = expandActivities(
     Array.isArray(navItems) && navItems.length > 0 ? navItems.filter((item) => item.visible !== false && item.to) : nav,
     activityList(),
   );
+  const groups = groupNav(visibleNav);
+  // Nhóm chứa trang đang xem mở sẵn; đổi sang trang thuộc nhóm khác thì nhóm đó mở.
+  const currentGroup = groups.find((g) => g.group && g.items.some((item) => isIn(pathname, item.to)))?.group ?? null;
+  const [openGroup, setOpenGroup] = useState(currentGroup);
+  useEffect(() => {
+    if (currentGroup) setOpenGroup(currentGroup);
+  }, [currentGroup]);
 
   return (
     <aside className="srail" aria-label={t("Điều hướng chính")}>
@@ -151,8 +123,18 @@ export default function SideRail() {
             <span className="srail-label">{t("Trang chủ")}</span>
           </NavLink>
         </li>
-        {groupNav(visibleNav).map(({ group, items }) => {
-          if (group) return <RailGroup key={group} group={group} items={items} />;
+        {groups.map(({ group, items }) => {
+          if (group) {
+            return (
+              <RailGroup
+                key={group}
+                group={group}
+                items={items}
+                open={openGroup === group}
+                onToggle={() => setOpenGroup((g) => (g === group ? null : group))}
+              />
+            );
+          }
           const [item] = items;
           const Icon = ICONS[item.to] ?? PiDotOutline;
           return (

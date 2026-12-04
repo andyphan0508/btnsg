@@ -55,24 +55,13 @@ export const shapeGroups = (rows, dim) =>
     .map((r) => ({ name: r.dimensions?.[dim] || '(không rõ)', views: r.count ?? 0, visits: r.sum?.visits ?? 0 }))
     .sort((a, b) => b.views - a.views);
 
-export async function handleAnalytics(request, env, cors, isApproved, json) {
-  if (!(await isApproved(request, env))) {
-    return json({ error: 'Cần đăng nhập dashboard bằng tài khoản ban nội dung.' }, 401, cors);
-  }
-  const days = Number(new URL(request.url).searchParams.get('days'));
-  if (!RANGES.has(days)) return json({ error: 'days phải là 7, 30 hoặc 90.' }, 400, cors);
-  if (!env.CF_API_TOKEN || !env.CF_ACCOUNT_ID) return json({ configured: false }, 200, cors);
-
-  // Cache theo khoảng ngày (không theo người gọi — số liệu như nhau cho mọi tài khoản được xem).
-  const cacheKey = new Request(`https://analytics.cache/${days}`);
-  const hit = await caches.default.match(cacheKey);
-  if (hit) return json(await hit.json(), 200, cors);
-
+/** Chạy mọi truy vấn và gom kết quả; dùng chung cho Worker và lệnh kiểm tra `node cf-check.mjs`. */
+export async function collectAnalytics(env, days, fetchImpl = fetch) {
   const filter = filterOf(rangeOf(days), env.CF_WA_SITE_TAG);
   const errors = {};
   const run = async (name, build) => {
     try {
-      const res = await fetch(GRAPHQL, {
+      const res = await fetchImpl(GRAPHQL, {
         method: 'POST',
         headers: { Authorization: `Bearer ${env.CF_API_TOKEN}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ query: build(env.CF_ACCOUNT_ID, filter) }),
@@ -98,7 +87,7 @@ export async function handleAnalytics(request, env, cors, isApproved, json) {
   const groupRows = rest.slice(0, Object.keys(GROUPS).length);
   const vitalRows = rest.slice(Object.keys(GROUPS).length);
 
-  const body = {
+  return {
     configured: true,
     days,
     totals: total ? { views: total[0]?.count ?? 0, visits: total[0]?.sum?.visits ?? 0 } : null,
@@ -112,6 +101,23 @@ export async function handleAnalytics(request, env, cors, isApproved, json) {
     ),
     errors,
   };
+}
+
+
+export async function handleAnalytics(request, env, cors, isApproved, json) {
+  if (!(await isApproved(request, env))) {
+    return json({ error: 'Cần đăng nhập dashboard bằng tài khoản ban nội dung.' }, 401, cors);
+  }
+  const days = Number(new URL(request.url).searchParams.get('days'));
+  if (!RANGES.has(days)) return json({ error: 'days phải là 7, 30 hoặc 90.' }, 400, cors);
+  if (!env.CF_API_TOKEN || !env.CF_ACCOUNT_ID) return json({ configured: false }, 200, cors);
+
+  // Cache theo khoảng ngày (không theo người gọi — số liệu như nhau cho mọi tài khoản được xem).
+  const cacheKey = new Request(`https://analytics.cache/${days}`);
+  const hit = await caches.default.match(cacheKey);
+  if (hit) return json(await hit.json(), 200, cors);
+
+  const body = await collectAnalytics(env, days);
   // Có lỗi thì không cache, để sửa cấu hình xong là thấy ngay.
   if (Object.keys(errors).length === 0) {
     await caches.default.put(cacheKey, new Response(JSON.stringify(body), { headers: { 'Cache-Control': `max-age=${CACHE_SECONDS}` } }));

@@ -1,10 +1,10 @@
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
 /**
- * Gọi Vercel Function của trang landing để đẩy thông báo.
- * VITE_PUSH_API_URL = "https://btnsg.vercel.app" (gốc site landing).
+ * Gọi API của trang landing. Dashboard nằm ở /admin cùng origin với landing nên mặc định là origin hiện tại;
+ * VITE_PUSH_API_URL chỉ cần khi chạy dashboard tách riêng (VD dev).
  */
-const PUSH_API_BASE: string = (import.meta.env.VITE_PUSH_API_URL as string | undefined) ?? '';
+const PUSH_API_BASE: string = (import.meta.env.VITE_PUSH_API_URL as string | undefined) || window.location.origin;
 
 export const isPushConfigured = Boolean(PUSH_API_BASE) && isSupabaseConfigured;
 

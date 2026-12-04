@@ -47,5 +47,5 @@ export const siteContentApi = isSupabaseConfigured ? supabaseSiteContentApi : re
 export const LANDING_URL = (
   (import.meta.env.VITE_LANDING_URL as string | undefined) ||
   (import.meta.env.VITE_PUSH_API_URL as string | undefined) ||
-  'https://btnsg.vercel.app'
+  window.location.origin
 ).replace(/\/$/, '');

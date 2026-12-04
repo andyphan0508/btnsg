@@ -68,7 +68,7 @@ function useSecondScreen(pin: string) {
     return () => scr.removeEventListener?.('change', onChange);
   }, []);
 
-  const url = `${window.location.origin}/do-kinh-thanh/phong/${pin}/man-chieu`;
+  const url = `${window.location.origin}${import.meta.env.BASE_URL}do-kinh-thanh/phong/${pin}/man-chieu`;
   const name = `quiz-display-${pin}`;
   const open = async () => {
     setHint('');

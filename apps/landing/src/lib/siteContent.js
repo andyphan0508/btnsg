@@ -101,7 +101,7 @@ const ADMIN_ORIGINS = (
   .split(",")
   .map((origin) => origin.trim().replace(/\/$/, ""))
   .filter(Boolean)
-  .concat(import.meta.env.DEV ? ["http://localhost:5174"] : []);
+  .concat(window.location.origin, import.meta.env.DEV ? ["http://localhost:5174"] : []);
 
 export const isPreview = new URLSearchParams(window.location.search).has("preview") && window.parent !== window;
 

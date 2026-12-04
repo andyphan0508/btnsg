@@ -20,8 +20,8 @@ export default async function handler(req: Req, res: Res) {
   if (req.method === 'OPTIONS') return res.status(204).end();
   if (req.method !== 'GET') return res.status(405).json({ error: 'Chỉ hỗ trợ GET' });
 
-  const url = process.env.VITE_SUPABASE_URL;
-  const key = process.env.VITE_SUPABASE_ANON_KEY;
+  const url = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
+  const key = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
   if (!url || !key) return res.status(503).json({ error: 'Máy chủ chưa cấu hình Supabase' });
 
   const date = typeof req.query.date === 'string' ? req.query.date : '';

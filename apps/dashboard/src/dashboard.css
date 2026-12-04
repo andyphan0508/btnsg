@@ -2887,7 +2887,6 @@ a.stx-stat:hover { background: var(--surface-2); }
 .subnav a.active { background: var(--surface); color: var(--brand-deep); box-shadow: var(--elev-2); }
 .topbar-admin { white-space: nowrap; }
 @media (max-width: 860px) { .topbar-admin { display: none; } }
-}
 
 /* ============================================================
    Khối nổi bằng bóng đổ, không viền (các thẻ còn lại trong app)

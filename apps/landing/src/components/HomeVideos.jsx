@@ -88,7 +88,7 @@ export default function HomeVideos() {
 
   const lead = sorted[0];
   const rest = sorted.slice(1);
-  const origin = typeof window !== "undefined" ? window.location.origin : "https://btnsg-landing.pages.dev";
+  const origin = typeof window !== "undefined" ? window.location.origin : "https://btnsaigon.io.vn";
   const leadPath = `/video/${lead.id}`;
 
   return (

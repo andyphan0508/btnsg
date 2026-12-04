@@ -53,7 +53,7 @@ export default function Videos() {
     });
   }, [videos, activeCategory, search]);
 
-  const origin = typeof window !== "undefined" ? window.location.origin : "https://btnsg-landing.pages.dev";
+  const origin = typeof window !== "undefined" ? window.location.origin : "https://btnsaigon.io.vn";
 
   return (
     <>

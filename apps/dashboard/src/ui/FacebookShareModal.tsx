@@ -5,7 +5,7 @@ import { LANDING_URL } from '../api/siteContentApi';
 import { useDialog } from './DialogProvider';
 import Modal from './Modal';
 
-export const PUBLIC_LANDING_URL = (LANDING_URL || 'https://btnsg-landing.pages.dev').replace(/\/$/, '');
+export const PUBLIC_LANDING_URL = (LANDING_URL || 'https://btnsaigon.io.vn').replace(/\/$/, '');
 const FANPAGE_URL = 'https://www.facebook.com/banthanhnienhttlsaigon';
 
 type FacebookShareModalProps = {

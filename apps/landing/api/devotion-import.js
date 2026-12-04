@@ -129,7 +129,7 @@ export default async function handler(req, res) {
   const headers = { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' };
 
   try {
-    const feed = await fetch(FEED_URL, { headers: { 'User-Agent': 'BTNSG-devotion-import (+https://btnsg.vercel.app)' } });
+    const feed = await fetch(FEED_URL, { headers: { 'User-Agent': 'BTNSG-devotion-import (+https://btnsaigon.io.vn)' } });
     if (!feed.ok) throw new Error(`httlvn.org trả về ${feed.status}`);
     const items = (await feed.text()).split('<item>').slice(1).map(parseItem).filter(Boolean);
     const today = todayVN();

@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react'
 // Đường dẫn tương đối (không qua '@btnsg/shared') để Vite bundle + biên dịch TS khi nạp config.
 import { SITE_SECTIONS } from '../../packages/shared/src/siteContent.ts'
 
-const SITE_URL = 'https://btnsg.vercel.app'
+const SITE_URL = 'https://btnsaigon.io.vn'
 
 /** Trang con → mục nội dung chứa pageTitle / pageLead của trang đó. */
 const ROUTE_SECTIONS = {

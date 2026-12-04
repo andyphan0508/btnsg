@@ -91,7 +91,7 @@ export default function Lightbox({ images = [], index, onClose, onNavigate }) {
   const image = images[index];
   const hasFile = Boolean(image) && !image.demo;
   const title = titleOf(image, index);
-  const origin = typeof window !== "undefined" ? window.location.origin : "https://btnsg-landing.pages.dev";
+  const origin = typeof window !== "undefined" ? window.location.origin : "https://btnsaigon.io.vn";
   const shareTarget = hasFile ? imageUrl(image, 1600) : `${origin}/thu-vien`;
   const many = images.length > 1;
 

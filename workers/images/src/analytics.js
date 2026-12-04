@@ -119,7 +119,7 @@ export async function handleAnalytics(request, env, cors, isApproved, json) {
 
   const body = await collectAnalytics(env, days);
   // Có lỗi thì không cache, để sửa cấu hình xong là thấy ngay.
-  if (Object.keys(errors).length === 0) {
+  if (Object.keys(body.errors).length === 0) {
     await caches.default.put(cacheKey, new Response(JSON.stringify(body), { headers: { 'Cache-Control': `max-age=${CACHE_SECONDS}` } }));
   }
   return json(body, 200, { ...cors, 'Cache-Control': 'no-store' });

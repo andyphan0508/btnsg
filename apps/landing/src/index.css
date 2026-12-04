@@ -6988,3 +6988,284 @@ html:not(.has-navigated) .page > * {
   .srail, .srail-label, .srail-caret, .srail-cta { transition: none; }
   .srail-menu { animation: none; }
 }
+
+/* ==========================================================================
+   Trang chủ — bỏ các "dấu hiệu AI", thêm chuyển động tiết chế (2026-12)
+   Mọi hiệu ứng chỉ dùng transform/opacity, chạy theo thanh cuộn bằng CSS (không JS),
+   tắt khi người xem chọn giảm chuyển động; trình duyệt chưa hỗ trợ thì nội dung hiện bình thường.
+   ========================================================================== */
+
+/* 1. Chữ nhấn trong tiêu đề: cùng họ chữ với tiêu đề, chỉ đổi màu (bỏ kiểu "sans + một chữ serif nghiêng").
+      inherit để đoạn tuyên ngôn (vốn là serif nghiêng) giữ nguyên. */
+:is(h1, h2, h3) em,
+.text-sun,
+.sec-head h2 em {
+  font-family: inherit;
+  font-style: inherit;
+  font-weight: inherit;
+  font-size: 1em;
+  letter-spacing: inherit;
+  padding-right: 0;
+}
+
+/* 2. Câu chuyện: 1 bài lớn + các bài gọn xếp dọc bên phải */
+.stories-editorial-grid {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  grid-auto-rows: auto;
+  gap: 1.25rem;
+}
+.stories-editorial-grid.is-1 { grid-template-columns: minmax(0, 1fr); max-width: 52rem; }
+.stories-editorial-grid > .story-card.is-lead { grid-row: span 2; }
+.stories-editorial-grid.is-1 > .story-card.is-lead { grid-row: auto; }
+.story-card {
+  border-color: transparent;
+  box-shadow: var(--lift);
+}
+.story-card { transition: translate 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out); }
+/* translate riêng (không phải transform) để không đụng hiệu ứng cuộn rise-in. */
+.story-card:hover { transform: none; translate: 0 -3px; border-color: transparent; box-shadow: var(--lift-hover); }
+.story-card.is-lead .story-card-media { aspect-ratio: 16 / 10; }
+.story-card.is-lead .story-card-title { font-size: clamp(1.3rem, 2vw, 1.6rem); line-height: 1.25; }
+
+/* bài gọn: ảnh vuông nhỏ bên trái, chữ bên phải */
+.story-card:not(.is-lead) {
+  display: grid;
+  grid-template-columns: minmax(8rem, 42%) minmax(0, 1fr);
+  align-items: center;
+}
+/* Ảnh bìa thường là ảnh có chữ (16:9) → giữ khung 16:10 lồng trong thẻ, không cắt cột hẹp. */
+.story-card:not(.is-lead) .story-card-media {
+  aspect-ratio: 16 / 10;
+  margin: 0.85rem 0 0.85rem 0.85rem;
+  border-radius: var(--r-md);
+}
+.story-card:not(.is-lead) .story-card-body { padding: 1rem 1.1rem; gap: 0.4rem; }
+.story-card:not(.is-lead) .story-card-excerpt { -webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+.story-card:not(.is-lead) .story-card-more { display: none; }
+.story-card:not(.is-lead) .story-card-meta { flex-wrap: wrap; row-gap: 0.25rem; }
+.story-card .story-chip { white-space: nowrap; }
+
+/* bài không có ảnh bìa: trích dẫn chữ trên nền ấm */
+.story-card-media.is-text {
+  display: grid;
+  background:
+    radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 60%),
+    color-mix(in srgb, var(--accent) 9%, var(--surface));
+  color: var(--text);
+  text-decoration: none;
+}
+.story-quote {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.9rem;
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+}
+.story-quote svg { width: 1.6rem; height: 1.6rem; color: var(--accent); flex: none; }
+.story-card:not(.is-lead) .story-quote { align-items: center; padding: 0.75rem; }
+.story-card:not(.is-lead) .story-quote svg { width: 1.9rem; height: 1.9rem; opacity: 0.85; }
+.story-quote-text {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.1rem, 1.7vw, 1.4rem);
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.story-card.is-lead:has(.story-card-media.is-text) .story-card-excerpt { display: none; }
+
+@media (max-width: 960px) {
+  .stories-editorial-grid { grid-template-columns: minmax(0, 1fr); }
+  .stories-editorial-grid > .story-card.is-lead { grid-row: auto; }
+}
+@media (max-width: 640px) {
+  .story-card:not(.is-lead) { grid-template-columns: 7.5rem minmax(0, 1fr); }
+  .story-card:not(.is-lead) .story-card-media { margin: 0.75rem 0 0.75rem 0.75rem; }
+  .story-card:not(.is-lead) .story-card-excerpt { display: none; }
+}
+
+/* 3. Mục vụ: danh sách chữ lớn + khung ảnh đổi theo dòng đang chọn */
+.ministry-index {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: start;
+}
+.ministry-index-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.ministry-index-list > li { border-bottom: 1px solid var(--line); }
+.ministry-row {
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  padding: clamp(1rem, 1.8vw, 1.35rem) 0.25rem;
+  color: var(--text);
+  text-decoration: none;
+  outline-offset: 2px;
+}
+.ministry-row-thumb { display: none; }
+.ministry-row-num { font-size: 0.8rem; font-weight: 600; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.ministry-row-text { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 0.2rem 0.75rem; }
+.ministry-row-title {
+  font-size: clamp(1.25rem, 2.1vw, 1.7rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  transition: color 0.25s var(--ease-out), transform 0.35s var(--ease-out);
+}
+.ministry-row-kind { font-size: 0.82rem; color: var(--text-3); white-space: nowrap; }
+.ministry-row-desc {
+  grid-column: 1 / -1;
+  color: var(--text-2);
+  font-size: 0.95rem;
+  line-height: 1.55;
+  max-width: 52ch;
+}
+.ministry-row-go {
+  align-self: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  color: var(--text-3);
+  transition: color 0.25s var(--ease-out), transform 0.35s var(--ease-out);
+}
+.ministry-row.is-active .ministry-row-title,
+.ministry-row:focus-visible .ministry-row-title { color: var(--accent); }
+.ministry-row.is-active .ministry-row-go { color: var(--accent); transform: translate(2px, -2px); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ministry-row.is-active .ministry-row-title { transform: translateX(0.35rem); }
+}
+
+.ministry-stage {
+  position: sticky;
+  top: clamp(1.5rem, 12vh, 7rem);
+  aspect-ratio: 4 / 5;
+  max-height: 78svh;
+  border-radius: var(--r-xl);
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: var(--lift);
+}
+.ministry-stage-img {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(1.06);
+  transition: opacity 0.5s var(--ease-out), transform 0.9s var(--ease-out);
+}
+.ministry-stage-img.is-on { opacity: 1; transform: none; }
+.ministry-stage-img :is(img, .media-tile) { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ministry-stage-cap {
+  position: absolute;
+  left: 1rem;
+  bottom: 1rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: var(--r-pill);
+  background: rgb(18 14 11 / 0.62);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+/* điện thoại / máy tính bảng: bỏ khung ảnh lớn, mỗi dòng có ảnh nhỏ */
+@media (max-width: 900px) {
+  .ministry-index { grid-template-columns: minmax(0, 1fr); }
+  .ministry-stage { display: none; }
+  .ministry-row { grid-template-columns: 4.75rem minmax(0, 1fr) auto; align-items: center; }
+  .ministry-row-num { display: none; }
+  .ministry-row-thumb {
+    display: block;
+    width: 4.75rem;
+    aspect-ratio: 1;
+    border-radius: var(--r-md);
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .ministry-row-thumb :is(img, .media-tile) { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ministry-row-text { grid-template-columns: minmax(0, 1fr); }
+  .ministry-row-desc {
+    font-size: 0.88rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+
+/* 4. Thư viện ảnh: bỏ viền, chú thích chỉ hiện khi rê chuột / focus bàn phím */
+.mosaic-tile { border-color: transparent; }
+.mosaic-tile-cap {
+  background: linear-gradient(transparent, rgb(18 14 11 / 0.8));
+  padding-top: 2rem;
+  opacity: 0;
+  transform: translateY(0.5rem);
+  transition: opacity 0.3s var(--ease-out), transform 0.3s var(--ease-out);
+}
+.mosaic-tile:hover .mosaic-tile-cap,
+.mosaic-tile:focus-visible .mosaic-tile-cap { opacity: 1; transform: none; }
+@media (hover: none) { .mosaic-tile-cap { display: none; } }
+
+/* 5. Video: phủ tối đậm hơn để tên video không lẫn vào chữ có sẵn trên ảnh bìa; nút play nhỏ ở góc */
+.hv-tile-info {
+  padding-top: 3.5rem;
+  background: linear-gradient(transparent, rgb(18 16 14 / 0.72) 38%, rgb(18 16 14 / 0.94));
+}
+.hv-tile:not(.is-big) .video-poster-play {
+  top: 0.75rem;
+  left: 0.75rem;
+  transform: none;
+  width: 34px;
+  height: 34px;
+  border-width: 1.5px;
+}
+.hv-tile:not(.is-big) .video-poster-play svg { width: 14px; height: 14px; }
+.hv-tile:not(.is-big):hover .video-poster-play { transform: scale(1.08); }
+
+/* 6. Chuyển động theo thanh cuộn */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* Hero (căn giữa): ảnh nhóm mở rộng ra đúng khổ khi bắt đầu cuộn, ảnh bên trong trôi chậm hơn (parallax). */
+    .hero-theme--centered .hero-photo-card {
+      overflow: hidden;
+      animation: hero-open linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 70vh;
+    }
+    .hero-theme--centered .hero-photo-card img,
+    .hero-theme--split .hero-photo-card img {
+      animation: hero-drift linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+
+    /* Khối nội dung hiện dần khi cuộn tới — ngắn (35% đầu lúc vào khung) để không bị dừng ở nửa chừng. */
+    .editorial-section .section-split-head,
+    .story-card,
+    .ministry-index-list > li,
+    .ministry-stage,
+    .hv-feat > *,
+    .hv-feat-side > *,
+    .mosaic-tile,
+    .final-invite-card {
+      animation: rise-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+    .story-card:nth-child(2), .hv-feat-side > :nth-child(2), .mosaic-tile:nth-child(3n + 2) { animation-range: entry 6% entry 41%; }
+    .story-card:nth-child(3), .hv-feat-side > :nth-child(4), .mosaic-tile:nth-child(3n) { animation-range: entry 12% entry 47%; }
+  }
+}
+@keyframes hero-open {
+  from { transform: scale(0.94); }
+  to { transform: none; }
+}
+@keyframes hero-drift {
+  from { transform: scale(1.12) translateY(-3%); }
+  to { transform: scale(1.12) translateY(3%); }
+}
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: none; }
+}

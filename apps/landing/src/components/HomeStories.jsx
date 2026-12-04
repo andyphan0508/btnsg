@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { PiArrowRight, PiCalendarBlank } from "react-icons/pi";
+import { PiArrowRight, PiCalendarBlank, PiQuotesFill } from "react-icons/pi";
 import { stripHtmlToText } from "@btnsg/shared";
 import { driveImage } from "../lib/gallery.js";
 import { CATEGORIES, fetchPosts, formatNewsDate, postKey, postPath, prefetchPost, readNewsCache } from "../lib/news.js";
@@ -51,32 +51,35 @@ export default function HomeStories() {
       </div>
 
       {loading ? (
-        <div className="stories-editorial-grid">
+        <div className="stories-editorial-grid is-3">
           {[0, 1, 2].map((i) => (
             <div key={i} className="story-card-skeleton skel-box" />
           ))}
         </div>
       ) : (
-        <div className="stories-editorial-grid">
+        // Bài đầu lớn, các bài sau gọn bên cạnh (1–3 bài đều khớp lưới).
+        <div className={`stories-editorial-grid is-${items.length}`}>
           {items.map((post, idx) => {
             const coverId = !post.demo ? post.cover || post.images?.[0]?.id : "";
             const dateLabel = formatNewsDate(post.date);
+            const lead = idx === 0;
             return (
-              <article key={post.id} className="story-card">
+              <article key={post.id} className={`story-card${lead ? " is-lead" : ""}`}>
                 <Link
                   to={postPath(post)}
-                  className="story-card-media"
+                  className={`story-card-media${coverId ? "" : " is-text"}`}
                   onMouseEnter={() => prefetchPost(postKey(post))}
+                  tabIndex={-1}
+                  aria-hidden="true"
                 >
                   {coverId ? (
-                    <img
-                      src={driveImage(coverId, idx === 0 ? 1000 : 760)}
-                      alt={post.title}
-                      loading="lazy"
-                      decoding="async"
-                    />
+                    <img src={driveImage(coverId, lead ? 1100 : 520)} alt="" loading="lazy" decoding="async" />
                   ) : (
-                    <div className="media-tile media-demo" style={{ "--h": post.hue ?? (20 + idx * 14) }} />
+                    // Bài không ảnh bìa (VD tĩnh nguyện tự đăng hằng ngày): trích dẫn chữ thay ảnh.
+                    <span className="story-quote">
+                      <PiQuotesFill aria-hidden="true" />
+                      {lead && <span className="story-quote-text">{excerptOf(post)}</span>}
+                    </span>
                   )}
                 </Link>
                 <div className="story-card-body">

@@ -9,7 +9,9 @@ import { content } from "../lib/siteContent.js";
 import { Rich } from "../lib/rich.jsx";
 
 import { t } from "../lib/i18n.js";
-const COUNT = 7;
+const COUNT = 9;
+// Lưới 4 cột, ảnh đầu chiếm 2x2: 5 hoặc 9 ảnh lấp kín khung, số khác để lại ô trống.
+const fit = (list) => list.slice(0, list.length >= 9 ? 9 : list.length >= 5 ? 5 : list.length);
 
 /**
  * Thư viện ảnh đời thường: bố cục mosaic biên tập, bấm vào từng ảnh để phóng to xem ngay kèm chia sẻ.
@@ -23,7 +25,7 @@ export default function MomentsRing() {
     let alive = true;
     loadImages()
       .then((all) => {
-        if (alive) setImages(pickImages(all, "home-mosaic", COUNT));
+        if (alive) setImages(fit(pickImages(all, "home-mosaic", COUNT)));
       })
       .catch(() => {})
       .finally(() => {

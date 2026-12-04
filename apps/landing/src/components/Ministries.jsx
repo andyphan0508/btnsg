@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { PiArrowRight } from "react-icons/pi";
+import { PiArrowRight, PiArrowUpRight } from "react-icons/pi";
 import MediaTile from "./MediaTile.jsx";
 import { normLink, extProps } from "../lib/links.js";
 import EmptyState from "./EmptyState.jsx";
-import { iconFor } from "../lib/icons.js";
 import { content } from "../lib/siteContent.js";
 import { Rich } from "../lib/rich.jsx";
 import { cardImages, loadImages } from "../lib/gallery.js";
@@ -13,11 +12,13 @@ import { t } from "../lib/i18n.js";
 const FALLBACK_HUES = [22, 34, 210, 14, 150, 268];
 
 /**
- * Các mảng mục vụ: lưới thẻ ảnh 3 cột rõ ràng, nhấn vào điều hướng tới trang đích tương ứng.
+ * Các mảng mục vụ: danh sách chữ lớn kiểu biên tập. Máy tính: ảnh bên phải đổi theo dòng đang rê/focus.
+ * Điện thoại (không có hover): mỗi dòng có ảnh nhỏ riêng.
  */
 export default function Ministries() {
   const { pathname } = useLocation();
   const [library, setLibrary] = useState([]);
+  const [active, setActive] = useState(0);
   const { home, ministries } = content;
   const images = cardImages(ministries, library, { seed: "muc-vu-luoi", fallback: true });
 
@@ -56,64 +57,59 @@ export default function Ministries() {
             description={t("Danh sách các mảng mục vụ của Ban Thanh Niên sẽ sớm được cập nhật tại đây.")}
           />
         ) : (
-          <div className="ministries-editorial-grid">
-            {ministries.map((m, i) => {
-              const Icon = iconFor(m.icon);
-              const { external: isExternal, href: target } = normLink(m.link || "/muc-vu");
-              const isSelfPage = !isExternal && pathname === target;
+          <div className="ministry-index">
+            <ol className="ministry-index-list">
+              {ministries.map((m, i) => {
+                const { external: isExternal, href: target } = normLink(m.link || "/muc-vu");
+                const isSelfPage = !isExternal && pathname === target;
+                const show = () => setActive(i);
+                const rowProps = { className: `ministry-row${i === active ? " is-active" : ""}`, onMouseEnter: show, onFocus: show };
 
-              const inner = (
-                <>
-                  <div className="ministry-photo-media">
-                    {images[i] ? (
-                      <MediaTile image={images[i]} width={900} sizes="(max-width: 900px) 92vw, 33vw" />
+                const inner = (
+                  <>
+                    <span className="ministry-row-thumb" aria-hidden="true">
+                      {images[i] ? (
+                        <MediaTile image={images[i]} width={320} sizes="96px" />
+                      ) : (
+                        <span className="media-tile media-demo" style={{ "--h": FALLBACK_HUES[i % FALLBACK_HUES.length] }} />
+                      )}
+                    </span>
+                    <span className="ministry-row-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                    <span className="ministry-row-text">
+                      <span className="ministry-row-title">{m.title}</span>
+                      {m.kind && <span className="ministry-row-kind">{m.kind}</span>}
+                      {m.desc && <span className="ministry-row-desc">{m.desc}</span>}
+                    </span>
+                    {!isSelfPage && <PiArrowUpRight className="ministry-row-go" aria-hidden="true" />}
+                  </>
+                );
+
+                return (
+                  <li key={i}>
+                    {isSelfPage ? (
+                      <div {...rowProps} tabIndex={0}>{inner}</div>
+                    ) : isExternal ? (
+                      <a href={target} {...extProps(target)} {...rowProps}>{inner}</a>
                     ) : (
-                      <div
-                        className="media-tile media-demo"
-                        style={{ "--h": FALLBACK_HUES[i % FALLBACK_HUES.length] }}
-                      />
+                      <Link to={target} {...rowProps}>{inner}</Link>
                     )}
-                    <span className="ministry-photo-badge">{m.kind}</span>
-                  </div>
-                  <div className="ministry-photo-body">
-                    <div className="ministry-photo-head">
-                      <span className="ministry-photo-icon" aria-hidden="true">
-                        <Icon size={18} />
-                      </span>
-                      <h3>{m.title}</h3>
-                    </div>
-                    <p>{m.desc}</p>
-                  </div>
-                </>
-              );
-
-              if (isSelfPage) {
-                return (
-                  <article key={i} className="ministry-photo-card">
-                    {inner}
-                  </article>
+                  </li>
                 );
-              }
+              })}
+            </ol>
 
-              if (isExternal) {
-                return (
-                  <a
-                    key={i}
-                    href={target}
-                    {...extProps(target)}
-                    className="ministry-photo-card is-link"
-                  >
-                    {inner}
-                  </a>
-                );
-              }
-
-              return (
-                <Link key={i} to={target} className="ministry-photo-card is-link">
-                  {inner}
-                </Link>
-              );
-            })}
+            <div className="ministry-stage" aria-hidden="true">
+              {ministries.map((m, i) => (
+                <div key={i} className={`ministry-stage-img${i === active ? " is-on" : ""}`}>
+                  {images[i] ? (
+                    <MediaTile image={images[i]} width={1000} sizes="(max-width: 900px) 0px, 40vw" />
+                  ) : (
+                    <span className="media-tile media-demo" style={{ "--h": FALLBACK_HUES[i % FALLBACK_HUES.length] }} />
+                  )}
+                </div>
+              ))}
+              <span className="ministry-stage-cap">{ministries[active]?.kind || ministries[active]?.title}</span>
+            </div>
           </div>
         )}
       </div>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { FiChevronDown } from 'react-icons/fi';
+import { FiChevronDown, FiLogOut, FiSliders } from 'react-icons/fi';
+import { PROFILE_ROLE_LABELS } from '@btnsg/shared';
 import logoImg from '../../assets/logobtnsg.jpg';
 import { useAuth } from '../../auth/AuthContext';
 import type { NavCounts } from '../index';
@@ -24,7 +25,7 @@ const Count = ({ n, label }: { n: number; label: string }) =>
 
 const Sidebar = ({ counts }: { counts: NavCounts }) => {
   const { pathname, search } = useLocation();
-  const { profile } = useAuth();
+  const { profile, isDemo, signOut } = useAuth();
   const role = profile?.role;
   const advancedQuery = search.includes('nang-cao');
   const groups = navGroups(role);
@@ -53,7 +54,9 @@ const Sidebar = ({ counts }: { counts: NavCounts }) => {
       className={`sidebar-link${active(item) ? ' active' : ''}`}
       aria-current={active(item) ? 'page' : undefined}
     >
-      <item.icon />
+      <span className="sidebar-tile" aria-hidden>
+        <item.icon />
+      </span>
       <span>{item.label}</span>
       <Count n={badgeOf(item)} label={item.badge === 'pending' ? 'bài chờ duyệt' : 'tin nhắn chưa đọc'} />
     </Link>
@@ -101,15 +104,37 @@ const Sidebar = ({ counts }: { counts: NavCounts }) => {
           );
         })}
       </nav>
-      {canUse(role, 'site') && (
-        <Link
-          to={ADVANCED_WEBSITE_PATH}
-          className={`sidebar-foot${inAdvanced ? ' active' : ''}`}
-          title="Mọi phần chữ và ảnh của website, kể cả menu và thứ tự các khối"
-        >
-          Toàn bộ nội dung web (nâng cao)
-        </Link>
-      )}
+      <div className="sidebar-foot">
+        {canUse(role, 'site') && (
+          <Link
+            to={ADVANCED_WEBSITE_PATH}
+            className={`sidebar-link${inAdvanced ? ' active' : ''}`}
+            aria-current={inAdvanced ? 'page' : undefined}
+            title="Mọi phần chữ và ảnh của website, kể cả menu và thứ tự các khối"
+          >
+            <span className="sidebar-tile" aria-hidden>
+              <FiSliders />
+            </span>
+            <span>Toàn bộ nội dung web</span>
+          </Link>
+        )}
+        {profile && (
+          <div className="sidebar-user">
+            <span className="sidebar-avatar" aria-hidden>
+              {(profile.fullName.trim()[0] ?? '?').toUpperCase()}
+            </span>
+            <span className="sidebar-user-text">
+              <span className="sidebar-user-name">{profile.fullName}</span>
+              <span className="sidebar-user-role">{isDemo ? 'Demo' : PROFILE_ROLE_LABELS[profile.role]}</span>
+            </span>
+            {!isDemo && (
+              <button type="button" className="btn btn-ghost btn-icon" onClick={() => signOut()} title="Đăng xuất" aria-label="Đăng xuất">
+                <FiLogOut />
+              </button>
+            )}
+          </div>
+        )}
+      </div>
     </aside>
   );
 };

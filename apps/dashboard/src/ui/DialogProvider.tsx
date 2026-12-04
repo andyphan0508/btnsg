@@ -22,6 +22,7 @@ type PromptOptions = {
 
 type ToastTone = 'ok' | 'error' | 'info';
 type ToastItem = { id: number; message: string; tone: ToastTone };
+const TONE_TITLE: Record<ToastTone, string> = { ok: 'Thành công', error: 'Có lỗi', info: 'Lưu ý' };
 
 type DialogContextValue = {
   confirm: (options: ConfirmOptions) => Promise<boolean>;
@@ -60,9 +61,10 @@ export const DialogProvider = ({ children }: { children: ReactNode }) => {
   const notify = useCallback((message: string, tone: ToastTone = 'ok') => {
     const id = ++toastIdRef.current;
     setToasts((prev) => [...prev, { id, message, tone }]);
+    // Lỗi ở lâu hơn để kịp đọc; thông báo thường tự tắt sau 4 giây.
     setTimeout(() => {
       setToasts((prev) => prev.filter((item) => item.id !== id));
-    }, 3500);
+    }, tone === 'error' ? 8000 : 4000);
   }, []);
 
   const closeConfirm = (result: boolean) => {
@@ -138,24 +140,28 @@ export const DialogProvider = ({ children }: { children: ReactNode }) => {
         </form>
       </Modal>
 
-      {toasts.length > 0 && (
-        <div className="toast-stack" role="region" aria-label="Thông báo">
-          {toasts.map((t) => (
-            <div key={t.id} className={`toast toast--${t.tone}`}>
+      {/* Vùng thông báo luôn có mặt để trình đọc màn hình bắt được thông báo mới (aria-live). */}
+      <div className="toast-stack" role="region" aria-label="Thông báo" aria-live="polite">
+        {toasts.map((t) => (
+          <div key={t.id} className={`toast toast--${t.tone}`} role={t.tone === 'error' ? 'alert' : 'status'}>
+            <span className="toast-icon" aria-hidden>
               {t.tone === 'error' ? <FiAlertCircle /> : t.tone === 'info' ? <FiInfo /> : <FiCheckCircle />}
-              <span style={{ flex: 1 }}>{t.message}</span>
-              <button
-                type="button"
-                className="toast-close"
-                aria-label="Đóng thông báo"
-                onClick={() => setToasts((prev) => prev.filter((item) => item.id !== t.id))}
-              >
-                <FiX />
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
+            </span>
+            <span className="toast-body">
+              <span className="toast-title">{TONE_TITLE[t.tone]}</span>
+              <span className="toast-msg">{t.message}</span>
+            </span>
+            <button
+              type="button"
+              className="toast-close"
+              aria-label="Đóng thông báo"
+              onClick={() => setToasts((prev) => prev.filter((item) => item.id !== t.id))}
+            >
+              <FiX />
+            </button>
+          </div>
+        ))}
+      </div>
     </DialogContext.Provider>
   );
 };

@@ -1,40 +1,39 @@
 import { useLocation } from 'react-router-dom';
+import { FiChevronRight } from 'react-icons/fi';
 import { PROFILE_ROLE_LABELS } from '@btnsg/shared';
 import { useAuth } from '../../auth/AuthContext';
-import { pageTitle } from '../nav';
+import { pageGroup, pageTitle } from '../nav';
 
-const formatTodayLabel = (): string => {
-  return new Intl.DateTimeFormat('vi-VN', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  }).format(new Date());
-};
+const todayLabel = () =>
+  new Intl.DateTimeFormat('vi-VN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
 
 const Topbar = () => {
-  const location = useLocation();
-  const { profile, isDemo, signOut } = useAuth();
-  const title = pageTitle(location.pathname, location.search.includes('nang-cao'));
+  const { pathname, search } = useLocation();
+  const { profile, isDemo } = useAuth();
+  const advanced = search.includes('nang-cao');
+  const title = pageTitle(pathname, advanced);
+  const group = advanced ? '' : pageGroup(pathname);
 
   return (
     <header className="topbar">
-      <div className="topbar-title">{title}</div>
-      <div style={styles.right}>
-        <div className="topbar-date">{formatTodayLabel()}</div>
+      <div className="topbar-heading">
+        {group && (
+          <div className="topbar-crumb">
+            {group}
+            <FiChevronRight aria-hidden />
+          </div>
+        )}
+        <h1 className="topbar-title">{title}</h1>
+      </div>
+      <div className="topbar-right">
+        <div className="topbar-date">{todayLabel()}</div>
+        {/* Máy tính: thẻ người dùng nằm cuối sidebar; điện thoại: hiện gọn ở đây (đăng xuất trong nút "Thêm"). */}
         {profile && (
-          <div style={styles.user}>
-            <div style={styles.userInfo}>
-              <span style={styles.userName}>{profile.fullName}</span>
-              <span className={`badge ${profile.role === 'admin' || profile.role === 'bdh' ? 'badge-brand' : 'badge-blue'}`}>
-                {isDemo ? 'Demo' : PROFILE_ROLE_LABELS[profile.role]}
-              </span>
-            </div>
-            {!isDemo && (
-              <button className="btn btn-ghost btn-sm" onClick={() => signOut()} title="Đăng xuất">
-                Đăng xuất
-              </button>
-            )}
+          <div className="topbar-user">
+            <span className="topbar-user-name">{profile.fullName}</span>
+            <span className={`badge ${profile.role === 'admin' || profile.role === 'bdh' ? 'badge-brand' : 'badge-blue'}`}>
+              {isDemo ? 'Demo' : PROFILE_ROLE_LABELS[profile.role]}
+            </span>
           </div>
         )}
       </div>
@@ -43,10 +42,3 @@ const Topbar = () => {
 };
 
 export default Topbar;
-
-const styles = {
-  right: { display: 'flex', alignItems: 'center', gap: 16 },
-  user: { display: 'flex', alignItems: 'center', gap: 10 },
-  userInfo: { display: 'flex', alignItems: 'center', gap: 8 },
-  userName: { fontSize: '0.85rem', fontWeight: 700, color: 'var(--ink)' },
-};

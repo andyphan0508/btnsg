@@ -75,8 +75,17 @@ const AccountsScreen = () => {
       setError(null);
       await profileApi.update(profile.id, patch);
       await fetchProfiles();
+      notify(
+        patch.role
+          ? `${profile.fullName}: đổi vai trò thành ${PROFILE_ROLE_LABELS[patch.role]}.`
+          : patch.approved
+            ? `Đã duyệt ${profile.fullName}.`
+            : `Đã thu hồi quyền của ${profile.fullName}.`,
+      );
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      const text = err instanceof Error ? err.message : String(err);
+      setError(text);
+      notify(text, 'error');
     } finally {
       setBusyId(null);
     }

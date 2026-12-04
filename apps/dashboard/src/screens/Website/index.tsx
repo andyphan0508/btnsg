@@ -28,7 +28,7 @@ const sameValue = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringi
 
 const WebsiteScreen = () => {
   // 1. State declarations
-  const { confirm } = useDialog();
+  const { confirm, notify } = useDialog();
   const { profile } = useAuth();
   const [savedContent, setSavedContent] = useState<SiteContent | null>(null);
   const [draftContent, setDraftContent] = useState<SiteContent | null>(null);
@@ -90,10 +90,14 @@ const WebsiteScreen = () => {
       await siteContentApi.save(changes, profile?.fullName ?? '');
       setSavedContent((prev) => ({ ...prev, ...changes }));
       setDraftContent((prev) => ({ ...prev, ...changes }));
-      setSavedNotice(`Đã lưu ${dirtyKeys.size} mục — trang công khai cập nhật sau tối đa 1 phút.`);
+      const text = `Đã lưu ${dirtyKeys.size} mục — trang công khai cập nhật sau tối đa 1 phút.`;
+      setSavedNotice(text);
+      notify(text);
       return true;
     } catch (error) {
-      setSaveError(error instanceof Error ? error.message : String(error));
+      const text = error instanceof Error ? error.message : String(error);
+      setSaveError(text);
+      notify(`Chưa lưu được: ${text}`, 'error');
       return false;
     } finally {
       setIsSaving(false);

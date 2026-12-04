@@ -28,7 +28,7 @@ const friendlyError = (error: unknown) => {
 
 /** Trang làm việc: /chuong-trinh/moi (tạo mới, ?copy=<id> để chép tuần trước) và /chuong-trinh/:id (sửa). */
 const ProgramEditorScreen = () => {
-  const { confirm } = useDialog();
+  const { confirm, notify } = useDialog();
   // 1. State declarations
   const { id } = useParams();
   const [searchParams] = useSearchParams();
@@ -91,11 +91,14 @@ const ProgramEditorScreen = () => {
       setSavedProgram(saved);
       setDraft({ date: saved.date, title: saved.title, items: saved.items, published: saved.published });
       setIsDirty(false);
-      setMessage({ ok: true, text: published ? 'Đã lưu & công bố — OpenPresenter tải được ngay.' : 'Đã lưu bản nháp.' });
+      const text = published ? 'Đã lưu & công bố — OpenPresenter tải được ngay.' : 'Đã lưu bản nháp.';
+      setMessage({ ok: true, text });
+      notify(text);
       if (isNew) navigate(`/chuong-trinh/${saved.id}`, { replace: true });
       return true;
     } catch (error) {
       setMessage({ ok: false, text: friendlyError(error) });
+      notify(friendlyError(error), 'error');
       return false;
     } finally {
       setIsSaving(false);
@@ -113,9 +116,11 @@ const ProgramEditorScreen = () => {
     if (!confirmed) return;
     try {
       await programApi.remove(id);
+      notify('Đã xóa chương trình.');
       navigate('/chuong-trinh');
     } catch (error) {
       setMessage({ ok: false, text: friendlyError(error) });
+      notify(friendlyError(error), 'error');
     }
   };
 

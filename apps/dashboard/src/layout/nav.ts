@@ -203,6 +203,12 @@ export const findNavItem = (pathname: string) =>
     // Khớp dài nhất thắng: /do-kinh-thanh/ket-qua là "Kết quả", không phải "Bộ đề".
     .sort((a, b) => b.to.length - a.to.length)[0];
 
+/** Tên nhóm menu chứa trang (hiện phía trên tiêu đề Topbar để biết đang ở đâu); '' nếu không thuộc nhóm. */
+export const pageGroup = (pathname: string): string => {
+  const item = findNavItem(pathname);
+  return (item && [...INTERNAL_GROUPS, ...WEB_GROUPS, ADMIN_GROUP].find((g) => g.items.includes(item))?.title) || '';
+};
+
 const ADVANCED_TITLE = 'Toàn bộ nội dung web';
 
 /**

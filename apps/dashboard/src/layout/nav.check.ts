@@ -1,7 +1,7 @@
 // Chạy: cd apps/dashboard && npx tsx src/layout/nav.check.ts
 import assert from 'node:assert/strict';
 import { PROFILE_ROLES } from '@btnsg/shared';
-import { canOpen, findNavItem, homeFor, isNavActive, mobileTabs, navGroups, pageTitle } from './nav';
+import { canOpen, findNavItem, homeFor, isNavActive, mobileTabs, navGroups, pageGroup, pageTitle } from './nav';
 
 const item = (to: string) => navGroups('admin').flatMap((g) => g.items).find((i) => i.to === to)!;
 const labels = (role: Parameters<typeof navGroups>[0]) => navGroups(role).flatMap((g) => g.items.map((i) => i.to));
@@ -52,4 +52,7 @@ assert.ok(!canOpen('linhvu', '/do-kinh-thanh/phong/123456'));
 assert.ok(!canOpen('linhvu', '/tai-khoan'));
 assert.ok(canOpen('linhvu', '/website/theme'));
 assert.ok(canOpen('bdh', '/chuong-trinh/abc'));
+// Breadcrumb Topbar: mỗi mục có tiêu đề nhóm thì trả đúng nhóm đó.
+for (const g of navGroups('admin')) for (const i of g.items) assert.equal(pageGroup(i.to), g.title, i.to);
+assert.equal(pageGroup('/website'), '');
 console.log('nav.check: OK');

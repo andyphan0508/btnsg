@@ -3,7 +3,7 @@
 
 import { supabase } from '../lib/supabase';
 import { IMAGES_URL } from '../lib/images';
-import type { QuestionType, QuizRound } from '../lib/quizModel';
+import type { QuestionType, QuizRound, QuizTheme } from '../lib/quizModel';
 
 export * from '../lib/quizModel';
 
@@ -13,6 +13,8 @@ export type QuizSet = {
   description: string;
   rounds: QuizRound[];
   updatedAt: string;
+  /** Nhạc & giao diện riêng của bộ đề; null = dùng mặc định (quiz_settings). */
+  theme: QuizTheme | null;
 };
 export type QuizGame = {
   id: string;
@@ -52,9 +54,11 @@ const client = () => {
 const explain = (message: string) =>
   /quiz_(sets|games)/.test(message) && /does not exist|schema cache/.test(message)
     ? 'Chưa có bảng Đố Kinh Thánh — cần chạy migration 0015_quiz.sql trong Supabase SQL Editor.'
+    : /quiz_settings|theme/.test(message) && /does not exist|schema cache|column/.test(message)
+    ? 'Chưa có chỗ lưu Nhạc & giao diện — cần chạy migration 0016_roles.sql trong Supabase SQL Editor.'
     : message;
 
-type SetRow = { id: string; title: string; description: string; rounds: QuizRound[] | null; updated_at: string };
+type SetRow = { id: string; title: string; description: string; rounds: QuizRound[] | null; updated_at: string; theme?: QuizTheme | null };
 
 const fromSetRow = (row: SetRow): QuizSet => ({
   id: row.id,
@@ -62,6 +66,7 @@ const fromSetRow = (row: SetRow): QuizSet => ({
   description: row.description ?? '',
   rounds: Array.isArray(row.rounds) ? row.rounds : [],
   updatedAt: row.updated_at,
+  theme: row.theme ?? null,
 });
 
 export const quizApi = {
@@ -71,7 +76,7 @@ export const quizApi = {
     return (data as SetRow[]).map(fromSetRow);
   },
 
-  saveSet: async (set: Omit<QuizSet, 'id' | 'updatedAt'> & { id?: string }): Promise<QuizSet> => {
+  saveSet: async (set: Omit<QuizSet, 'id' | 'updatedAt' | 'theme'> & { id?: string }): Promise<QuizSet> => {
     const values = { title: set.title.trim(), description: set.description.trim(), rounds: set.rounds, updated_at: new Date().toISOString() };
     const query = set.id
       ? client().from('quiz_sets').update(values).eq('id', set.id)
@@ -83,6 +88,26 @@ export const quizApi = {
 
   deleteSet: async (id: string): Promise<void> => {
     const { error } = await client().from('quiz_sets').delete().eq('id', id);
+    if (error) throw new Error(explain(error.message));
+  },
+
+  /** Nhạc & giao diện mặc định (1 dòng id = 1). Chưa chạy migration 0016 → {}. */
+  getSettings: async (): Promise<QuizTheme> => {
+    const { data, error } = await client().from('quiz_settings').select('data').eq('id', 1).maybeSingle();
+    if (error) throw new Error(explain(error.message));
+    return (data?.data as QuizTheme | undefined) ?? {};
+  },
+
+  saveSettings: async (theme: QuizTheme): Promise<void> => {
+    const { error } = await client()
+      .from('quiz_settings')
+      .upsert({ id: 1, data: theme, updated_at: new Date().toISOString() });
+    if (error) throw new Error(explain(error.message));
+  },
+
+  /** Giao diện riêng cho 1 bộ đề; null = quay về mặc định. */
+  saveSetTheme: async (id: string, theme: QuizTheme | null): Promise<void> => {
+    const { error } = await client().from('quiz_sets').update({ theme }).eq('id', id);
     if (error) throw new Error(explain(error.message));
   },
 
@@ -125,10 +150,12 @@ export const quizApi = {
     const { data } = await client().auth.getSession();
     const token = data.session?.access_token;
     if (!token) throw new Error('Phiên đăng nhập đã hết — hãy đăng nhập lại.');
+    // Bộ đề có giao diện riêng thì dùng, không thì lấy mặc định; đọc lỗi (chưa chạy 0016) → giao diện gốc.
+    const theme = set.theme ?? (await quizApi.getSettings().catch(() => null));
     const response = await fetch(`${QUIZ_URL}/quiz/rooms`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title: set.title, setId: set.id, rounds: set.rounds }),
+      body: JSON.stringify({ title: set.title, setId: set.id, rounds: set.rounds, theme }),
     });
     const payload = (await response.json().catch(() => null)) as { pin?: string; hostKey?: string; error?: string } | null;
     if (!response.ok || !payload?.pin || !payload.hostKey) throw new Error(payload?.error || `Không mở được phòng (HTTP ${response.status}).`);

@@ -7,9 +7,9 @@ import { useDialog } from '../../../ui/DialogProvider';
 
 // Bảng có thể chứa link ảnh/audio. Đọc nguyên dòng rồi tìm key bằng regex nên cột nào cũng được tính.
 // Không gom được bảng nào → dừng, KHÔNG đoán (thiếu dữ liệu = xoá nhầm ảnh đang dùng).
-const TABLES = ['site_content', 'posts', 'moments', 'notes', 'programs', 'quiz_sets'];
+const TABLES = ['site_content', 'posts', 'moments', 'notes', 'programs', 'quiz_sets', 'quiz_settings'];
 // Bảng có thể chưa tạo (migration chưa chạy) → chưa có dòng nào dùng ảnh, bỏ qua được.
-const OPTIONAL_TABLES = new Set(['quiz_sets']);
+const OPTIONAL_TABLES = new Set(['quiz_sets', 'quiz_settings']);
 const PAGE = 1000;
 
 async function collectReferencedKeys(): Promise<Set<string>> {

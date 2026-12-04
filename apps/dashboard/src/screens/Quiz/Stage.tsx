@@ -5,6 +5,7 @@ import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from '
 import qrcode from 'qrcode-generator';
 import { FiAward, FiCheck, FiSmartphone } from 'react-icons/fi';
 import { imageUrl } from '../../lib/images';
+import { resultsOf, type QuizTheme } from '../../api/quizApi';
 import { PUBLIC_LANDING_URL } from '../../ui/FacebookShareModal';
 import { fmtPin, fmtTime, useCountdown, type RoomQ, type RoomState, type TopRow } from './useRoom';
 
@@ -16,6 +17,7 @@ export type StageView = Pick<RoomState, 'phase' | 'title' | 'total' | 'q' | 'rec
   top: TopRow[];
   names: string[];
   answered: number;
+  theme?: QuizTheme;
 };
 
 export function stageView(s: RoomState): StageView {
@@ -32,6 +34,7 @@ export function stageView(s: RoomState): StageView {
     top: s.phase === 'round' || podium ? s.top ?? [] : [],
     names: s.names ?? (roster ?? []).filter((p) => p.status !== 'left').map((p) => p.name), // names theo thứ tự vào phòng
     answered: s.answered ?? 0,
+    theme: s.theme,
   };
 }
 
@@ -50,10 +53,15 @@ export default function Stage({ view, pin }: { view: StageView; pin: string }) {
     return () => ro.disconnect();
   }, []);
 
-  const { phase, q } = view;
+  const { phase, q, theme } = view;
+  const look = {
+    transform: `translate(-50%, -50%) scale(${k})`,
+    ...(theme?.accent && { '--qs-accent': theme.accent }),
+    ...(theme?.background && { '--qs-bg': `url("${imageUrl(theme.background)}")`, '--qs-dim': theme.dim ?? 0.55 }),
+  } as CSSProperties;
   return (
     <div className="qs" ref={boxRef}>
-      <div className={`qs-canvas is-${phase}`} style={{ transform: `translate(-50%, -50%) scale(${k})` }}>
+      <div className={`qs-canvas is-${phase}${theme?.background ? ' has-bg' : ''}`} style={look}>
         {phase === 'lobby' && <Lobby view={view} pin={pin} />}
         {q && (phase === 'question' || phase === 'reveal') && <QuestionStage view={view} q={q} pin={pin} />}
         {phase === 'round' && <RoundBoard view={view} />}
@@ -283,35 +291,40 @@ function Summing({ title }: { title: string }) {
 
 function Podium({ view }: { view: StageView }) {
   const top = view.top;
+  const opts = resultsOf(view.theme);
+  const meta = (p: TopRow) =>
+    [
+      `${p.correct}/${view.total} câu đúng`,
+      opts.showTime && fmtTime(p.time),
+      opts.showScore && `${p.score.toLocaleString('vi-VN')} điểm`,
+    ]
+      .filter(Boolean)
+      .join(' · ');
   // Thứ tự đứng 2 · 1 · 3 như bục trao giải; hiện dần hạng 3 → 2 → 1.
   const order = [1, 0, 2].filter((i) => top[i]);
   const delay = [2.6, 1.4, 0.3];
   return (
     <div className="qs-final">
-      <h1>Kết quả chung cuộc</h1>
+      <h1>{opts.title}</h1>
       <div className="qs-podium">
         {order.map((i) => (
           <div key={i} className={`qs-place qs-place-${i + 1}`} style={{ '--d': `${delay[i]}s` } as CSSProperties}>
             <div className="qs-pod-info">
               <span className="qs-pod-name">{top[i].name}</span>
-              <span className="qs-pod-meta">
-                {top[i].correct}/{view.total} câu đúng · {fmtTime(top[i].time)}
-              </span>
+              <span className="qs-pod-meta">{meta(top[i])}</span>
             </div>
             <div className="qs-pod-block">{i === 0 ? <FiAward /> : i + 1}</div>
           </div>
         ))}
         {top.length === 0 && <p className="qs-wait">Chưa có ai trong bảng xếp hạng.</p>}
       </div>
-      {top.length > 3 && (
+      {top.length > 3 && opts.listCount > 3 && (
         <ol className="qs-rest">
-          {top.slice(3, 8).map((p, i) => (
+          {top.slice(3, opts.listCount).map((p, i) => (
             <li key={`${p.name}-${i}`}>
               <span className="qs-rank-n">{i + 4}</span>
               <span className="qs-rank-name">{p.name}</span>
-              <small>
-                {p.correct}/{view.total} câu · {fmtTime(p.time)}
-              </small>
+              <small>{meta(p)}</small>
             </li>
           ))}
         </ol>

@@ -84,3 +84,29 @@ export const expandQuestion = (q: QuizQuestion): QuizQuestion => {
     pairs: q.pairs?.length ? q.pairs : blank.pairs,
   };
 };
+
+/* ---------- Nhạc & giao diện màn chiếu (quiz_settings mặc định / quiz_sets.theme riêng từng bộ) ---------- */
+/** Key kho: nhạc audio/<uuid>.mp3…, ảnh nền site/<uuid>.webp. Máy chủ phòng kiểm lại trước khi dùng. */
+export type QuizMusic = { lobby?: string; question?: string; podium?: string; volume?: number };
+export type QuizResultsOpts = { title?: string; showTime?: boolean; showScore?: boolean; listCount?: number };
+export type QuizTheme = {
+  accent?: string;
+  background?: string;
+  /** Độ tối phủ lên ảnh nền 0..0.9 — chữ trắng vẫn đọc rõ. */
+  dim?: number;
+  music?: QuizMusic;
+  results?: QuizResultsOpts;
+};
+export const DEFAULT_ACCENT = '#f5c77a';
+export const MUSIC_SLOTS = [
+  { key: 'lobby', label: 'Phòng chờ', hint: 'Lúc mọi người quét mã vào phòng' },
+  { key: 'question', label: 'Trong lúc chơi', hint: 'Câu hỏi, công bố đáp án, bảng điểm vòng' },
+  { key: 'podium', label: 'Bục vinh quang', hint: 'Khi công bố top 3' },
+] as const;
+/** Tuỳ chọn kết quả đã điền mặc định. */
+export const resultsOf = (theme?: QuizTheme | null) => ({
+  title: theme?.results?.title?.trim() || 'Kết quả chung cuộc',
+  showTime: theme?.results?.showTime !== false,
+  showScore: Boolean(theme?.results?.showScore),
+  listCount: Math.min(10, Math.max(3, theme?.results?.listCount ?? 8)),
+});

@@ -36,6 +36,39 @@ const cleanText = (v, max) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(
 
 const TYPES = new Set(['choice', 'text', 'ref', 'blanks', 'match']);
 const IMAGE_RE = /^site\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(webp|jpg)$/;
+const AUDIO_RE = /^audio\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(mp3|m4a|ogg|opus)$/;
+const clampNum = (v, min, max, fallback) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
+};
+
+/**
+ * Nhạc & giao diện màn chiếu từ dashboard → chỉ giữ giá trị hợp lệ (màu #rrggbb, key kho ảnh/nhạc đúng mẫu).
+ * Không có gì dùng được → null (màn chiếu giao diện gốc).
+ */
+export function sanitizeTheme(t) {
+  if (!t || typeof t !== 'object') return null;
+  const out = {};
+  if (typeof t.accent === 'string' && /^#[0-9a-f]{6}$/i.test(t.accent)) out.accent = t.accent.toLowerCase();
+  if (typeof t.background === 'string' && IMAGE_RE.test(t.background)) {
+    out.background = t.background;
+    out.dim = clampNum(t.dim, 0, 0.9, 0.55);
+  }
+  const music = {};
+  for (const k of ['lobby', 'question', 'podium']) if (typeof t.music?.[k] === 'string' && AUDIO_RE.test(t.music[k])) music[k] = t.music[k];
+  if (Object.keys(music).length) out.music = { ...music, volume: clampNum(t.music.volume, 0, 1, 0.6) };
+  const r = t.results;
+  if (r && typeof r === 'object') {
+    out.results = {
+      title: cleanText(r.title, 100),
+      showTime: r.showTime !== false,
+      showScore: Boolean(r.showScore),
+      listCount: clampInt(r.listCount, 3, 10, 8),
+    };
+  }
+  return Object.keys(out).length ? out : null;
+}
+
 const list = (v, max, len) => (Array.isArray(v) ? v : []).map((x) => cleanText(x, len)).filter(Boolean).slice(0, max);
 
 /** Xáo trộn (Fisher–Yates, số ngẫu nhiên mật mã). */
@@ -224,6 +257,7 @@ export class QuizRoom {
       players: {}, // pid -> { name, score, status, statusAt, answers: { [qi]: { a, gain, f, ok, ms } } }
       kicked: [],
       podium: false,
+      theme: sanitizeTheme(body.theme),
     };
     await this.save();
     await this.ctx.storage.setAlarm(now + IDLE_CLOSE_MS);
@@ -584,6 +618,7 @@ export class QuizRoom {
       const active = Object.values(s.players).filter((p) => p.status !== 'left');
       state.names = active.map((p) => p.name);
       state.online = open.size;
+      if (s.theme) state.theme = s.theme;
       if (asking && conn.role === 'display') state.answered = active.filter((p) => p.answers[s.qi]).length;
     }
     if (conn.role === 'display') {

@@ -1,7 +1,7 @@
 // Kết nối phòng Đố Kinh Thánh (bảng điều khiển + màn chiếu) và các kiểu dữ liệu máy chủ gửi về
 // (workers/images/src/quiz.js — stateFor). Màn chiếu (view 'display') chỉ nhận dữ liệu công khai.
 import { useEffect, useRef, useState } from 'react';
-import { quizSocketUrl, type QuestionType, type QuizGame } from '../../api/quizApi';
+import { quizSocketUrl, type QuestionType, type QuizGame, type QuizTheme } from '../../api/quizApi';
 
 export type Phase = 'lobby' | 'question' | 'reveal' | 'round' | 'final';
 export type TopRow = { name: string; score: number; correct: number; time: number };
@@ -54,6 +54,8 @@ export type RoomState = {
   q?: RoomQ;
   top?: TopRow[];
   answered?: number;
+  /** Nhạc & giao diện (đã lọc ở máy chủ) — chỉ màn chiếu và bảng điều khiển nhận. */
+  theme?: QuizTheme;
   // Màn chiếu:
   display?: boolean;
   names?: string[];

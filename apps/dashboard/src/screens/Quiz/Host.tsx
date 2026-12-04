@@ -5,12 +5,13 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import qrcode from 'qrcode-generator';
-import { FiCheck, FiExternalLink, FiEye, FiEyeOff, FiMaximize, FiMonitor, FiSidebar, FiUsers, FiUserX, FiX } from 'react-icons/fi';
+import { FiCheck, FiExternalLink, FiEye, FiEyeOff, FiMaximize, FiMonitor, FiSidebar, FiUsers, FiUserX, FiVolume2, FiVolumeX, FiX } from 'react-icons/fi';
 import { quizApi, type QuestionType } from '../../api/quizApi';
 import { imageUrl } from '../../lib/images';
 import { PUBLIC_LANDING_URL } from '../../ui/FacebookShareModal';
 import { useDialog } from '../../ui/DialogProvider';
 import Stage, { stageView } from './Stage';
+import { trackFor, useMusicPrefs, useStageMusic, type MusicPrefs } from './music';
 import { fmtPin, fmtSec, fmtTime, readHost, useCountdown, useNow, useRoom, type RoomState, type RosterRow, type Solution } from './useRoom';
 import './quiz.css';
 
@@ -133,6 +134,7 @@ export default function QuizHostScreen() {
   const screen2 = useSecondScreen(pin);
   const feed = useActivity(state?.roster);
   const [stageMode, setStageMode] = useState(false);
+  const [musicPrefs, setMusicPrefs] = useMusicPrefs(pin);
   const [showAnswer, setShowAnswer] = useState(false);
   const [saved, setSaved] = useState(() => localStorage.getItem(`quiz-saved-${pin}`) === '1');
   const [saveError, setSaveError] = useState('');
@@ -235,6 +237,14 @@ export default function QuizHostScreen() {
   };
   const toggleFull = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
 
+  // Nhạc phát ở cửa sổ đang chiếu cho cả phòng: màn chiếu riêng, hoặc chính cửa sổ này khi "Chiếu trên máy này".
+  const music = useStageMusic(
+    state ? trackFor(state.theme, state.phase, state.phase === 'final' && Boolean(state.podium)) : undefined,
+    state?.theme,
+    musicPrefs,
+    stageMode,
+  );
+
   if (!host || error) {
     return (
       <div className="quiz-ctl qc-center">
@@ -261,6 +271,11 @@ export default function QuizHostScreen() {
       <div className="qs-screen">
         <Stage view={stageView(state)} pin={pin} />
         <div className="qc-float">
+          {music.blocked && (
+            <button type="button" className="qc-icon" onClick={music.unlock} title="Bật nhạc">
+              <FiVolume2 />
+            </button>
+          )}
           {primaryButton}
           {inGame && (
             <button type="button" className="qc-icon" onClick={end} title="Kết thúc">
@@ -297,6 +312,7 @@ export default function QuizHostScreen() {
         <span className="qc-pill">
           <FiUsers /> {activeCount}
         </span>
+        {state?.theme?.music && !ended && <MusicControl prefs={musicPrefs} onChange={setMusicPrefs} />}
         <span className="qc-spacer" />
         {!ended && (
           <>
@@ -365,6 +381,33 @@ export default function QuizHostScreen() {
         </main>
       )}
     </div>
+  );
+}
+
+/** Tắt tiếng / âm lượng nhạc nền — áp cho màn chiếu đang mở (cùng trình duyệt). */
+function MusicControl({ prefs, onChange }: { prefs: MusicPrefs; onChange: (p: MusicPrefs) => void }) {
+  return (
+    <span className="qc-pill qc-music">
+      <button
+        type="button"
+        className="qc-link"
+        onClick={() => onChange({ ...prefs, muted: !prefs.muted })}
+        aria-label={prefs.muted ? 'Bật nhạc' : 'Tắt nhạc'}
+        title={prefs.muted ? 'Bật nhạc' : 'Tắt nhạc'}
+      >
+        {prefs.muted ? <FiVolumeX /> : <FiVolume2 />}
+      </button>
+      <input
+        type="range"
+        min={0}
+        max={1}
+        step={0.05}
+        value={prefs.volume}
+        disabled={prefs.muted}
+        aria-label="Âm lượng nhạc"
+        onChange={(e) => onChange({ ...prefs, volume: Number(e.target.value) })}
+      />
+    </span>
   );
 }
 

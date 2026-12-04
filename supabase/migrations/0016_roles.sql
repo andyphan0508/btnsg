@@ -92,8 +92,14 @@ create policy "posts_delete" on public.posts for delete to authenticated
   using (public.is_approved() or (public.is_writer() and author_id = auth.uid() and published = false));
 
 -- ---------- Đố Kinh Thánh ----------
+-- Ban nội dung (Linh vụ…) chỉ được ĐỌC bộ đề & cài đặt: công cụ "dọn file mồ côi" cần thấy ảnh/nhạc Đố KT
+-- đang dùng, nếu không sẽ tưởng là file thừa và xoá mất.
 drop policy if exists "quiz_sets_all" on public.quiz_sets;
-create policy "quiz_sets_all" on public.quiz_sets for all to authenticated
+drop policy if exists "quiz_sets_read" on public.quiz_sets;
+drop policy if exists "quiz_sets_write" on public.quiz_sets;
+create policy "quiz_sets_read" on public.quiz_sets for select to authenticated
+  using (public.can_quiz() or public.is_approved());
+create policy "quiz_sets_write" on public.quiz_sets for all to authenticated
   using (public.can_quiz()) with check (public.can_quiz());
 
 drop policy if exists "quiz_games_all" on public.quiz_games;
@@ -114,7 +120,11 @@ create table if not exists public.quiz_settings (
 );
 alter table public.quiz_settings enable row level security;
 drop policy if exists "quiz_settings_all" on public.quiz_settings;
-create policy "quiz_settings_all" on public.quiz_settings for all to authenticated
+drop policy if exists "quiz_settings_read" on public.quiz_settings;
+drop policy if exists "quiz_settings_write" on public.quiz_settings;
+create policy "quiz_settings_read" on public.quiz_settings for select to authenticated
+  using (public.can_quiz() or public.is_approved());
+create policy "quiz_settings_write" on public.quiz_settings for all to authenticated
   using (public.can_quiz()) with check (public.can_quiz());
 insert into public.quiz_settings (id) values (1) on conflict (id) do nothing;
 

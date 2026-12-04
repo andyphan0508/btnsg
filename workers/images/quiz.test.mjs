@@ -92,7 +92,13 @@ try {
   assert.equal((await create('good', { title: 'x', rounds: [] })).status, 400, 'đề rỗng phải 400');
   const pre = await fetch(`${base}/quiz/rooms`, { method: 'OPTIONS', headers: { Origin: 'http://localhost:5174' } });
   assert.match(pre.headers.get('access-control-allow-methods') || '', /POST/, 'CORS phải cho POST');
-  const res = await create('good', { title: 'Đố vui test', setId: 'abc', rounds });
+  const theme = {
+    accent: '#E8A33D', background: 'site/0f8e2c1a-1111-4222-8333-944455556666.webp', dim: 5,
+    music: { lobby: 'audio/0f8e2c1a-1111-4222-8333-944455556666.mp3', question: '../x.mp3', volume: 0.3 },
+    results: { title: 'Chung kết', showScore: true, listCount: 99 },
+    evil: '<script>',
+  };
+  const res = await create('good', { title: 'Đố vui test', setId: 'abc', rounds, theme });
   assert.equal(res.status, 200);
   const { pin, hostKey } = await res.json();
   assert.match(pin, /^\d{6}$/);
@@ -114,6 +120,13 @@ try {
   await display.until((c) => c.state?.display && c.state.phase === 'lobby', 'màn chiếu vào sảnh');
   await host.until((c) => c.state.displays === 1, 'host thấy màn chiếu');
   assert.equal(display.state.host, undefined);
+  // Giao diện đã được máy chủ lọc: bỏ key lạ / đường dẫn sai, kẹp số trong khoảng.
+  assert.deepEqual(display.state.theme, {
+    accent: '#e8a33d', background: theme.background, dim: 0.9,
+    music: { lobby: theme.music.lobby, volume: 0.3 },
+    results: { title: 'Chung kết', showTime: true, showScore: true, listCount: 10 },
+  });
+  assert.deepEqual(host.state.theme, display.state.theme);
   display.send({ t: 'next' }); // màn chiếu không điều khiển được
 
   const N = 30;

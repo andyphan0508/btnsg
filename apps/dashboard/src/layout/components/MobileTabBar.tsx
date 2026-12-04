@@ -3,13 +3,14 @@ import { Link, useLocation } from 'react-router-dom';
 import { FiGlobe, FiGrid, FiLogOut, FiX } from 'react-icons/fi';
 import { PROFILE_ROLE_LABELS } from '@btnsg/shared';
 import { useAuth } from '../../auth/AuthContext';
-import { ADVANCED_WEBSITE_PATH, isNavActive, MOBILE_TABS, navGroups, type NavItem } from '../nav';
+import type { NavCounts } from '../index';
+import { ADVANCED_WEBSITE_PATH, canUse, isNavActive, mobileTabs, navGroups, type NavItem } from '../nav';
 
-type Props = { unread: number };
+type Props = { counts: NavCounts };
 
-const Badge = ({ count }: { count: number }) =>
+const Badge = ({ count, label }: { count: number; label: string }) =>
   count > 0 ? (
-    <b className="mtab-badge" aria-label={`${count} tin nhắn chưa đọc`}>
+    <b className="mtab-badge" aria-label={`${count} ${label}`}>
       {count > 99 ? '99+' : count}
     </b>
   ) : null;
@@ -18,10 +19,12 @@ const Badge = ({ count }: { count: number }) =>
  * Thanh tab dưới cho màn hình nhỏ — thay cho sidebar. 4 tab hay dùng + nút "Thêm"
  * mở sheet chứa các mục còn lại (chia nhóm giống sidebar) và thông tin tài khoản.
  */
-const MobileTabBar = ({ unread }: Props) => {
+const MobileTabBar = ({ counts }: Props) => {
   const [sheetOpen, setSheetOpen] = useState<boolean>(false);
   const { pathname } = useLocation();
-  const { profile, isAdmin, isDemo, signOut } = useAuth();
+  const { profile, isDemo, signOut } = useAuth();
+  const role = profile?.role;
+  const tabs = mobileTabs(role);
 
   // Đổi trang thì đóng sheet
   useEffect(() => {
@@ -41,11 +44,18 @@ const MobileTabBar = ({ unread }: Props) => {
     };
   }, [sheetOpen]);
 
-  const onTab = new Set(MOBILE_TABS.map((tab) => tab.to));
-  const groups = navGroups(isAdmin)
+  const onTab = new Set(tabs.map((tab) => tab.to));
+  const groups = navGroups(role)
     .map((group) => ({ ...group, items: group.items.filter((item) => !onTab.has(item.to)) }))
     .filter((group) => group.items.length > 0);
-  const tabActive = MOBILE_TABS.some((tab) => isNavActive(tab, pathname));
+  const tabActive = tabs.some((tab) => isNavActive(tab, pathname));
+
+  const badge = (item: NavItem) =>
+    item.badge === 'contacts' ? (
+      <Badge count={counts.contacts} label="tin nhắn chưa đọc" />
+    ) : item.badge === 'pending' ? (
+      <Badge count={counts.pending} label="bài chờ duyệt" />
+    ) : null;
 
   const sheetItem = (item: NavItem) => (
     <Link
@@ -55,7 +65,7 @@ const MobileTabBar = ({ unread }: Props) => {
     >
       <item.icon />
       <span>{item.label}</span>
-      {item.badge === 'contacts' && <Badge count={unread} />}
+      {badge(item)}
     </Link>
   );
 
@@ -83,15 +93,17 @@ const MobileTabBar = ({ unread }: Props) => {
         </div>
 
         {groups.map((group) => (
-          <section key={group.title}>
-            <div className="mtab-sheet-group">{group.title}</div>
+          <section key={group.title || 'start'}>
+            {group.title && <div className="mtab-sheet-group">{group.title}</div>}
             <div className="mtab-sheet-grid">{group.items.map(sheetItem)}</div>
           </section>
         ))}
 
-        <Link to={ADVANCED_WEBSITE_PATH} className="mtab-sheet-advanced">
-          <FiGlobe /> Toàn bộ nội dung web (nâng cao)
-        </Link>
+        {canUse(role, 'site') && (
+          <Link to={ADVANCED_WEBSITE_PATH} className="mtab-sheet-advanced">
+            <FiGlobe /> Toàn bộ nội dung web (nâng cao)
+          </Link>
+        )}
 
         {!isDemo && (
           <button type="button" className="btn btn-outline mtab-signout" onClick={() => signOut()}>
@@ -101,7 +113,7 @@ const MobileTabBar = ({ unread }: Props) => {
       </div>
 
       <nav className="mobile-tabbar" aria-label="Điều hướng dashboard">
-        {MOBILE_TABS.map((tab) => (
+        {tabs.map((tab) => (
           <Link
             key={tab.to}
             to={tab.to}
@@ -110,7 +122,7 @@ const MobileTabBar = ({ unread }: Props) => {
           >
             <span className="mtab-icon-wrap">
               <tab.icon className="mtab-icon" />
-              {tab.badge === 'contacts' && <Badge count={unread} />}
+              {badge(tab)}
             </span>
             <span>{tab.label}</span>
           </Link>

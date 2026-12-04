@@ -1,6 +1,9 @@
-import { useEffect, useState } from 'react';
-import { PROFILE_ROLE_LABELS, type Profile, type ProfileRole } from '@btnsg/shared';
+import { useEffect, useState, type FormEvent } from 'react';
+import { FiKey, FiUserPlus } from 'react-icons/fi';
+import { PROFILE_ROLE_HINTS, PROFILE_ROLE_LABELS, PROFILE_ROLES, type Profile, type ProfileRole } from '@btnsg/shared';
+import { callLandingApi } from '../../api/pushApi';
 import { profileApi } from '../../api/resourceApi';
+import { useDialog } from '../../ui/DialogProvider';
 import { useAuth } from '../../auth/AuthContext';
 import LoadingState from '../../ui/LoadingState';
 import { formatDate } from '../../utils/format';
@@ -12,6 +15,46 @@ const AccountsScreen = () => {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const { prompt, notify } = useDialog();
+  const [form, setForm] = useState({ fullName: '', email: '', password: '', role: 'writer' as ProfileRole });
+  const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState<string | null>(null);
+
+  const createAccount = async (event: FormEvent) => {
+    event.preventDefault();
+    try {
+      setCreating(true);
+      setCreateError(null);
+      await callLandingApi('/api/admin-users', { action: 'create', ...form });
+      notify(`Đã tạo tài khoản ${form.email} (${PROFILE_ROLE_LABELS[form.role]}). Gửi email + mật khẩu tạm cho người dùng.`);
+      setForm({ fullName: '', email: '', password: '', role: form.role });
+      await fetchProfiles();
+    } catch (err) {
+      setCreateError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  const resetPassword = async (profile: Profile) => {
+    const password = await prompt({
+      title: 'Đặt lại mật khẩu',
+      message: `Mật khẩu mới cho ${profile.fullName} (${profile.email}). Gửi riêng cho người dùng sau khi lưu.`,
+      label: 'Mật khẩu tạm (ít nhất 8 ký tự)',
+      confirmLabel: 'Đặt mật khẩu',
+    });
+    if (!password) return;
+    try {
+      setBusyId(profile.id);
+      setError(null);
+      await callLandingApi('/api/admin-users', { action: 'password', userId: profile.id, password });
+      notify('Đã đặt lại mật khẩu.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusyId(null);
+    }
+  };
 
   // 2. API calls
   const fetchProfiles = async (): Promise<void> => {
@@ -54,7 +97,7 @@ const AccountsScreen = () => {
           <span className="page-eyebrow">Quản trị</span>
           <h2>Tài khoản &amp; phân quyền</h2>
           <p className="page-sub">
-            Duyệt tài khoản mới đăng ký và phân quyền Quản trị / Ban Điều Hành.
+            Tạo tài khoản cho từng ban — mỗi ban chỉ thấy đúng phần việc của mình. Tài khoản tự đăng ký vẫn chờ duyệt ở bảng bên dưới.
           </p>
         </div>
       </div>
@@ -65,6 +108,46 @@ const AccountsScreen = () => {
           Khi deploy với Supabase, tài khoản đăng ký mới sẽ hiện ở đây để duyệt.
         </div>
       )}
+
+      <form className="card" style={{ marginBottom: 18 }} onSubmit={createAccount}>
+        <div className="card-title">
+          <FiUserPlus /> Tạo tài khoản
+        </div>
+        <div className="form-grid">
+          <div className="field">
+            <label className="field-label" htmlFor="acc-name">Họ tên</label>
+            <input id="acc-name" className="input" required value={form.fullName}
+              onChange={(e) => setForm({ ...form, fullName: e.target.value })} />
+          </div>
+          <div className="field">
+            <label className="field-label" htmlFor="acc-email">Email đăng nhập</label>
+            <input id="acc-email" className="input" type="email" required autoComplete="off" value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })} />
+          </div>
+          <div className="field">
+            <label className="field-label" htmlFor="acc-pass">Mật khẩu tạm</label>
+            <input id="acc-pass" className="input" type="text" required minLength={8} autoComplete="new-password"
+              placeholder="Ít nhất 8 ký tự" value={form.password}
+              onChange={(e) => setForm({ ...form, password: e.target.value })} />
+          </div>
+          <div className="field">
+            <label className="field-label" htmlFor="acc-role">Ban / vai trò</label>
+            <select id="acc-role" className="select" value={form.role}
+              onChange={(e) => setForm({ ...form, role: e.target.value as ProfileRole })}>
+              {PROFILE_ROLES.map((role) => (
+                <option key={role} value={role}>{PROFILE_ROLE_LABELS[role]}</option>
+              ))}
+            </select>
+            <p className="website-hint" style={{ marginTop: 6 }}>{PROFILE_ROLE_HINTS[form.role]}</p>
+          </div>
+        </div>
+        {createError && <div className="form-error" style={{ marginTop: 10 }}>{createError}</div>}
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 12 }}>
+          <button type="submit" className="btn btn-primary" disabled={creating || isDemo}>
+            <FiUserPlus /> {creating ? 'Đang tạo…' : 'Tạo tài khoản'}
+          </button>
+        </div>
+      </form>
 
       {error && <div className="form-error" style={{ marginBottom: 14 }}>{error}</div>}
 
@@ -98,8 +181,9 @@ const AccountsScreen = () => {
                       disabled={isSelf || isBusy || isDemo}
                       onChange={(e) => updateProfile(profile, { role: e.target.value as ProfileRole })}
                     >
-                      <option value="admin">{PROFILE_ROLE_LABELS.admin}</option>
-                      <option value="bdh">{PROFILE_ROLE_LABELS.bdh}</option>
+                      {PROFILE_ROLES.map((role) => (
+                        <option key={role} value={role}>{PROFILE_ROLE_LABELS[role]}</option>
+                      ))}
                     </select>
                   </td>
                   <td data-label="Trạng thái">
@@ -112,6 +196,18 @@ const AccountsScreen = () => {
                   <td data-label="Tạo lúc" className="cell-muted">{formatDate(profile.createdAt)}</td>
                   <td>
                     <div className="cell-actions">
+                      {!isSelf && (
+                        <button
+                          type="button"
+                          className="btn btn-ghost btn-sm"
+                          title="Đặt lại mật khẩu"
+                          aria-label={`Đặt lại mật khẩu cho ${profile.fullName}`}
+                          disabled={isBusy || isDemo}
+                          onClick={() => resetPassword(profile)}
+                        >
+                          <FiKey />
+                        </button>
+                      )}
                       {!profile.approved ? (
                         <button
                           type="button"
@@ -144,7 +240,13 @@ const AccountsScreen = () => {
 
       <div style={styles.note}>
         Tài khoản mới tự đăng ký sẽ ở trạng thái <strong>Chờ duyệt</strong> và không xem được dữ liệu
-        cho đến khi Quản trị viên bấm Duyệt. Quản trị viên không thể tự đổi vai trò của chính mình.
+        cho đến khi Admin tổng bấm Duyệt (nhớ chọn đúng ban trước). Admin không thể tự đổi vai trò của chính mình.
+        <br />
+        {PROFILE_ROLES.map((role) => (
+          <span key={role} style={{ display: 'block' }}>
+            <strong>{PROFILE_ROLE_LABELS[role]}:</strong> {PROFILE_ROLE_HINTS[role]}
+          </span>
+        ))}
       </div>
     </div>
   );

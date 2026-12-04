@@ -26,6 +26,12 @@ export type NewsPostMeta = {
   tags: string[];
   /** Câu Kinh Thánh (Tĩnh nguyện), '' nếu không có. */
   scripture: string;
+  /** Người viết bài đã gửi, chờ Linh vụ/Admin duyệt (migration 0016). */
+  pending: boolean;
+  /** Lý do bị trả lại ('' nếu không). */
+  reviewNote: string;
+  authorName: string;
+  authorId: string;
 };
 
 /** Ảnh đã nằm trên Storage: id = link công khai (dùng thẳng làm src). */
@@ -51,6 +57,10 @@ export type NewsPostInput = {
   category: PostCategory;
   tags: string[];
   scripture: string;
+  /** true = gửi duyệt, false = rút về nháp, bỏ trống = giữ nguyên. Công khai thì luôn hết chờ duyệt. */
+  pending?: boolean;
+  /** Ghi tên người viết — chỉ khi tạo bài mới. */
+  authorName?: string;
 };
 
 type StoredImage = { name: string; url: string; path: string; previewUrl?: string };
@@ -65,6 +75,10 @@ type PostRow = {
   category?: PostCategory | null;
   tags?: string[] | null;
   scripture?: string | null;
+  pending?: boolean | null;
+  review_note?: string | null;
+  author_name?: string | null;
+  author_id?: string | null;
   content?: string;
   images?: StoredImage[];
 };
@@ -84,12 +98,27 @@ const toMeta = (row: PostRow): NewsPostMeta => ({
   category: row.category ?? 'tin-tuc',
   tags: row.tags ?? [],
   scripture: row.scripture ?? '',
+  pending: row.pending ?? false,
+  reviewNote: row.review_note ?? '',
+  authorName: row.author_name ?? '',
+  authorId: row.author_id ?? '',
 });
 
 const BASE_COLS = 'id,title,date,description,cover,published';
 const NEW_COLS = 'category,tags,scripture';
-// Chưa chạy migration 0012 thì Supabase báo lỗi nhắc tên các cột mới → đọc/ghi lại không có chúng.
+const REVIEW_COLS = 'pending,review_note,author_name,author_id';
+// Chưa chạy migration 0012 / 0016 thì Supabase báo lỗi nhắc tên các cột mới → đọc/ghi lại không có chúng.
 const missingNewCols = (error: { message: string } | null): boolean => !!error && /category|tags|scripture/.test(error.message);
+const missingReviewCols = (error: { message: string } | null): boolean =>
+  !!error && /pending|review_note|author_/.test(error.message);
+
+/** Đọc với bộ cột mới nhất, thiếu cột (chưa chạy migration) thì lùi dần. */
+const selectCols = async <T>(run: (cols: string) => PromiseLike<{ data: T | null; error: { message: string } | null }>, extra = '') => {
+  let res = await run(`${BASE_COLS},${NEW_COLS},${REVIEW_COLS}${extra}`);
+  if (missingReviewCols(res.error)) res = await run(`${BASE_COLS},${NEW_COLS}${extra}`);
+  if (missingNewCols(res.error)) res = await run(`${BASE_COLS}${extra}`);
+  return res;
+};
 
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -129,16 +158,14 @@ export const newsApi = {
         .select(cols)
         .order('date', { ascending: false, nullsFirst: false })
         .order('created_at', { ascending: false });
-    let { data, error } = await query(`${BASE_COLS},${NEW_COLS}`);
-    if (missingNewCols(error)) ({ data, error } = await query(BASE_COLS));
+    const { data, error } = await selectCols(query);
     if (error) throw new Error(error.message);
     return (data as unknown as PostRow[]).map(toMeta);
   },
 
   fetchPost: async (postId: string): Promise<NewsPostFull> => {
     const query = (cols: string) => client().from('posts').select(cols).eq('id', postId).single();
-    let { data, error } = await query(`${BASE_COLS},${NEW_COLS},content,images`);
-    if (missingNewCols(error)) ({ data, error } = await query(`${BASE_COLS},content,images`));
+    const { data, error } = await selectCols(query, ',content,images');
     if (error) throw new Error(error.message);
     const row = data as unknown as PostRow;
     return {
@@ -205,10 +232,24 @@ export const newsApi = {
       published: input.published ?? true,
     };
 
+    const review = {
+      ...(row.published ? { pending: false, review_note: '' } : input.pending !== undefined ? { pending: input.pending } : {}),
+      ...(input.pending ? { review_note: '' } : {}),
+      ...(!postId && input.authorName ? { author_name: input.authorName } : {}),
+    };
+    const extra = { category: input.category, tags: input.tags, scripture: input.scripture.trim() };
+
     onProgress(postId ? 'Đang cập nhật bài viết…' : 'Đang đăng bài viết…');
     let { error } = await client()
       .from('posts')
-      .upsert({ ...row, category: input.category, tags: input.tags, scripture: input.scripture.trim() });
+      .upsert({ ...row, ...extra, ...review });
+    if (missingReviewCols(error)) {
+      if (input.pending) {
+        await deleteImages(uploaded.map((u) => u.path));
+        throw new Error('Cần chạy migration 0016 trong Supabase trước khi gửi bài chờ duyệt.');
+      }
+      ({ error } = await client().from('posts').upsert({ ...row, ...extra }));
+    }
     if (missingNewCols(error)) {
       if (input.category === 'tinh-nguyen') {
         await deleteImages(uploaded.map((u) => u.path));
@@ -221,6 +262,15 @@ export const newsApi = {
       throw new Error(error.message);
     }
     return id;
+  },
+
+  /** Linh vụ/Admin duyệt bài người viết gửi: đăng lên web, hoặc trả lại kèm lý do. */
+  reviewPost: async (postId: string, approve: boolean, note = ''): Promise<void> => {
+    const { error } = await client()
+      .from('posts')
+      .update(approve ? { pending: false, published: true, review_note: '' } : { pending: false, review_note: note.trim() })
+      .eq('id', postId);
+    if (error) throw new Error(error.message);
   },
 
   deletePost: async (postId: string): Promise<void> => {

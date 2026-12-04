@@ -1,12 +1,21 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import type { Profile } from '@btnsg/shared';
+import { PROFILE_ROLES, type Profile, type ProfileRole } from '@btnsg/shared';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
+
+// Chế độ demo (không có Supabase): thử giao diện từng vai trò bằng ?demoRole=writer|quiz|linhvu|bdh (nhớ trong tab).
+const demoRole = (): ProfileRole => {
+  const fromUrl = new URLSearchParams(window.location.search).get('demoRole');
+  if (fromUrl) sessionStorage.setItem('demoRole', fromUrl);
+  const role = (fromUrl ?? sessionStorage.getItem('demoRole') ?? 'admin') as ProfileRole;
+  return PROFILE_ROLES.includes(role) ? role : 'admin';
+};
+const toRole = (value: unknown): ProfileRole => (PROFILE_ROLES.includes(value as ProfileRole) ? (value as ProfileRole) : 'writer');
 
 const DEMO_PROFILE: Profile = {
   id: 'demo-admin',
   email: 'demo@btnsg.local',
   fullName: 'Quản trị (demo)',
-  role: 'admin',
+  role: isSupabaseConfigured ? 'admin' : demoRole(),
   approved: true,
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
@@ -33,7 +42,7 @@ const pendingProfile = (userId: string, email: string): Profile => ({
   id: userId,
   email,
   fullName: email,
-  role: 'bdh',
+  role: 'writer',
   approved: false,
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
@@ -66,7 +75,7 @@ const fetchProfile = async (userId: string, email: string): Promise<Profile> => 
       id: data.id,
       email: data.email ?? email,
       fullName: data.full_name ?? email,
-      role: data.role === 'admin' ? 'admin' : 'bdh',
+      role: toRole(data.role),
       approved: Boolean(data.approved),
       createdAt: data.created_at,
       updatedAt: data.updated_at,

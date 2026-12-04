@@ -172,7 +172,8 @@ export type Plan = {
 };
 
 /* ---------- Tài khoản & phân quyền ---------- */
-export type ProfileRole = "admin" | "bdh";
+/** admin: Admin tổng · bdh: Ban Điều Hành (như cũ) · linhvu: Ban Linh vụ · quiz: Ban Đố Kinh Thánh · writer: viết Tin tức. */
+export type ProfileRole = "admin" | "bdh" | "linhvu" | "quiz" | "writer";
 
 export type Profile = {
   id: string;
@@ -354,9 +355,23 @@ export const MEMBER_STAGE_LABELS: Record<MemberStage, string> = {
 };
 
 export const PROFILE_ROLE_LABELS: Record<ProfileRole, string> = {
-  admin: "Quản trị",
+  admin: "Admin tổng",
   bdh: "Ban Điều Hành",
+  linhvu: "Ban Linh vụ",
+  quiz: "Ban Đố Kinh Thánh",
+  writer: "Người viết bài",
 };
+
+/** Mô tả quyền của từng vai trò (màn Tài khoản). */
+export const PROFILE_ROLE_HINTS: Record<ProfileRole, string> = {
+  admin: "Toàn quyền, kể cả tạo tài khoản và phân quyền.",
+  bdh: "Mọi mục trừ Tài khoản (như trước đây).",
+  linhvu: "Đăng bài, ảnh, bài giảng, video, chương trình; sửa trang web; duyệt bài; tin nhắn, số liệu.",
+  quiz: "Chỉ Đố Kinh Thánh: bộ đề, mở phòng, kết quả, nhạc & giao diện.",
+  writer: "Chỉ viết Tin tức; bài chờ Ban Linh vụ / Admin duyệt rồi mới lên web.",
+};
+
+export const PROFILE_ROLES = Object.keys(PROFILE_ROLE_LABELS) as ProfileRole[];
 
 /* ============================================================
    Tính tuổi, năm tham gia & cảnh báo chuyển giai đoạn

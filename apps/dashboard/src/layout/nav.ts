@@ -30,94 +30,123 @@ import {
   FiGrid,
   FiHeart,
   FiAward,
+  FiList,
+  FiSliders,
 } from 'react-icons/fi';
+import type { ProfileRole } from '@btnsg/shared';
 import { FINANCE_ENABLED, INTERNAL_ENABLED } from '../lib/features';
+
+/**
+ * Khu vực quyền: mỗi mục menu thuộc 1 khu vực, mỗi vai trò được vào một số khu vực (ROLE_AREAS).
+ * Menu, thanh tab điện thoại, trang mặc định và chặn đường dẫn đều đọc từ đây.
+ */
+export type Area = 'start' | 'news' | 'content' | 'site' | 'inbox' | 'quiz' | 'admin' | 'internal';
+
+export const ROLE_AREAS: Record<ProfileRole, Area[]> = {
+  admin: ['start', 'news', 'content', 'site', 'inbox', 'quiz', 'admin', 'internal'],
+  bdh: ['start', 'news', 'content', 'site', 'inbox', 'quiz', 'internal'],
+  linhvu: ['start', 'news', 'content', 'site', 'inbox'],
+  quiz: ['quiz'],
+  writer: ['news'],
+};
+export const canUse = (role: ProfileRole | undefined, area: Area) => Boolean(role && ROLE_AREAS[role]?.includes(area));
 
 export type NavItem = {
   to: string;
   label: string;
   icon: IconType;
+  area: Area;
   /** Route khác cũng tính là đang ở mục này (VD trang riêng hoạt động thuộc Sinh hoạt). */
   also?: string[];
-  /** Hiện số tin nhắn chưa đọc. */
-  badge?: 'contacts';
+  /** Hiện số: tin nhắn chưa đọc / bài chờ duyệt. */
+  badge?: 'contacts' | 'pending';
+  /** Chỉ sáng khi đúng đường dẫn này (không tính trang con) — VD "Bộ đề" không sáng khi ở "Kết quả". */
+  exact?: boolean;
 };
-export type NavGroup = { title: string; items: NavItem[] };
+/** collapsed: nhóm gập mặc định (mở khi đang ở trong nhóm hoặc người dùng đã mở). */
+export type NavGroup = { title: string; items: NavItem[]; collapsed?: boolean };
 
 export const HOME_PATH = INTERNAL_ENABLED ? '/' : '/bat-dau';
 
-const START: NavItem = { to: '/bat-dau', label: 'Bắt đầu', icon: FiHome };
+const START: NavItem = { to: '/bat-dau', label: 'Bắt đầu', icon: FiHome, area: 'start' };
 
 const INTERNAL_GROUPS: NavGroup[] = [
   {
     title: 'Cộng đồng',
     items: [
-      { to: '/', label: 'Tổng quan nội bộ', icon: FiGrid },
-      { to: '/thanh-vien', label: 'Thành viên', icon: FiUsers },
-      { to: '/diem-danh', label: 'Điểm danh', icon: FiCheckSquare },
-      { to: '/lich-sinh-hoat', label: 'Lịch sinh hoạt', icon: FiCalendar },
+      { to: '/', label: 'Tổng quan nội bộ', icon: FiGrid, area: 'internal' },
+      { to: '/thanh-vien', label: 'Thành viên', icon: FiUsers, area: 'internal' },
+      { to: '/diem-danh', label: 'Điểm danh', icon: FiCheckSquare, area: 'internal' },
+      { to: '/lich-sinh-hoat', label: 'Lịch sinh hoạt', icon: FiCalendar, area: 'internal' },
     ],
   },
   {
     title: 'Điều hành',
     items: [
-      { to: '/cong-viec', label: 'Công việc', icon: FiClipboard },
-      { to: '/thong-bao', label: 'Thông báo nội bộ', icon: FiBell },
-      { to: '/de-xuat', label: 'Đề xuất', icon: FiMessageSquare },
-      ...(FINANCE_ENABLED ? [{ to: '/thu-chi', label: 'Thu chi', icon: FiDollarSign }] : []),
-      { to: '/ke-hoach', label: 'Kế hoạch', icon: FiTarget },
-      { to: '/email-bdh', label: 'Email BĐH', icon: FiMail },
+      { to: '/cong-viec', label: 'Công việc', icon: FiClipboard, area: 'internal' },
+      { to: '/thong-bao', label: 'Thông báo nội bộ', icon: FiBell, area: 'internal' },
+      { to: '/de-xuat', label: 'Đề xuất', icon: FiMessageSquare, area: 'internal' },
+      ...(FINANCE_ENABLED ? [{ to: '/thu-chi', label: 'Thu chi', icon: FiDollarSign, area: 'internal' as Area }] : []),
+      { to: '/ke-hoach', label: 'Kế hoạch', icon: FiTarget, area: 'internal' },
+      { to: '/email-bdh', label: 'Email BĐH', icon: FiMail, area: 'internal' },
     ],
   },
 ];
 
 const WEB_GROUPS: NavGroup[] = [
   {
-    title: 'Đăng hằng tuần',
+    title: 'Đăng nội dung',
     items: [
-      { to: '/dang-bai', label: 'Tin tức', icon: FiFileText },
-      { to: '/tinh-nguyen-bai', label: 'Tĩnh nguyện', icon: FiFeather },
-      { to: '/khoanh-khac', label: 'Ảnh', icon: FiImage },
-      { to: '/so-ghi-chep', label: 'Bài giảng', icon: FiBookOpen },
-      { to: '/video', label: 'Video', icon: FiVideo },
-      { to: '/chuong-trinh', label: 'Chương trình tuần', icon: FiMusic },
-      { to: '/thong-bao-day', label: 'Gửi thông báo', icon: FiSend },
-      { to: '/do-kinh-thanh', label: 'Đố Kinh Thánh', icon: FiAward },
+      { to: '/dang-bai', label: 'Tin tức', icon: FiFileText, area: 'news', badge: 'pending' },
+      { to: '/tinh-nguyen-bai', label: 'Tĩnh nguyện', icon: FiFeather, area: 'content' },
+      { to: '/khoanh-khac', label: 'Ảnh', icon: FiImage, area: 'content' },
+      { to: '/so-ghi-chep', label: 'Bài giảng', icon: FiBookOpen, area: 'content' },
+      { to: '/video', label: 'Video', icon: FiVideo, area: 'content' },
+      { to: '/chuong-trinh', label: 'Chương trình tuần', icon: FiMusic, area: 'content' },
+      { to: '/thong-bao-day', label: 'Gửi thông báo', icon: FiSend, area: 'content' },
+    ],
+  },
+  {
+    title: 'Đố Kinh Thánh',
+    collapsed: true,
+    items: [
+      { to: '/do-kinh-thanh', label: 'Bộ đề & mở phòng', icon: FiAward, area: 'quiz', exact: true, also: ['/do-kinh-thanh/phong'] },
+      { to: '/do-kinh-thanh/ket-qua', label: 'Kết quả', icon: FiList, area: 'quiz' },
+      { to: '/do-kinh-thanh/giao-dien', label: 'Nhạc & giao diện', icon: FiSliders, area: 'quiz' },
     ],
   },
   {
     title: 'Sửa trang web',
+    collapsed: true,
     items: [
-      { to: '/website/home', label: 'Trang chủ', icon: FiMonitor },
-      { to: '/website/about', label: 'Giới thiệu', icon: FiInfo },
-      { to: '/trinh-dieu-chinh/chu-de', label: 'Chủ đề năm', icon: FiFlag },
-      { to: '/trinh-dieu-chinh/sinh-hoat', label: 'Sinh hoạt', icon: FiCalendar, also: ['/trang-hoat-dong'] },
-      { to: '/trinh-dieu-chinh/muc-vu', label: 'Mục vụ', icon: FiLayers },
-      { to: '/website/general', label: 'Liên hệ & chân trang', icon: FiMapPin },
-      { to: '/website/giving', label: 'Dâng hiến', icon: FiHeart },
+      { to: '/website/home', label: 'Trang chủ', icon: FiMonitor, area: 'site' },
+      { to: '/website/about', label: 'Giới thiệu', icon: FiInfo, area: 'site' },
+      { to: '/trinh-dieu-chinh/chu-de', label: 'Chủ đề năm', icon: FiFlag, area: 'site' },
+      { to: '/trinh-dieu-chinh/sinh-hoat', label: 'Sinh hoạt', icon: FiCalendar, area: 'site', also: ['/trang-hoat-dong'] },
+      { to: '/trinh-dieu-chinh/muc-vu', label: 'Mục vụ', icon: FiLayers, area: 'site' },
+      { to: '/website/general', label: 'Liên hệ & chân trang', icon: FiMapPin, area: 'site' },
+      { to: '/website/giving', label: 'Dâng hiến', icon: FiHeart, area: 'site' },
     ],
   },
   {
     title: 'Hộp thư & số liệu',
     items: [
-      { to: '/lien-he', label: 'Tin nhắn', icon: FiMessageCircle, badge: 'contacts' },
-      { to: '/truy-cap', label: 'Số liệu', icon: FiBarChart2, also: ['/tong-quan'] },
+      { to: '/lien-he', label: 'Tin nhắn', icon: FiMessageCircle, badge: 'contacts', area: 'inbox' },
+      { to: '/truy-cap', label: 'Số liệu', icon: FiBarChart2, also: ['/tong-quan'], area: 'inbox' },
     ],
   },
 ];
 
 const ADMIN_GROUP: NavGroup = {
   title: 'Quản trị',
-  items: [{ to: '/tai-khoan', label: 'Tài khoản', icon: FiUserCheck }],
+  items: [{ to: '/tai-khoan', label: 'Tài khoản', icon: FiUserCheck, area: 'admin' }],
 };
 
-/** Các nhóm menu theo thứ tự hiện. Nhóm đầu không có tiêu đề (mục "Bắt đầu"). */
-export const navGroups = (isAdmin: boolean): NavGroup[] => [
-  { title: '', items: [START] },
-  ...(INTERNAL_ENABLED ? INTERNAL_GROUPS : []),
-  ...WEB_GROUPS,
-  ...(isAdmin ? [ADMIN_GROUP] : []),
-];
+/** Các nhóm menu của vai trò, theo thứ tự hiện. Nhóm đầu không có tiêu đề (mục "Bắt đầu"). */
+export const navGroups = (role: ProfileRole | undefined): NavGroup[] =>
+  [{ title: '', items: [START] }, ...(INTERNAL_ENABLED ? INTERNAL_GROUPS : []), ...WEB_GROUPS, ADMIN_GROUP]
+    .map((g) => ({ ...g, items: g.items.filter((item) => canUse(role, item.area)) }))
+    .filter((g) => g.items.length > 0);
 
 /** Toàn bộ nội dung web (12 phần, có cả Cấu trúc web) — mục nâng cao, không nằm trong menu chính. */
 export const ADVANCED_WEBSITE_PATH = '/website';
@@ -126,15 +155,39 @@ const inside = (pathname: string, to: string) =>
   to === '/' ? pathname === '/' : pathname === to || pathname.startsWith(`${to}/`);
 
 export const isNavActive = (item: NavItem, pathname: string) =>
-  inside(pathname, item.to) || (item.also ?? []).some((to) => inside(pathname, to));
+  (item.exact ? pathname === item.to : inside(pathname, item.to)) || (item.also ?? []).some((to) => inside(pathname, to));
 
 const ALL_ITEMS = [START, ...[...INTERNAL_GROUPS, ...WEB_GROUPS, ADMIN_GROUP].flatMap((g) => g.items)];
 const byPath = (to: string) => ALL_ITEMS.find((item) => item.to === to)!;
 
-/** 4 tab trên thanh dưới điện thoại (cộng nút "Thêm"). */
-export const MOBILE_TABS: NavItem[] = (
-  INTERNAL_ENABLED ? ['/', '/thanh-vien', '/cong-viec', '/lien-he'] : ['/bat-dau', '/dang-bai', '/khoanh-khac', '/lien-he']
-).map(byPath);
+/** Trang mở đầu của vai trò (đăng nhập xong / vào đường dẫn không được phép). */
+export const homeFor = (role: ProfileRole | undefined): string =>
+  canUse(role, 'start') ? HOME_PATH : canUse(role, 'quiz') ? '/do-kinh-thanh' : '/dang-bai';
+
+/** Tab trên thanh dưới điện thoại (tối đa 4, cộng nút "Thêm") — chỉ những mục vai trò được dùng. */
+export const mobileTabs = (role: ProfileRole | undefined): NavItem[] =>
+  (INTERNAL_ENABLED
+    ? ['/', '/thanh-vien', '/cong-viec', '/lien-he']
+    : ['/bat-dau', '/dang-bai', '/khoanh-khac', '/lien-he', '/do-kinh-thanh', '/do-kinh-thanh/ket-qua', '/do-kinh-thanh/giao-dien']
+  )
+    .map(byPath)
+    .filter((item) => canUse(role, item.area))
+    .slice(0, 4);
+
+/** Khu vực của đường dẫn (để chặn vào thẳng bằng URL); null = trang chung không thuộc mục nào. */
+export const areaOf = (pathname: string): Area | null => {
+  if (pathname === '/') return INTERNAL_ENABLED ? 'internal' : null;
+  const item = findNavItem(pathname);
+  if (item) return item.area;
+  if (inside(pathname, ADVANCED_WEBSITE_PATH)) return 'site';
+  return null;
+};
+
+/** Vai trò có được mở đường dẫn này không. Trang chung (null) chỉ dành cho vai trò có "Bắt đầu". */
+export const canOpen = (role: ProfileRole | undefined, pathname: string): boolean => {
+  const area = areaOf(pathname);
+  return area ? canUse(role, area) : canUse(role, 'start');
+};
 
 /** Tên phụ cho màn hình con — phần đầu vẫn là tên mục menu. */
 const SUB_TITLES: [string, string][] = [
@@ -145,7 +198,10 @@ const SUB_TITLES: [string, string][] = [
 ];
 
 /** Mục menu ứng với đường dẫn (không tính '/' — trang tổng quan nội bộ). */
-export const findNavItem = (pathname: string) => ALL_ITEMS.find((it) => it.to !== '/' && inside(pathname, it.to));
+export const findNavItem = (pathname: string) =>
+  ALL_ITEMS.filter((it) => it.to !== '/' && (inside(pathname, it.to) || (it.also ?? []).some((to) => inside(pathname, to))))
+    // Khớp dài nhất thắng: /do-kinh-thanh/ket-qua là "Kết quả", không phải "Bộ đề".
+    .sort((a, b) => b.to.length - a.to.length)[0];
 
 const ADVANCED_TITLE = 'Toàn bộ nội dung web';
 

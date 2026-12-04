@@ -1,6 +1,6 @@
 import LoadingState from '../ui/LoadingState';
-import { Navigate, Outlet } from 'react-router-dom';
-import { HOME_PATH } from '../layout/nav';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { canOpen, homeFor } from '../layout/nav';
 import { useAuth } from './AuthContext';
 
 const PendingApproval = () => {
@@ -21,20 +21,19 @@ const PendingApproval = () => {
   );
 };
 
-/** Chặn toàn bộ dashboard: chưa đăng nhập → /dang-nhap; chưa duyệt → màn hình chờ. */
+/**
+ * Chặn toàn bộ dashboard: chưa đăng nhập → /dang-nhap; chưa duyệt → màn hình chờ;
+ * trang ngoài quyền của ban (VD người viết bài mở /website) → về trang đầu của vai trò.
+ * Chỉ là lớp giao diện — dữ liệu vẫn do RLS ở Supabase chặn (migration 0016).
+ */
 export const RequireAuth = () => {
   const { loading, isAuthenticated, profile } = useAuth();
+  const { pathname } = useLocation();
 
   if (loading) return <LoadingState label="Đang kiểm tra đăng nhập…" />;
   if (!isAuthenticated) return <Navigate to="/dang-nhap" replace />;
   if (!profile?.approved) return <PendingApproval />;
-  return <Outlet />;
-};
-
-/** Chỉ cho Quản trị viên (admin) đi tiếp. */
-export const RequireAdmin = () => {
-  const { isAdmin } = useAuth();
-  if (!isAdmin) return <Navigate to={HOME_PATH} replace />;
+  if (!canOpen(profile.role, pathname)) return <Navigate to={homeFor(profile.role)} replace />;
   return <Outlet />;
 };
 

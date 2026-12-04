@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { FiAward, FiEdit2, FiPlay, FiPlus, FiTrash2 } from 'react-icons/fi';
+import { Link, useNavigate } from 'react-router-dom';
+import { FiAward, FiEdit2, FiPlay, FiPlus, FiSliders, FiTrash2 } from 'react-icons/fi';
 import { compactQuestion, emptyQuestion, expandQuestion, isValidQuestion, quizApi, type QuizGame, type QuizRound, type QuizSet } from '../../api/quizApi';
 import SetEditor, { type Draft } from './Editor';
 import { fmtTime } from './useRoom';
@@ -20,7 +20,8 @@ const toDraft = (set: QuizSet): Draft => ({
 const newDraft = (): Draft => ({ title: '', description: '', rounds: [{ title: 'Vòng 1', questions: [emptyQuestion()] }] });
 const fmtDate = (iso: string) => new Date(iso).toLocaleString('vi-VN', { dateStyle: 'medium', timeStyle: 'short' });
 
-const QuizScreen = () => {
+/** view: 'sets' = Bộ đề & mở phòng · 'results' = Kết quả các lần chơi. */
+const QuizScreen = ({ view }: { view: 'sets' | 'results' }) => {
   const navigate = useNavigate();
   const { confirm, notify } = useDialog();
   const [sets, setSets] = useState<QuizSet[]>([]);
@@ -131,17 +132,28 @@ const QuizScreen = () => {
     <div className="screen">
       <div className="page-head">
         <div>
-          <h2 className="page-title">Đố Kinh Thánh</h2>
+          <h2 className="page-title">{view === 'sets' ? 'Đố Kinh Thánh' : 'Kết quả các lần chơi'}</h2>
           <p className="page-sub">
-            Soạn bộ câu hỏi, bấm <b>Bắt đầu chơi</b> rồi chiếu màn hình phòng lên: mọi người quét mã QR hoặc vào web, nhập mã phòng
-            và trả lời trên điện thoại (4G hay wifi đều được).
+            {view === 'sets' ? (
+              <>
+                Soạn bộ câu hỏi, bấm <b>Bắt đầu chơi</b> rồi chiếu màn hình phòng lên: mọi người quét mã QR hoặc vào web, nhập mã
+                phòng và trả lời trên điện thoại (4G hay wifi đều được).
+              </>
+            ) : (
+              <>Chơi xong, kết quả tự lưu ở đây. Bấm một lần chơi để xem bảng xếp hạng và từng câu.</>
+            )}
           </p>
         </div>
-        <div className="head-actions">
-          <button type="button" className="btn btn-primary" onClick={() => openDraft(newDraft())}>
-            <FiPlus /> Tạo bộ đề
-          </button>
-        </div>
+        {view === 'sets' && (
+          <div className="head-actions">
+            <Link className="btn btn-outline" to="/do-kinh-thanh/giao-dien">
+              <FiSliders /> Nhạc &amp; giao diện
+            </Link>
+            <button type="button" className="btn btn-primary" onClick={() => openDraft(newDraft())}>
+              <FiPlus /> Tạo bộ đề
+            </button>
+          </div>
+        )}
       </div>
 
       {loading && <LoadingState label="Đang tải bộ đề…" />}
@@ -157,7 +169,7 @@ const QuizScreen = () => {
 
       {!loading && !loadError && (
         <>
-          {sets.length === 0 ? (
+          {view === 'sets' && (sets.length === 0 ? (
             <EmptyState icon={<FiAward />} title="Chưa có bộ đề nào" hint="Bấm “Tạo bộ đề” để soạn câu hỏi đầu tiên." />
           ) : (
             <div className="quiz-sets">
@@ -184,11 +196,15 @@ const QuizScreen = () => {
                 </article>
               ))}
             </div>
-          )}
+          ))}
 
-          <h3 className="quiz-section-title">Các lần chơi gần đây</h3>
-          {games.length === 0 ? (
-            <p className="page-sub">Chơi xong, kết quả tự lưu ở đây.</p>
+          {view === 'sets' && games.length > 0 && (
+            <p className="page-sub quiz-section-title">
+              Lần chơi gần nhất: <b>{games[0].setTitle}</b> ({fmtDate(games[0].endedAt)}) — <Link to="/do-kinh-thanh/ket-qua">xem kết quả</Link>
+            </p>
+          )}
+          {view === 'results' && (games.length === 0 ? (
+            <EmptyState icon={<FiAward />} title="Chưa có lần chơi nào" hint="Chơi xong một phòng, kết quả tự lưu ở đây." />
           ) : (
             <div className="card quiz-games">
               {games.map((g) => (
@@ -205,7 +221,7 @@ const QuizScreen = () => {
                 </button>
               ))}
             </div>
-          )}
+          ))}
         </>
       )}
 

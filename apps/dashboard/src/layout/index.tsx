@@ -1,25 +1,38 @@
 import { Suspense, useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
+import { useAuth } from '../auth/AuthContext';
 import { supabase } from '../lib/supabase';
 import LoadingState from '../ui/LoadingState';
 import MobileTabBar from './components/MobileTabBar';
 import Sidebar from './components/Sidebar';
 import Topbar from './components/Topbar';
+import { canUse } from './nav';
 
-/** Số cuộc trò chuyện khách nhắn mà Ban chưa đọc — đếm lại khi đổi trang, quay lại tab, và mỗi phút. */
-const useUnreadContacts = (): number => {
+/** Số hiện cạnh mục menu: tin nhắn khách chưa đọc, bài người viết gửi đang chờ duyệt. */
+export type NavCounts = { contacts: number; pending: number };
+
+const countRows = async (table: string, column: string): Promise<number> => {
+  if (!supabase) return 0;
+  const { count, error } = await supabase.from(table).select('id', { count: 'exact', head: true }).eq(column, true);
+  return error ? 0 : count ?? 0; // chưa chạy migration 0016 (chưa có cột pending) → 0
+};
+
+/** Đếm lại khi đổi trang, quay lại tab, và mỗi phút — chỉ những gì vai trò được xem. */
+const useNavCounts = (): NavCounts => {
   const { pathname } = useLocation();
-  const [count, setCount] = useState(0);
+  const { profile } = useAuth();
+  const inbox = canUse(profile?.role, 'inbox');
+  const review = canUse(profile?.role, 'content');
+  const [counts, setCounts] = useState<NavCounts>({ contacts: 0, pending: 0 });
   useEffect(() => {
-    if (!supabase) return undefined;
-    const client = supabase;
+    if (!supabase || (!inbox && !review)) return undefined;
     let alive = true;
     const load = async () => {
-      const { count: n, error } = await client
-        .from('contact_threads')
-        .select('id', { count: 'exact', head: true })
-        .eq('unread_admin', true);
-      if (alive && !error) setCount(n ?? 0);
+      const [contacts, pending] = await Promise.all([
+        inbox ? countRows('contact_threads', 'unread_admin') : 0,
+        review ? countRows('posts', 'pending') : 0,
+      ]);
+      if (alive) setCounts({ contacts, pending });
     };
     load();
     const timer = window.setInterval(load, 60_000);
@@ -29,16 +42,16 @@ const useUnreadContacts = (): number => {
       window.clearInterval(timer);
       window.removeEventListener('focus', load);
     };
-  }, [pathname]);
-  return count;
+  }, [pathname, inbox, review]);
+  return counts;
 };
 
 const DashboardLayout = () => {
-  const unread = useUnreadContacts();
+  const counts = useNavCounts();
   return (
     <div className="shell">
       {/* Sidebar cho màn hình lớn — CSS tự ẩn trên mobile, nhường chỗ cho thanh tab dưới */}
-      <Sidebar unread={unread} />
+      <Sidebar counts={counts} />
       <div className="shell-main">
         <Topbar />
         <main className="shell-content">
@@ -48,7 +61,7 @@ const DashboardLayout = () => {
           </Suspense>
         </main>
       </div>
-      <MobileTabBar unread={unread} />
+      <MobileTabBar counts={counts} />
     </div>
   );
 };

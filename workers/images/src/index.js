@@ -152,15 +152,20 @@ async function sendAlert(env, usage) {
   }).catch(() => {});
 }
 
-/** Thành viên đã đăng nhập dashboard và được duyệt (hàm is_approved trên Supabase). */
-async function isApproved(request, env) {
+/**
+ * Quyền của người gọi theo hàm Supabase (migration 0016):
+ *   is_approved — ban nội dung (Admin, BĐH, Linh vụ); is_member — mọi tài khoản đã duyệt; can_quiz — Ban Đố KT.
+ * Chưa chạy 0016 (hàm chưa có → 404) thì lùi về is_approved như trước.
+ */
+async function isApproved(request, env, fn = 'is_approved') {
   const auth = request.headers.get('Authorization') || '';
   if (!auth.startsWith('Bearer ')) return false;
-  const response = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/is_approved`, {
+  const response = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/${fn}`, {
     method: 'POST',
     headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: auth, 'Content-Type': 'application/json' },
     body: '{}',
   });
+  if (response.status === 404 && fn !== 'is_approved') return isApproved(request, env);
   return response.ok && (await response.json()) === true;
 }
 
@@ -346,7 +351,8 @@ export default {
     }
     if (key === '_list') return handleList(request, env, cors);
     if (key.startsWith('quiz/')) {
-      return (await handleQuiz(request, env, key, cors, isApproved, json)) || json({ error: 'Không tìm thấy' }, 404, cors);
+      const canQuiz = (req, e) => isApproved(req, e, 'can_quiz');
+      return (await handleQuiz(request, env, key, cors, canQuiz, json)) || json({ error: 'Không tìm thấy' }, 404, cors);
     }
     const kind = kindOf(key);
     if (!kind) return json({ error: 'Không tìm thấy' }, 404, cors);
@@ -376,7 +382,8 @@ export default {
     if (request.method !== 'PUT' && request.method !== 'DELETE') {
       return json({ error: 'Phương thức không hỗ trợ' }, 405, cors);
     }
-    if (!(await isApproved(request, env))) {
+    // Người viết bài / Ban Đố KT cũng tải ảnh (ảnh bài, ảnh câu đố, nhạc) — mọi tài khoản đã duyệt.
+    if (!(await isApproved(request, env, 'is_member'))) {
       return json({ error: 'Cần đăng nhập dashboard bằng tài khoản đã được duyệt.' }, 401, cors);
     }
     return request.method === 'PUT' ? handlePut(request, env, ctx, key, kind, cors) : handleDelete(env, key, cors);

@@ -76,8 +76,9 @@ async function authorize(req) {
     `profiles?id=eq.${user.id}&select=full_name,role,approved`,
   );
   const [profile] = (await profileRes.json().catch(() => [])) || [];
-  if (!profile?.approved) {
-    return { ok: false, status: 403, error: 'Tài khoản chưa được duyệt để gửi thông báo.' };
+  // Chỉ ban phụ trách nội dung (Admin tổng, BĐH, Linh vụ) — không phải Ban Đố KT / người viết bài.
+  if (!profile?.approved || !['admin', 'bdh', 'linhvu'].includes(profile.role)) {
+    return { ok: false, status: 403, error: 'Tài khoản chưa được cấp quyền gửi thông báo.' };
   }
 
   return { ok: true, name: profile.full_name || user.email };

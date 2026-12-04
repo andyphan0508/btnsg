@@ -8,6 +8,23 @@ const PUSH_API_BASE: string = (import.meta.env.VITE_PUSH_API_URL as string | und
 
 export const isPushConfigured = Boolean(PUSH_API_BASE) && isSupabaseConfigured;
 
+/** Gọi API của trang landing kèm token đăng nhập (push-send, admin-users). */
+export const callLandingApi = async <T = Record<string, unknown>>(path: string, body: unknown): Promise<T> => {
+  if (!PUSH_API_BASE) throw new Error('Chưa cấu hình VITE_PUSH_API_URL (địa chỉ trang landing đã deploy).');
+  if (!supabase) throw new Error('Cần đăng nhập bằng tài khoản Supabase.');
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) throw new Error('Phiên đăng nhập đã hết hạn — vui lòng đăng nhập lại.');
+  const response = await fetch(`${PUSH_API_BASE.replace(/\/$/, '')}${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify(body),
+  });
+  const payload = await response.json().catch(() => null);
+  if (!response.ok || !payload?.ok) throw new Error(payload?.error || `Lỗi máy chủ (HTTP ${response.status}).`);
+  return payload as T;
+};
+
 export type PushMessageInput = {
   title: string;
   body: string;

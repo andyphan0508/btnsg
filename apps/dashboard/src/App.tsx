@@ -3,7 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './auth/AuthContext';
 import { DialogProvider } from './ui/DialogProvider';
 import { FINANCE_ENABLED, INTERNAL_ENABLED } from './lib/features';
-import { RequireAdmin, RequireAuth } from './auth/guards';
+import { RequireAuth } from './auth/guards';
 import DashboardLayout from './layout';
 import LoadingState from './ui/LoadingState';
 import LoginScreen from './screens/Login';
@@ -36,6 +36,7 @@ const ActivityPagesScreen = lazy(() => import('./screens/ActivityPages'));
 const ThemeYearEditorScreen = lazy(() => import('./screens/ThemeYearEditor'));
 const VideosScreen = lazy(() => import('./screens/Videos'));
 const QuizScreen = lazy(() => import('./screens/Quiz'));
+const QuizThemeScreen = lazy(() => import('./screens/Quiz/Theme'));
 const QuizHostScreen = lazy(() => import('./screens/Quiz/Host'));
 const QuizDisplayScreen = lazy(() => import('./screens/Quiz/Display'));
 
@@ -79,7 +80,9 @@ export default function App() {
               <Route path="/dang-bai" element={<NewsScreen />} />
               <Route path="/tinh-nguyen-bai" element={<NewsScreen key="tn" />} />
               <Route path="/video" element={<VideosScreen />} />
-              <Route path="/do-kinh-thanh" element={<QuizScreen />} />
+              <Route path="/do-kinh-thanh" element={<QuizScreen view="sets" />} />
+              <Route path="/do-kinh-thanh/ket-qua" element={<QuizScreen view="results" key="results" />} />
+              <Route path="/do-kinh-thanh/giao-dien" element={<QuizThemeScreen />} />
               <Route path="/khoanh-khac" element={<MomentsScreen />} />
               <Route path="/thong-bao-day" element={<PushNotifyScreen />} />
               <Route path="/website/:pageId?" element={<WebsiteScreen />} />
@@ -91,9 +94,8 @@ export default function App() {
                 path="/trinh-dieu-chinh/hoat-dong"
                 element={<Navigate to="/trinh-dieu-chinh/sinh-hoat" replace />}
               />
-              <Route element={<RequireAdmin />}>
-                <Route path="/tai-khoan" element={<AccountsScreen />} />
-              </Route>
+              {/* Quyền từng trang (kể cả Tài khoản chỉ cho Admin tổng) do RequireAuth + layout/nav.ts kiểm. */}
+              <Route path="/tai-khoan" element={<AccountsScreen />} />
             </Route>
           </Route>
         </Routes>

@@ -448,7 +448,7 @@
 .qt-custom { background: conic-gradient(#f5c77a, #ff9f80, #c3a6ff, #7cc6fe, #7ee0c3, #f5c77a); }
 .qt-custom input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .qt-bg { display: flex; flex-direction: column; gap: 8px; }
-.qt-bg img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
+.qt-bg img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; border: 0; }
 .qt-range { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; font-size: 0.84rem; font-weight: 600; color: var(--ink-2); }
 .qt-range input { accent-color: var(--brand); }
 .qt-track { padding: 10px 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }

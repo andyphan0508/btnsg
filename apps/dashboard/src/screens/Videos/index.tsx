@@ -377,6 +377,7 @@ const VideosScreen = () => {
                   </div>
 
                   <div className="video-admin-actions">
+                    <div className="video-admin-toggles">
                     <button
                       type="button"
                       className="btn btn-outline btn-sm"
@@ -408,9 +409,12 @@ const VideosScreen = () => {
                       {item.published ? <FiEye /> : <FiEyeOff />}
                       {item.published ? 'Hiện' : 'Ẩn'}
                     </button>
+                    </div>
+                    <div className="video-admin-tools">
                     <button
                       type="button"
-                      className="btn btn-outline btn-sm"
+                      className="btn btn-ghost btn-icon"
+                      aria-label="Chia sẻ"
                       onClick={() => setShareVideo(item)}
                       title="Chia sẻ lên Facebook, Zalo, Telegram…"
                     >
@@ -420,28 +424,32 @@ const VideosScreen = () => {
                       href={`${(LANDING_URL || PUBLIC_LANDING_URL).replace(/\/$/, '')}/video/${item.id}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="btn btn-outline btn-sm"
+                      className="btn btn-ghost btn-icon"
+                      aria-label="Mở trang chi tiết video"
                       title="Mở trang chi tiết video"
                     >
                       <FiExternalLink />
                     </a>
                     <button
                       type="button"
-                      className="btn btn-outline btn-sm"
+                      className="btn btn-ghost btn-icon"
                       onClick={() => openEditModal(index)}
+                      aria-label="Chỉnh sửa"
                       title="Chỉnh sửa"
                     >
                       <FiEdit2 />
                     </button>
                     <button
                       type="button"
-                      className="btn btn-outline btn-sm"
+                      className="btn btn-ghost btn-icon video-admin-del"
                       disabled={isSaving}
                       onClick={() => handleDelete(index)}
+                      aria-label="Xóa video"
                       title="Xóa video"
                     >
                       <FiTrash2 />
                     </button>
+                    </div>
                   </div>
                 </div>
               </article>

@@ -545,6 +545,11 @@ button { font-family: var(--font-sans); }
 .badge-grey { background: var(--bg-subtle); color: var(--text-body); border-color: var(--border); }
 .badge-amber { background: var(--warning-soft); color: var(--warning); border-color: rgb(138 90 11 / 0.2); }
 .badge-navy { background: var(--navy); color: #fff; }
+/* Tên khác đang dùng ở vài màn (Video): cùng bảng màu */
+.badge-info { background: var(--info-soft); color: var(--info); }
+.badge-muted { background: var(--bg-subtle); color: var(--text-body); }
+.badge-warn { background: var(--warning-soft); color: var(--warning); }
+.badge-danger { background: var(--danger-soft); color: var(--danger); }
 
 /* ---------- Table ---------- */
 .table-wrap {
@@ -2167,14 +2172,19 @@ body:has(.sticky-actions) .toast-stack { bottom: 84px; }
   overflow: hidden;
 }
 
+/* Hàng nút: bật/tắt (chữ) bên trái, công cụ (chỉ icon) gom bên phải */
 .video-admin-actions {
   margin-top: auto;
-  padding-top: 8px;
+  padding-top: 10px;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  border-top: 1px solid var(--line);
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
+.video-admin-toggles, .video-admin-tools { display: flex; flex-wrap: wrap; gap: 6px; }
+.video-admin-tools { gap: 2px; margin-left: auto; }
+.video-admin-del:hover:not(:disabled) { background: var(--danger-soft); color: var(--danger); }
 
 .video-modal-grid {
   display: grid;
@@ -2975,3 +2985,18 @@ a.stx-stat:hover { background: var(--surface-2); }
 .empty strong { color: var(--text-strong); font-size: 1rem; }
 .empty span { max-width: 52ch; }
 .empty .btn { margin-top: 8px; }
+
+/* Bỏ viền ở các khối/khung còn lại: tách bằng nền + bóng đổ thay cho đường kẻ.
+   Giữ viền cho: ô tick, dòng bảng, khung cắt ảnh, nút play trên ảnh. */
+.kanban-col, .website-item, .bulk-section, .fb-preview-card, .theme-preview-box, .sheet-preview-box,
+.duty-editor-row, .hero-preset-card {
+  border-color: transparent;
+  box-shadow: var(--elev-1);
+}
+.mtab-sheet-item, .bulk-bar, .moment-tag-pill, .moment-modal-img-wrap, .wp-post-thumb, .wp-cover-thumb,
+.showcase-card-badge, .showcase-modal-preview, .contacts-msg.admin .contacts-bubble, .stx-chip, .stats-orphan,
+.apg-item, .form-error, .fb-draft-warn, .wp-saved-banner, .website-image img, .website-preview iframe,
+.rte-pick-thumb, .hero-preset-thumb, .website-item[open] > summary {
+  border-color: transparent;
+}
+.wp-title-input, .rte-select { border-color: transparent; background: var(--bg-input); }

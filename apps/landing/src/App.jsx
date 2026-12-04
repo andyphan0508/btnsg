@@ -3,6 +3,7 @@ import { LazyMotion, domAnimation } from "motion/react";
 import { Route, Routes, useLocation } from "react-router-dom";
 import Nav from "./components/Nav.jsx";
 import BottomNav from "./components/BottomNav.jsx";
+import SideRail from "./components/SideRail.jsx";
 import Footer from "./components/Footer.jsx";
 import ContactFab from "./components/ContactFab.jsx";
 import PushPrompt from "./components/PushPrompt.jsx";
@@ -82,6 +83,7 @@ export default function App() {
     <LazyMotion features={domAnimation}>
       <ScrollManager />
       {!game && <Nav />}
+      {!game && <SideRail />}
       <div className="page" key={location.pathname}>
         <ErrorBoundary resetKey={location.pathname}>
           <Suspense fallback={<PageSkeleton />}>

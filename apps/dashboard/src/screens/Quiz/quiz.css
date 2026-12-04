@@ -249,7 +249,8 @@
 @keyframes qs-pulse { 50% { opacity: 0.35; } }
 
 /* ===== Bảng điều khiển (laptop người dẫn) ===== */
-.qc { position: fixed; inset: 0; display: flex; flex-direction: column; overflow: hidden; background: #1a1410; color: #f3ebe1; font-size: 14px; }
+/* Không đặt tên lớp "qc" — bộ lọc quảng cáo tiếng Việt (qc = quảng cáo) ẩn nó. */
+.quiz-ctl { position: fixed; inset: 0; display: flex; flex-direction: column; overflow: hidden; background: #1a1410; color: #f3ebe1; font-size: 14px; }
 .qc-center { margin: auto; padding: 24px; display: grid; justify-items: center; gap: 14px; text-align: center; }
 .qc-bar { flex: none; display: flex; align-items: center; gap: 10px; padding: 10px 18px; background: #211913; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
 .qc-title { min-width: 0; display: grid; margin-right: 6px; }
@@ -411,11 +412,11 @@
 .qc-float .qc-primary { min-width: 0; padding: 10px 18px; font-size: 15px; box-shadow: none; }
 
 @media (max-width: 1100px) {
-  .qc { overflow: auto; }
+  .quiz-ctl { overflow: auto; }
   .qc-main { grid-template-columns: 1fr; }
   .qc-bar { flex-wrap: wrap; }
   .qc-players { max-height: 70vh; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .qs *, .qc * { animation: none !important; transition: none !important; }
+  .qs *, .quiz-ctl * { animation: none !important; transition: none !important; }
 }

@@ -237,7 +237,7 @@ export default function QuizHostScreen() {
 
   if (!host || error) {
     return (
-      <div className="qc qc-center">
+      <div className="quiz-ctl qc-center">
         <h1>{error || 'Máy này không mở phòng này'}</h1>
         <p>Phòng chỉ điều khiển được trên máy đã bấm “Bắt đầu chơi”.</p>
         <Link className="qc-btn" to="/do-kinh-thanh">
@@ -280,7 +280,7 @@ export default function QuizHostScreen() {
 
   const displays = state?.displays ?? 0;
   return (
-    <div className={`qc is-${phase}`}>
+    <div className={`quiz-ctl is-${phase}`}>
       <header className="qc-bar">
         <div className="qc-title">
           <b>{state?.title ?? host.title}</b>

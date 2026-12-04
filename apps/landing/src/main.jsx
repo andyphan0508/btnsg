@@ -8,6 +8,8 @@ import { hydrateCachedSiteContent, listenForPreview, loadSiteContent } from './l
 import { installLoadingIndicator } from './lib/loading.js'
 import './fonts.css'
 import './index.css'
+// CSS đố vui gộp vào file CSS chính: file tách riêng có thể bị trình chặn quảng cáo chặn.
+import './pages/quiz.css'
 
 // Sau mỗi lần deploy, tab đang mở có thể xin chunk trang cũ đã bị thay → tải lại trang
 // (tối đa 1 lần / 10 giây) thay vì để người xem kẹt ở màn hình trắng.

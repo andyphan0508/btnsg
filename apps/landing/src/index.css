@@ -6785,11 +6785,17 @@ html:not(.has-navigated) .page > * {
    Màn hình nhỏ hơn vẫn dùng thanh trên + dock dưới như cũ. */
 .srail { display: none; }
 
-@media (min-width: 1241px) {
+/* (hover: hover): iPad ngang ≥1241px không rê chuột được → giữ thanh trên + dock dưới như cũ. */
+@media (min-width: 1241px) and (hover: hover) {
   :root { --rail-w: 4.25rem; --rail-open: 15.5rem; --rail-gap: 1rem; }
-  body { padding-left: calc(var(--rail-w) + var(--rail-gap) * 1.5); }
-  .nav-pill { display: none; }
+  /* :has — trang không có thanh dọc (màn chơi /do-vui) không bị chừa lề trái. */
+  body:has(.srail) { padding-left: calc(var(--rail-w) + var(--rail-gap) * 1.5); }
+  body:has(.srail) .nav-pill { display: none; }
   .push-prompt { left: calc(var(--rail-w) + var(--rail-gap) * 2); }
+  /* Không còn thanh trên → bỏ khoảng chừa cho nó ở đầu trang. */
+  body:has(.srail) :is(.hero, .hero-human, .page-hero, .video-detail-page) { padding-top: clamp(2rem, 4vh, 3rem); }
+  body:has(.srail) :is(.page-hero, .hero).page-hero--cover,
+  body:has(.srail) .hero.hero-theme--cover { margin-top: var(--rail-gap); }
 
   .srail {
     position: fixed;
@@ -6973,12 +6979,12 @@ html:not(.has-navigated) .page > * {
   }
 }
 
-@media (min-width: 1241px) and (max-height: 760px) {
+@media (min-width: 1241px) and (hover: hover) and (max-height: 760px) {
   .srail-item { height: 2.3rem; }
   .srail-logo img { width: 2.4rem; height: 2.4rem; }
 }
 
-@media (min-width: 1241px) and (prefers-reduced-motion: reduce) {
+@media (min-width: 1241px) and (hover: hover) and (prefers-reduced-motion: reduce) {
   .srail, .srail-label, .srail-caret, .srail-cta { transition: none; }
   .srail-menu { animation: none; }
 }

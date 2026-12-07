@@ -172,8 +172,8 @@ export type Plan = {
 };
 
 /* ---------- Tài khoản & phân quyền ---------- */
-/** admin: Admin tổng · bdh: Ban Điều Hành (như cũ) · linhvu: Ban Linh vụ · quiz: Ban Đố Kinh Thánh · writer: viết Tin tức. */
-export type ProfileRole = "admin" | "bdh" | "linhvu" | "quiz" | "writer";
+/** admin: Trưởng ban · bdh: Ban Điều Hành · linhvu: Ban Linh vụ · truyenthong: Ban Truyền thông · quiz: Ban Đố Kinh Thánh. */
+export type ProfileRole = "admin" | "bdh" | "linhvu" | "truyenthong" | "quiz";
 
 export type Profile = {
   id: string;
@@ -358,18 +358,22 @@ export const PROFILE_ROLE_LABELS: Record<ProfileRole, string> = {
   admin: "Trưởng ban (Admin tổng)",
   bdh: "Ban Điều Hành",
   linhvu: "Ban Linh vụ",
+  truyenthong: "Ban Truyền thông",
   quiz: "Ban Đố Kinh Thánh",
-  writer: "Người viết bài",
 };
 
 /** Mô tả quyền của từng vai trò (màn Tài khoản). */
 export const PROFILE_ROLE_HINTS: Record<ProfileRole, string> = {
-  admin: "Trưởng ban — toàn quyền, kể cả tạo tài khoản và phân quyền cho các ban.",
-  bdh: "Mọi mục trừ Tài khoản (như trước đây).",
-  linhvu: "Đăng bài, ảnh, bài giảng, video, chương trình; sửa trang web; duyệt bài; tin nhắn, số liệu.",
-  quiz: "Chỉ Đố Kinh Thánh: bộ đề, mở phòng, kết quả, nhạc & giao diện.",
-  writer: "Chỉ viết Tin tức; bài chờ Ban Linh vụ / Admin duyệt rồi mới lên web.",
+  admin: "Trưởng ban — toàn quyền, tạo tài khoản, duyệt thay đổi của các ban.",
+  bdh: "Mọi mục trừ Tài khoản; thay đổi nội dung chờ Trưởng ban duyệt.",
+  linhvu: "Tin tức + Tĩnh nguyện; chờ Trưởng ban duyệt rồi mới lên web.",
+  truyenthong: "Tin tức, Tĩnh nguyện, Ảnh, Video; chờ Trưởng ban duyệt rồi mới lên web.",
+  quiz: "Chỉ Đố Kinh Thánh: bộ đề, mở phòng, kết quả, nhạc & giao diện (lưu ngay).",
 };
+
+/** Vai trò mà thay đổi nội dung web phải chờ Trưởng ban duyệt. */
+export const needsReview = (role: ProfileRole | undefined): boolean =>
+  role === "bdh" || role === "linhvu" || role === "truyenthong";
 
 export const PROFILE_ROLES = Object.keys(PROFILE_ROLE_LABELS) as ProfileRole[];
 

@@ -12,6 +12,7 @@ import {
 import { SITE_LINK_OPTIONS } from '@btnsg/shared';
 import LoadingState from '../../ui/LoadingState';
 import { useDialog } from '../../ui/DialogProvider';
+import { reviewMode, submitChange } from '../../api/changeRequests';
 
 /** Mẫu soạn nhanh — bấm là điền sẵn, chỉ cần sửa lại chi tiết. */
 const QUICK_TEMPLATES: {
@@ -50,7 +51,7 @@ const MAX_BODY = 160;
 const DAILY_SOFT_LIMIT = 3;
 
 const PushNotifyScreen = () => {
-  const { confirm } = useDialog();
+  const { confirm, notify } = useDialog();
   // 1. State
   const [title, setTitle] = useState<string>('');
   const [body, setBody] = useState<string>('');
@@ -95,7 +96,16 @@ const PushNotifyScreen = () => {
       setIsSending(true);
       setSendError(null);
       setSendResult(null);
-      const result = await sendPushMessage({ title: title.trim(), body: body.trim(), url: url.trim() });
+      const message = { title: title.trim(), body: body.trim(), url: url.trim() };
+      // BĐH: thông báo đẩy cũng chờ Trưởng ban duyệt — duyệt xong mới gửi tới mọi thiết bị.
+      if (reviewMode()) {
+        await submitChange('push', 'send', '', message, message.title);
+        notify('Đã gửi — thông báo sẽ được đẩy sau khi Trưởng ban duyệt.');
+        setTitle('');
+        setBody('');
+        return;
+      }
+      const result = await sendPushMessage(message);
       setSendResult(result);
       setTitle('');
       setBody('');

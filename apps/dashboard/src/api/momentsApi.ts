@@ -6,6 +6,7 @@ import { normalizeTag } from '@btnsg/shared';
 import { supabase } from '../lib/supabase';
 import { deleteImages, imageUrl, uploadImage } from '../lib/images';
 import type { GalleryImage } from '../utils/imageCompress';
+import { myOpenChanges, overlayRows, reviewMode, submitChange } from './changeRequests';
 
 export type Moment = {
   id: string;
@@ -58,6 +59,19 @@ const fromRow = (row: MomentRow): Moment => ({
   programTitle: row.program_title ?? '',
 });
 
+const toRowOf = (m: Moment): MomentRow => ({
+  id: m.id,
+  album: m.album,
+  caption: m.caption,
+  taken_on: m.takenOn,
+  path: m.path,
+  thumb_path: m.thumbPath,
+  bytes: m.bytes,
+  tags: m.tags,
+  program_id: m.programId,
+  program_title: m.programTitle,
+});
+
 /** "Trại hè, truyền giảng ,, Trại Hè" → ["Trại hè", "truyền giảng"] (NFC, bỏ trùng không phân biệt hoa thường). */
 export const parseTags = (text: string): string[] => {
   const seen = new Set<string>();
@@ -82,7 +96,7 @@ export const momentsApi = {
       .order('taken_on', { ascending: false, nullsFirst: false })
       .order('created_at', { ascending: false });
     if (error) throw new Error(error.message);
-    return (data as MomentRow[]).map(fromRow);
+    return overlayRows(data as MomentRow[], await myOpenChanges('moments')).map(fromRow);
   },
 
   /** Upload 2 cỡ ảnh rồi ghi 1 dòng; ghi lỗi thì dọn file vừa upload để không mồ côi. */
@@ -113,6 +127,16 @@ export const momentsApi = {
       program_id: meta.programId || null,
       program_title: meta.programTitle?.trim() || '',
     };
+    if (reviewMode()) {
+      const staged = { id: crypto.randomUUID(), ...row };
+      try {
+        await submitChange('moments', 'insert', staged.id, staged, `Ảnh ${meta.album || meta.caption || ''}`.trim());
+      } catch (error) {
+        await deleteImages([path, thumbPath]);
+        throw error;
+      }
+      return fromRow(staged as unknown as MomentRow);
+    }
     const insert = (values: Record<string, unknown>) =>
       client().from('moments').insert(values).select('*').single();
     let { data, error } = await insert(row);
@@ -134,6 +158,7 @@ export const momentsApi = {
   },
 
   setTags: async (moment: Moment, tags: string[]): Promise<Moment> => {
+    if (reviewMode()) return momentsApi.updateMeta(moment, { tags });
     const { data, error } = await client().from('moments').update({ tags }).eq('id', moment.id).select('*').single();
     if (error) throw new Error(error.message);
     return fromRow(data as MomentRow);
@@ -158,6 +183,10 @@ export const momentsApi = {
     if (patch.programId !== undefined) row.program_id = patch.programId || null;
     if (patch.programTitle !== undefined) row.program_title = patch.programTitle.trim();
 
+    if (reviewMode()) {
+      await submitChange('moments', 'update', moment.id, row, `Ảnh ${moment.album || moment.caption}`.trim());
+      return fromRow({ ...toRowOf(moment), ...row } as MomentRow);
+    }
     const update = (values: Record<string, unknown>) =>
       client().from('moments').update(values).eq('id', moment.id).select('*').single();
 
@@ -208,6 +237,8 @@ export const momentsApi = {
   },
 
   remove: async (moment: Moment): Promise<void> => {
+    // Các ban: yêu cầu xoá chờ duyệt — file ảnh còn giữ tới khi Trưởng ban duyệt.
+    if (reviewMode()) return submitChange('moments', 'delete', moment.id, {}, `Ảnh ${moment.album || moment.caption}`.trim());
     const { error } = await client().from('moments').delete().eq('id', moment.id);
     if (error) throw new Error(error.message);
     // Dòng đã xoá thì ảnh không còn hiện ở đâu — file sót lại (nếu lỗi) chỉ tốn dung lượng.
@@ -216,6 +247,10 @@ export const momentsApi = {
 
   bulkRemove: async (items: Moment[]): Promise<void> => {
     if (items.length === 0) return;
+    if (reviewMode()) {
+      for (const m of items) await momentsApi.remove(m);
+      return;
+    }
     const ids = items.map((m) => m.id);
     const { error } = await client().from('moments').delete().in('id', ids);
     if (error) throw new Error(error.message);

@@ -76,8 +76,8 @@ async function authorize(req) {
     `profiles?id=eq.${user.id}&select=full_name,role,approved`,
   );
   const [profile] = (await profileRes.json().catch(() => [])) || [];
-  // Chỉ ban phụ trách nội dung (Admin tổng, BĐH, Linh vụ) — không phải Ban Đố KT / người viết bài.
-  if (!profile?.approved || !['admin', 'bdh', 'linhvu'].includes(profile.role)) {
+  // Chỉ Trưởng ban gửi thẳng — BĐH gửi yêu cầu, Trưởng ban duyệt thì dashboard gửi bằng tài khoản Trưởng ban.
+  if (!profile?.approved || profile.role !== 'admin') {
     return { ok: false, status: 403, error: 'Tài khoản chưa được cấp quyền gửi thông báo.' };
   }
 

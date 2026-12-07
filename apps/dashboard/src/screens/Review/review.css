@@ -1,0 +1,24 @@
+/* Duyệt thay đổi */
+.review-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.review-item { padding: 16px 18px; }
+.review-head { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+.review-main { min-width: 0; flex: 1 1 320px; }
+.review-title { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.review-kind { font-weight: 600; color: var(--text-strong); }
+.review-summary { margin-top: 4px; color: var(--text-body); overflow-wrap: anywhere; }
+.review-meta { font-size: 0.82rem; margin-top: 4px; }
+.review-note { margin-top: 8px; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--warning-soft); color: var(--text-strong); font-size: 0.9rem; }
+.review-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.review-caret { transition: transform var(--transition); }
+.review-caret.open { transform: rotate(180deg); }
+.review-body { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); display: grid; gap: 16px; }
+.review-diff { display: grid; gap: 10px; }
+.review-thumb { width: 160px; max-width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-sm); background: var(--surface-2); }
+.review-field { display: grid; gap: 4px; }
+.review-field-name { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.02em; }
+.review-old, .review-new { padding: 6px 10px; border-radius: var(--radius-sm); font-size: 0.9rem; overflow-wrap: anywhere; white-space: pre-wrap; }
+.review-old { background: var(--red-soft); color: var(--text-body); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--red) 45%, transparent); }
+.review-new { background: var(--green-soft); color: var(--text-strong); }
+.review-stale { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--warning-soft); color: var(--text-strong); font-size: 0.88rem; }
+.review-stale svg { flex: none; margin-top: 2px; color: var(--warning); }
+@media (prefers-reduced-motion: reduce) { .review-caret { transition: none; } }

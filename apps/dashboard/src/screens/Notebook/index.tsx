@@ -13,6 +13,7 @@ import NoteFilters from './components/NoteFilters';
 import NoteList from './components/NoteList';
 import NoteListToolbar, { type Density, type SortOrder } from './components/NoteListToolbar';
 import { deleteStoredUrl } from '../../lib/images';
+import { reviewMode } from '../../api/changeRequests';
 import NoteMetaForm from './components/NoteMetaForm';
 import NotePagination from './components/NotePagination';
 import NotePreview from './components/NotePreview';
@@ -230,7 +231,8 @@ const NotebookScreen = () => {
       };
 
       const saved = editingNoteId ? await noteApi.update(editingNoteId, payload) : await noteApi.create(payload);
-      if (originalAudioUrl && originalAudioUrl !== payload.audioUrl) {
+      // Chờ duyệt thì bài cũ vẫn dùng file cũ — để "dọn file mồ côi" xoá sau khi duyệt.
+      if (!reviewMode() && originalAudioUrl && originalAudioUrl !== payload.audioUrl) {
         // ponytail: file vừa tải lên rồi bấm Hủy không lưu sẽ nằm lại trong kho (chỉ tốn dung lượng).
         await deleteStoredUrl(originalAudioUrl).catch(() => {});
       }

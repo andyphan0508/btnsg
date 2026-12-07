@@ -68,7 +68,7 @@ const Sidebar = ({ counts }: { counts: NavCounts }) => {
         <item.icon />
       </span>
       <span>{item.label}</span>
-      <Count n={badgeOf(item)} label={item.badge === 'pending' ? 'bài chờ duyệt' : 'tin nhắn chưa đọc'} />
+      <Count n={badgeOf(item)} label={item.badge === 'pending' ? 'thay đổi chờ duyệt' : 'tin nhắn chưa đọc'} />
     </Link>
   );
 

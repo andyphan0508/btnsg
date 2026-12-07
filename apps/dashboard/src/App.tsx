@@ -10,6 +10,7 @@ import LoginScreen from './screens/Login';
 
 // Mỗi màn hình tải riêng khi vào tới — bundle đầu nhẹ hơn.
 const AccountsScreen = lazy(() => import('./screens/Accounts'));
+const ReviewScreen = lazy(() => import('./screens/Review'));
 const AnnouncementsScreen = lazy(() => import('./screens/Announcements'));
 const AttendanceScreen = lazy(() => import('./screens/Attendance'));
 const EmailScreen = lazy(() => import('./screens/Email'));
@@ -95,6 +96,7 @@ export default function App() {
                 element={<Navigate to="/trinh-dieu-chinh/sinh-hoat" replace />}
               />
               {/* Quyền từng trang (kể cả Tài khoản chỉ cho Admin tổng) do RequireAuth + layout/nav.ts kiểm. */}
+              <Route path="/duyet" element={<ReviewScreen />} />
               <Route path="/tai-khoan" element={<AccountsScreen />} />
             </Route>
           </Route>

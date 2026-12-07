@@ -9,7 +9,7 @@
  * Biến môi trường: SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY (đã có cho push-send).
  */
 
-const ROLES = ['admin', 'bdh', 'linhvu', 'quiz', 'writer'];
+const ROLES = ['admin', 'bdh', 'linhvu', 'truyenthong', 'quiz'];
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

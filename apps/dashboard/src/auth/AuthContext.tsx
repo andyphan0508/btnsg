@@ -1,15 +1,16 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { PROFILE_ROLES, type Profile, type ProfileRole } from '@btnsg/shared';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import { setChangeAuthor } from '../api/changeRequests';
 
-// Chế độ demo (không có Supabase): thử giao diện từng vai trò bằng ?demoRole=writer|quiz|linhvu|bdh (nhớ trong tab).
+// Chế độ demo (không có Supabase): thử giao diện từng vai trò bằng ?demoRole=linhvu|truyenthong|quiz|bdh (nhớ trong tab).
 const demoRole = (): ProfileRole => {
   const fromUrl = new URLSearchParams(window.location.search).get('demoRole');
   if (fromUrl) sessionStorage.setItem('demoRole', fromUrl);
   const role = (fromUrl ?? sessionStorage.getItem('demoRole') ?? 'admin') as ProfileRole;
   return PROFILE_ROLES.includes(role) ? role : 'admin';
 };
-const toRole = (value: unknown): ProfileRole => (PROFILE_ROLES.includes(value as ProfileRole) ? (value as ProfileRole) : 'writer');
+const toRole = (value: unknown): ProfileRole => (PROFILE_ROLES.includes(value as ProfileRole) ? (value as ProfileRole) : 'linhvu');
 
 const DEMO_PROFILE: Profile = {
   id: 'demo-admin',
@@ -42,7 +43,7 @@ const pendingProfile = (userId: string, email: string): Profile => ({
   id: userId,
   email,
   fullName: email,
-  role: 'writer',
+  role: 'linhvu',
   approved: false,
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
@@ -88,6 +89,9 @@ const fetchProfile = async (userId: string, email: string): Promise<Profile> => 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [loading, setLoading] = useState<boolean>(isSupabaseConfigured);
   const [profile, setProfile] = useState<Profile | null>(isSupabaseConfigured ? null : DEMO_PROFILE);
+  // Các hàm ghi nội dung (api/) cần biết ai đang đăng nhập để gửi chờ duyệt — đặt ngay khi render
+  // (trước effect của màn hình con, vốn chạy trước effect của Provider).
+  setChangeAuthor(profile?.approved ? profile : null);
 
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) return;

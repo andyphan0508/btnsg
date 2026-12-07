@@ -16,6 +16,7 @@ import type {
 } from '@btnsg/shared';
 import { FINANCE_ENABLED } from '../lib/features';
 import { supabase } from '../lib/supabase';
+import { myOpenChanges, overlayRows, reviewMode, submitChange, type ChangeTable } from './changeRequests';
 
 /* ============================================================
    Mapper snake_case (Postgres) ↔ camelCase (types dùng chung)
@@ -203,28 +204,54 @@ const fail = (message: string | undefined): never => {
   throw new Error(message || 'Lỗi truy vấn Supabase');
 };
 
+// Bài giảng & Chương trình là nội dung web: các ban gửi chờ Trưởng ban duyệt thay vì ghi thẳng.
+const STAGED_TABLES = new Set<string>(['notes', 'programs']);
+const staged = (table: string) => STAGED_TABLES.has(table) && reviewMode();
+const summaryOf = (row: Row) => String(row.title ?? row.name ?? '');
+
 export const createSupabaseResourceApi = <T>(mapper: ReturnType<typeof buildMapper<T>>) => ({
   getList: async (): Promise<T[]> => {
     const { data, error } = await client().from(mapper.table).select('*').order('created_at', { ascending: true });
     if (error) fail(error.message);
-    return (data ?? []).map(mapper.fromRow);
+    const rows = (data ?? []) as Row[];
+    return (staged(mapper.table) ? overlayRows(rows, await myOpenChanges(mapper.table as ChangeTable)) : rows).map(mapper.fromRow);
   },
   getById: async (id: string): Promise<T> => {
-    const { data, error } = await client().from(mapper.table).select('*').eq('id', id).single();
+    const mine = staged(mapper.table) ? (await myOpenChanges(mapper.table as ChangeTable)).filter((c) => c.rowId === id) : [];
+    const { data, error } = await client().from(mapper.table).select('*').eq('id', id).maybeSingle();
     if (error) fail(error.message);
-    return mapper.fromRow(data as Row);
+    const [row] = overlayRows(data ? [data as Row] : [], mine);
+    if (!row) fail('Không tìm thấy mục này.');
+    return mapper.fromRow(row);
   },
   create: async (body: Partial<T>): Promise<T> => {
+    if (staged(mapper.table)) {
+      const now = new Date().toISOString();
+      const row = { ...mapper.toRow(body), id: crypto.randomUUID() } as Row;
+      await submitChange(mapper.table as ChangeTable, 'insert', String(row.id), row, summaryOf(row));
+      return mapper.fromRow({ created_at: now, updated_at: now, ...row });
+    }
     const { data, error } = await client().from(mapper.table).insert(mapper.toRow(body)).select('*').single();
     if (error) fail(error.message);
     return mapper.fromRow(data as Row);
   },
   update: async (id: string, body: Partial<T>): Promise<T> => {
+    if (staged(mapper.table)) {
+      const row = mapper.toRow(body) as Row;
+      const current = await createSupabaseResourceApi(mapper).getById(id);
+      await submitChange(mapper.table as ChangeTable, 'update', id, row, summaryOf({ ...(mapper.toRow(current) as Row), ...row }));
+      return mapper.fromRow({ ...(mapper.toRow(current) as Row), ...row, id });
+    }
     const { data, error } = await client().from(mapper.table).update(mapper.toRow(body)).eq('id', id).select('*').single();
     if (error) fail(error.message);
     return mapper.fromRow(data as Row);
   },
   remove: async (id: string): Promise<{ id: string }> => {
+    if (staged(mapper.table)) {
+      const current = await createSupabaseResourceApi(mapper).getById(id).catch(() => null);
+      await submitChange(mapper.table as ChangeTable, 'delete', id, {}, current ? summaryOf(mapper.toRow(current) as Row) : '');
+      return { id };
+    }
     const { error } = await client().from(mapper.table).delete().eq('id', id);
     if (error) fail(error.message);
     return { id };

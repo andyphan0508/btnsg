@@ -1,5 +1,6 @@
 import { apiClient } from './client';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import { myOpenChanges, reviewMode, submitChange } from './changeRequests';
 
 /** Nội dung đã lưu: key mục → giá trị (chưa ghép mặc định — dùng mergeSiteContent khi hiển thị). */
 export type SavedSiteContent = Record<string, unknown>;
@@ -23,11 +24,15 @@ const supabaseSiteContentApi = {
     if (!supabase) throw new Error('Supabase chưa được cấu hình');
     const { data, error } = await supabase.from('site_content').select('key, value');
     if (error) throw formatSiteContentError(error);
-    return Object.fromEntries((data ?? []).map((row) => [row.key, row.value]));
+    const saved: SavedSiteContent = Object.fromEntries((data ?? []).map((row) => [row.key, row.value]));
+    // Bản mình đã gửi chờ duyệt thì mình thấy bản đó (người khác vẫn thấy bản đang chạy trên web).
+    for (const change of await myOpenChanges('site_content')) Object.assign(saved, change.payload);
+    return saved;
   },
   /** Ghi đè các mục được truyền vào (mục khác giữ nguyên). */
   save: async (changes: SavedSiteContent, actorName: string): Promise<void> => {
     if (!supabase) throw new Error('Supabase chưa được cấu hình');
+    if (reviewMode()) return submitChange('site_content', 'update', '', changes, `Trang web: ${Object.keys(changes).join(', ')}`);
     const rows = Object.entries(changes).map(([key, value]) => ({ key, value, updated_by: actorName }));
     const { error } = await supabase.from('site_content').upsert(rows, { onConflict: 'key' });
     if (error) throw formatSiteContentError(error);

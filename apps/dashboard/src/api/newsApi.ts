@@ -6,6 +6,7 @@ import { slugify } from '@btnsg/shared';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { deleteImages, imageUrl, uploadImage } from '../lib/images';
 import { LANDING_URL } from './siteContentApi';
+import { currentUserId, myOpenChanges, overlayRows, reviewMode, submitChange } from './changeRequests';
 import { compressImage, type CompressedImage } from '../utils/imageCompress';
 
 export type PostCategory = 'tin-tuc' | 'tinh-nguyen';
@@ -29,7 +30,7 @@ export type NewsPostMeta = {
   tags: string[];
   /** Câu Kinh Thánh (Tĩnh nguyện), '' nếu không có. */
   scripture: string;
-  /** Người viết bài đã gửi, chờ Linh vụ/Admin duyệt (migration 0016). */
+  /** Bản sửa của mình đang chờ Trưởng ban duyệt (hàng chờ duyệt — migration 0017). */
   pending: boolean;
   /** Lý do bị trả lại ('' nếu không). */
   reviewNote: string;
@@ -60,8 +61,6 @@ export type NewsPostInput = {
   category: PostCategory;
   tags: string[];
   scripture: string;
-  /** true = gửi duyệt, false = rút về nháp, bỏ trống = giữ nguyên. Công khai thì luôn hết chờ duyệt. */
-  pending?: boolean;
   /** Ghi tên người viết — chỉ khi tạo bài mới. */
   authorName?: string;
 };
@@ -161,16 +160,19 @@ export const newsApi = {
         .select(cols)
         .order('date', { ascending: false, nullsFirst: false })
         .order('created_at', { ascending: false });
-    const { data, error } = await selectCols(query);
+    const [{ data, error }, mine] = await Promise.all([selectCols(query), myOpenChanges('posts')]);
     if (error) throw new Error(error.message);
-    return (data as unknown as PostRow[]).map(toMeta);
+    return overlayRows(data as unknown as PostRow[], mine).map(toMeta);
   },
 
   fetchPost: async (postId: string): Promise<NewsPostFull> => {
-    const query = (cols: string) => client().from('posts').select(cols).eq('id', postId).single();
+    // Bài mình mới gửi (chưa duyệt) chưa có trong bảng — đọc từ yêu cầu.
+    const mine = (await myOpenChanges('posts')).filter((c) => c.rowId === postId);
+    const query = (cols: string) => client().from('posts').select(cols).eq('id', postId).maybeSingle();
     const { data, error } = await selectCols(query, ',content,images');
     if (error) throw new Error(error.message);
-    const row = data as unknown as PostRow;
+    const [row] = overlayRows(data ? [data as unknown as PostRow] : [], mine);
+    if (!row) throw new Error('Không tìm thấy bài viết.');
     return {
       ...toMeta(row),
       content: row.content ?? '',
@@ -235,24 +237,25 @@ export const newsApi = {
       published: input.published ?? true,
     };
 
-    const review = {
-      ...(row.published ? { pending: false, review_note: '' } : input.pending !== undefined ? { pending: input.pending } : {}),
-      ...(input.pending ? { review_note: '' } : {}),
-      ...(!postId && input.authorName ? { author_name: input.authorName } : {}),
-    };
+    const author = !postId ? { author_id: currentUserId() || undefined, author_name: input.authorName ?? '' } : {};
     const extra = { category: input.category, tags: input.tags, scripture: input.scripture.trim() };
+
+    if (reviewMode()) {
+      onProgress('Đang gửi Trưởng ban duyệt…');
+      try {
+        await submitChange('posts', postId ? 'update' : 'insert', id, { ...row, ...extra, ...author }, input.title);
+      } catch (error) {
+        await deleteImages(uploaded.map((u) => u.path));
+        throw error;
+      }
+      return id;
+    }
 
     onProgress(postId ? 'Đang cập nhật bài viết…' : 'Đang đăng bài viết…');
     let { error } = await client()
       .from('posts')
-      .upsert({ ...row, ...extra, ...review });
-    if (missingReviewCols(error)) {
-      if (input.pending) {
-        await deleteImages(uploaded.map((u) => u.path));
-        throw new Error('Cần chạy migration 0016 trong Supabase trước khi gửi bài chờ duyệt.');
-      }
-      ({ error } = await client().from('posts').upsert({ ...row, ...extra }));
-    }
+      .upsert({ ...row, ...extra, ...author });
+    if (missingReviewCols(error)) ({ error } = await client().from('posts').upsert({ ...row, ...extra }));
     if (missingNewCols(error)) {
       if (input.category === 'tinh-nguyen') {
         await deleteImages(uploaded.map((u) => u.path));
@@ -267,17 +270,10 @@ export const newsApi = {
     return id;
   },
 
-  /** Linh vụ/Admin duyệt bài người viết gửi: đăng lên web, hoặc trả lại kèm lý do. */
-  reviewPost: async (postId: string, approve: boolean, note = ''): Promise<void> => {
-    const { error } = await client()
-      .from('posts')
-      .update(approve ? { pending: false, published: true, review_note: '' } : { pending: false, review_note: note.trim() })
-      .eq('id', postId);
-    if (error) throw new Error(error.message);
-  },
-
   deletePost: async (postId: string): Promise<void> => {
-    const { images } = await newsApi.fetchPost(postId);
+    const { images, title } = await newsApi.fetchPost(postId);
+    // Các ban: yêu cầu xoá chờ duyệt — ảnh còn giữ tới khi Trưởng ban duyệt.
+    if (reviewMode()) return submitChange('posts', 'delete', postId, {}, title);
     const { error } = await client().from('posts').delete().eq('id', postId);
     if (error) throw new Error(error.message);
     // Bài đã xoá thì ảnh không còn hiện ở đâu — file sót lại (nếu lỗi) chỉ tốn dung lượng.

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { FiCheck, FiCornerUpLeft, FiEdit2, FiExternalLink, FiFileText, FiSearch, FiShare2, FiTrash2 } from 'react-icons/fi';
+import { FiEdit2, FiExternalLink, FiFileText, FiSearch, FiShare2, FiTrash2 } from 'react-icons/fi';
 import { POST_CATEGORY_LABEL, postPath, type NewsPostMeta, type PostCategory } from '../../../api/newsApi';
 import { PUBLIC_LANDING_URL } from '../../../ui/FacebookShareModal';
 import EmptyState from '../../../ui/EmptyState';
@@ -15,20 +15,18 @@ type NewsPostListProps = {
   onEdit: (post: NewsPostMeta) => void;
   onDelete: (post: NewsPostMeta) => void;
   onShare: (post: NewsPostMeta) => void;
-  /** Người viết không sửa/xoá được bài đã lên web. */
   canEdit: (post: NewsPostMeta) => boolean;
   showCategory: boolean;
-  /** Linh vụ/Admin: duyệt & đăng / trả lại bài chờ duyệt. */
-  onReview?: (post: NewsPostMeta, approve: boolean) => void;
 };
 
+// "Chờ duyệt" / "Bị trả lại": bản sửa của mình còn trong hàng chờ Trưởng ban duyệt.
 const statusOf = (post: NewsPostMeta) =>
-  post.published
-    ? { label: 'Công khai', cls: 'badge-green' }
-    : post.pending
+  post.pending
     ? { label: 'Chờ duyệt', cls: 'badge-amber' }
     : post.reviewNote
     ? { label: 'Bị trả lại', cls: 'badge-red' }
+    : post.published
+    ? { label: 'Công khai', cls: 'badge-green' }
     : { label: 'Bản nháp', cls: 'badge-grey' };
 
 const formatDate = (isoDate: string): string => {
@@ -49,7 +47,6 @@ const NewsPostList = ({
   onShare,
   canEdit,
   showCategory,
-  onReview,
 }: NewsPostListProps) => {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'published' | 'draft' | 'pending'>('all');
@@ -75,10 +72,6 @@ const NewsPostList = ({
   const publishedCount = useMemo(() => posts.filter((p) => p.published).length, [posts]);
   const draftCount = posts.length - publishedCount;
   const pendingCount = useMemo(() => posts.filter((p) => p.pending).length, [posts]);
-  // Có bài chờ duyệt thì người duyệt thấy ngay danh sách cần xử lý.
-  useEffect(() => {
-    if (onReview && pendingCount > 0) setStatusFilter('pending');
-  }, [Boolean(onReview), pendingCount > 0]);
 
   return (
     <div className="card">
@@ -114,7 +107,7 @@ const NewsPostList = ({
           >
             Bản nháp ({draftCount})
           </button>
-          {(onReview || pendingCount > 0) && (
+          {pendingCount > 0 && (
             <button
               type="button"
               className={statusFilter === 'pending' ? 'active' : undefined}
@@ -205,28 +198,17 @@ const NewsPostList = ({
                   </div>
                   <div className="cell-muted" style={{ fontSize: '0.82rem', marginTop: 2 }}>
                     {formatDate(post.date)}
-                    {post.authorName && onReview ? ` · ${post.authorName}` : ''}
                     {post.description ? ` — ${post.description}` : ''}
                   </div>
-                  {!post.published && !post.pending && post.reviewNote && (
+                  {!post.pending && post.reviewNote && (
                     <div style={{ fontSize: '0.82rem', marginTop: 2, color: 'var(--red)' }}>Cần sửa: {post.reviewNote}</div>
                   )}
                 </div>
 
                 <div className="wp-post-actions">
-                  {onReview && post.pending && (
-                    <>
-                      <button type="button" className="btn btn-primary btn-sm" onClick={() => onReview(post, true)}>
-                        <FiCheck /> Duyệt & đăng
-                      </button>
-                      <button type="button" className="btn btn-outline btn-sm" onClick={() => onReview(post, false)}>
-                        <FiCornerUpLeft /> Trả lại
-                      </button>
-                    </>
-                  )}
                   {editable && (
                     <button type="button" className="btn btn-outline btn-sm" onClick={() => onEdit(post)}>
-                      <FiEdit2 /> {onReview && post.pending ? 'Xem' : 'Sửa'}
+                      <FiEdit2 /> Sửa
                     </button>
                   )}
                   <button type="button" className="btn btn-outline btn-sm" onClick={() => onShare(post)}>

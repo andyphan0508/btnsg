@@ -54,7 +54,7 @@ const MobileTabBar = ({ counts }: Props) => {
     item.badge === 'contacts' ? (
       <Badge count={counts.contacts} label="tin nhắn chưa đọc" />
     ) : item.badge === 'pending' ? (
-      <Badge count={counts.pending} label="bài chờ duyệt" />
+      <Badge count={counts.pending} label="thay đổi chờ duyệt" />
     ) : null;
 
   const sheetItem = (item: NavItem) => (

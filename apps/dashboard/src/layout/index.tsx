@@ -7,8 +7,9 @@ import MobileTabBar from './components/MobileTabBar';
 import Sidebar from './components/Sidebar';
 import Topbar from './components/Topbar';
 import { canUse } from './nav';
+import { countChanges } from '../api/changeRequests';
 
-/** Số hiện cạnh mục menu: tin nhắn khách chưa đọc, bài người viết gửi đang chờ duyệt. */
+/** Số hiện cạnh mục menu: tin nhắn khách chưa đọc; thay đổi chờ duyệt (Trưởng ban) / bị trả lại (các ban). */
 export type NavCounts = { contacts: number; pending: number };
 
 const countRows = async (table: string, column: string): Promise<number> => {
@@ -22,7 +23,7 @@ const useNavCounts = (): NavCounts => {
   const { pathname } = useLocation();
   const { profile } = useAuth();
   const inbox = canUse(profile?.role, 'inbox');
-  const review = canUse(profile?.role, 'content');
+  const review = canUse(profile?.role, 'review');
   const [counts, setCounts] = useState<NavCounts>({ contacts: 0, pending: 0 });
   useEffect(() => {
     if (!supabase || (!inbox && !review)) return undefined;
@@ -30,7 +31,7 @@ const useNavCounts = (): NavCounts => {
     const load = async () => {
       const [contacts, pending] = await Promise.all([
         inbox ? countRows('contact_threads', 'unread_admin') : 0,
-        review ? countRows('posts', 'pending') : 0,
+        review ? countChanges() : 0,
       ]);
       if (alive) setCounts({ contacts, pending });
     };

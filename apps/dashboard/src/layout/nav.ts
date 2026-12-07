@@ -5,6 +5,7 @@ import {
   FiBarChart2,
   FiBookOpen,
   FiCalendar,
+  FiCheckCircle,
   FiCheckSquare,
   FiClipboard,
   FiDollarSign,
@@ -40,14 +41,16 @@ import { FINANCE_ENABLED, INTERNAL_ENABLED } from '../lib/features';
  * Khu vực quyền: mỗi mục menu thuộc 1 khu vực, mỗi vai trò được vào một số khu vực (ROLE_AREAS).
  * Menu, thanh tab điện thoại, trang mặc định và chặn đường dẫn đều đọc từ đây.
  */
-export type Area = 'start' | 'news' | 'content' | 'site' | 'inbox' | 'quiz' | 'admin' | 'internal';
+export type Area = 'start' | 'news' | 'media' | 'content' | 'site' | 'inbox' | 'quiz' | 'review' | 'admin' | 'internal';
 
+// news: Tin tức + Tĩnh nguyện · media: Ảnh + Video · content: Bài giảng, Chương trình, Gửi thông báo
+// review: Duyệt thay đổi (Trưởng ban duyệt; các ban xem yêu cầu của mình). Đố KT không qua duyệt.
 export const ROLE_AREAS: Record<ProfileRole, Area[]> = {
-  admin: ['start', 'news', 'content', 'site', 'inbox', 'quiz', 'admin', 'internal'],
-  bdh: ['start', 'news', 'content', 'site', 'inbox', 'quiz', 'internal'],
-  linhvu: ['start', 'news', 'content', 'site', 'inbox'],
+  admin: ['start', 'news', 'media', 'content', 'site', 'inbox', 'quiz', 'review', 'admin', 'internal'],
+  bdh: ['start', 'news', 'media', 'content', 'site', 'inbox', 'quiz', 'review', 'internal'],
+  linhvu: ['news', 'review'],
+  truyenthong: ['news', 'media', 'review'],
   quiz: ['quiz'],
-  writer: ['news'],
 };
 export const canUse = (role: ProfileRole | undefined, area: Area) => Boolean(role && ROLE_AREAS[role]?.includes(area));
 
@@ -58,7 +61,7 @@ export type NavItem = {
   area: Area;
   /** Route khác cũng tính là đang ở mục này (VD trang riêng hoạt động thuộc Sinh hoạt). */
   also?: string[];
-  /** Hiện số: tin nhắn chưa đọc / bài chờ duyệt. */
+  /** Hiện số: tin nhắn chưa đọc / thay đổi chờ duyệt (Trưởng ban) hoặc bị trả lại (các ban). */
   badge?: 'contacts' | 'pending';
   /** Chỉ sáng khi đúng đường dẫn này (không tính trang con) — VD "Bộ đề" không sáng khi ở "Kết quả". */
   exact?: boolean;
@@ -97,11 +100,11 @@ const WEB_GROUPS: NavGroup[] = [
   {
     title: 'Đăng nội dung',
     items: [
-      { to: '/dang-bai', label: 'Tin tức', icon: FiFileText, area: 'news', badge: 'pending' },
-      { to: '/tinh-nguyen-bai', label: 'Tĩnh nguyện', icon: FiFeather, area: 'content' },
-      { to: '/khoanh-khac', label: 'Ảnh', icon: FiImage, area: 'content' },
+      { to: '/dang-bai', label: 'Tin tức', icon: FiFileText, area: 'news' },
+      { to: '/tinh-nguyen-bai', label: 'Tĩnh nguyện', icon: FiFeather, area: 'news' },
+      { to: '/khoanh-khac', label: 'Ảnh', icon: FiImage, area: 'media' },
       { to: '/so-ghi-chep', label: 'Bài giảng', icon: FiBookOpen, area: 'content' },
-      { to: '/video', label: 'Video', icon: FiVideo, area: 'content' },
+      { to: '/video', label: 'Video', icon: FiVideo, area: 'media' },
       { to: '/chuong-trinh', label: 'Chương trình tuần', icon: FiMusic, area: 'content' },
       { to: '/thong-bao-day', label: 'Gửi thông báo', icon: FiSend, area: 'content' },
     ],
@@ -139,8 +142,12 @@ const WEB_GROUPS: NavGroup[] = [
 
 const ADMIN_GROUP: NavGroup = {
   title: 'Quản trị',
-  // Chỉ Trưởng ban (Admin tổng): tạo tài khoản cho từng ban + đổi quyền.
-  items: [{ to: '/tai-khoan', label: 'Tạo tài khoản', icon: FiUserPlus, area: 'admin' }],
+  items: [
+    // Trưởng ban duyệt / trả lại; các ban xem yêu cầu của mình (bị trả lại thì sửa theo nhận xét).
+    { to: '/duyet', label: 'Duyệt thay đổi', icon: FiCheckCircle, area: 'review', badge: 'pending' },
+    // Chỉ Trưởng ban (Admin tổng): tạo tài khoản cho từng ban + đổi quyền.
+    { to: '/tai-khoan', label: 'Tạo tài khoản', icon: FiUserPlus, area: 'admin' },
+  ],
 };
 
 /** Các nhóm menu của vai trò, theo thứ tự hiện. Nhóm đầu không có tiêu đề (mục "Bắt đầu"). */
@@ -169,7 +176,7 @@ export const homeFor = (role: ProfileRole | undefined): string =>
 export const mobileTabs = (role: ProfileRole | undefined): NavItem[] =>
   (INTERNAL_ENABLED
     ? ['/', '/thanh-vien', '/cong-viec', '/lien-he']
-    : ['/bat-dau', '/dang-bai', '/khoanh-khac', '/lien-he', '/do-kinh-thanh', '/do-kinh-thanh/ket-qua', '/do-kinh-thanh/giao-dien']
+    : ['/bat-dau', '/dang-bai', '/khoanh-khac', '/duyet', '/lien-he', '/do-kinh-thanh', '/do-kinh-thanh/ket-qua', '/do-kinh-thanh/giao-dien']
   )
     .map(byPath)
     .filter((item) => canUse(role, item.area))

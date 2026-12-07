@@ -3,7 +3,7 @@ import { FiArrowLeft, FiExternalLink, FiEye, FiImage, FiPlus, FiSave, FiSend, Fi
 import { useLocation } from 'react-router-dom';
 import { useComposeIntent } from '../../utils/useComposeIntent';
 import { useAuth } from '../../auth/AuthContext';
-import { canUse } from '../../layout/nav';
+import { reviewMode } from '../../api/changeRequests';
 import ViewOnWeb from '../../ui/ViewOnWeb';
 import { isHtmlContent, markdownToBasicHtml, normalizeTag, sameTag, stripHtmlToText } from '@btnsg/shared';
 import { momentsApi, parseTags, type Moment } from '../../api/momentsApi';
@@ -29,11 +29,10 @@ const stripExtension = (name: string): string => name.replace(/\.[a-z0-9]+$/i, '
 type ViewMode = 'list' | 'editor';
 
 const NewsScreen = () => {
-  const { confirm, prompt, notify } = useDialog();
+  const { confirm, notify } = useDialog();
   const { profile } = useAuth();
-  // Người viết bài: chỉ Tin tức của mình, không tự đăng — gửi để Linh vụ/Admin duyệt.
-  const isWriter = profile?.role === 'writer';
-  const canReview = canUse(profile?.role, 'content');
+  // BĐH / Linh vụ / Truyền thông: lưu = gửi Trưởng ban duyệt (hàng chờ duyệt).
+  const staged = reviewMode();
   // /tinh-nguyen-bai: cùng màn hình, danh sách lọc sẵn Tĩnh nguyện và bài mới mặc định Tĩnh nguyện.
   const defaultCategory: PostCategory = useLocation().pathname.startsWith('/tinh-nguyen') ? 'tinh-nguyen' : 'tin-tuc';
   const editorApiRef = useRef<RichEditorApi | null>(null);
@@ -124,7 +123,7 @@ const NewsScreen = () => {
     setEditingPostId(null);
     setTitle('');
     setDate(todayIso());
-    setPublished(!isWriter);
+    setPublished(true);
     setPending(false);
     setReviewNote('');
     setDescription('');
@@ -160,7 +159,7 @@ const NewsScreen = () => {
       setIsLoadingPosts(true);
       setPostsError(null);
       const list = await newsApi.fetchPosts();
-      setPosts(isWriter ? list.filter((p) => p.authorId === profile?.id) : list);
+      setPosts(list);
     } catch (error) {
       setPostsError(error instanceof Error ? error.message : String(error));
     } finally {
@@ -201,8 +200,7 @@ const NewsScreen = () => {
     }
   };
 
-  /** sendForReview: người viết bấm "Gửi duyệt" (true) hoặc "Lưu nháp" (false). */
-  const submitPost = async (sendForReview?: boolean): Promise<void> => {
+  const submitPost = async (): Promise<void> => {
     const validationError = validatePost();
     if (validationError) {
       setPublishError(validationError);
@@ -219,11 +217,10 @@ const NewsScreen = () => {
         description: description.trim(),
         markdown: contentHtml.trim(),
         cover: coverName,
-        published: isWriter ? false : published,
-        category: isWriter ? ('tin-tuc' as const) : category,
+        published,
+        category,
         tags: parseTags(tagsText),
-        scripture: category === 'tinh-nguyen' && !isWriter ? scripture : '',
-        pending: isWriter ? Boolean(sendForReview) : undefined,
+        scripture: category === 'tinh-nguyen' ? scripture : '',
         authorName: profile?.fullName,
       };
 
@@ -246,7 +243,7 @@ const NewsScreen = () => {
         category: input.category,
         tags: input.tags,
         scripture: input.scripture,
-        pending: isWriter ? Boolean(sendForReview) : pending && !input.published,
+        pending: staged,
         reviewNote: '',
         authorName: '',
         authorId: '',
@@ -264,14 +261,12 @@ const NewsScreen = () => {
       savedMeta.cover = full.cover;
       setLastSavedPost(savedMeta);
       setPending(savedMeta.pending);
-      if (isWriter || savedMeta.published) setReviewNote('');
+      setReviewNote('');
       markClean();
 
       notify(
-        isWriter
-          ? sendForReview
-            ? 'Đã gửi bài — Ban Linh vụ sẽ duyệt rồi đăng lên web.'
-            : 'Đã lưu bản nháp.'
+        staged
+          ? 'Đã gửi — bài lên web sau khi Trưởng ban duyệt.'
           : published
           ? editingPostId
             ? 'Đã cập nhật bài viết lên website.'
@@ -448,29 +443,6 @@ const NewsScreen = () => {
     });
   };
 
-  /** Duyệt & đăng hoặc trả lại bài người viết gửi. */
-  const reviewPost = async (post: NewsPostMeta, approve: boolean): Promise<void> => {
-    let note = '';
-    if (!approve) {
-      const answer = await prompt({
-        title: 'Trả lại bài viết',
-        message: `Bài "${post.title}" sẽ về lại bản nháp để ${post.authorName || 'người viết'} sửa.`,
-        label: 'Cần sửa gì? (người viết sẽ thấy)',
-        placeholder: 'VD: Thêm ảnh buổi nhóm, sửa lại ngày',
-        confirmLabel: 'Trả lại',
-      });
-      if (answer === null) return;
-      note = answer;
-    }
-    try {
-      await newsApi.reviewPost(post.id, approve, note);
-      notify(approve ? 'Đã đăng bài lên website.' : 'Đã trả lại bài cho người viết.');
-      await loadPosts();
-    } catch (error) {
-      setPostsError(error instanceof Error ? error.message : String(error));
-    }
-  };
-
   // 6. Render
   return (
     <div>
@@ -478,8 +450,8 @@ const NewsScreen = () => {
         <div>
           <h2>{viewMode === 'list' ? (defaultCategory === 'tinh-nguyen' ? 'Tĩnh nguyện' : 'Tin tức') : editingPostId ? 'Sửa bài viết' : 'Viết bài mới'}</h2>
           <p className="page-sub">
-            {isWriter
-              ? 'Viết tin sau mỗi buổi nhóm. Lưu nháp để viết dần, xong thì bấm "Gửi duyệt" — Ban Linh vụ duyệt rồi đăng lên web.'
+            {staged
+              ? 'Viết xong bấm "Gửi duyệt" — Trưởng ban xem rồi duyệt, bài mới lên web. Bị trả lại thì sửa theo nhận xét và gửi lại.'
               : defaultCategory === 'tinh-nguyen'
               ? 'Bài tĩnh nguyện hằng ngày. Lưu nháp để viết dần, bấm Đăng khi xong.'
               : 'Tin và bài chia sẻ sau mỗi buổi nhóm. Lưu nháp để viết dần, bấm Đăng khi xong, rồi chia sẻ lên Facebook nếu muốn.'}
@@ -521,9 +493,8 @@ const NewsScreen = () => {
           onEdit={startEditPost}
           onDelete={deletePost}
           onShare={(post) => setShareTarget(post)}
-          canEdit={(post) => !isWriter || !post.published}
-          showCategory={!isWriter}
-          onReview={canReview ? reviewPost : undefined}
+          canEdit={() => true}
+          showCategory
         />
       ) : (
         <>
@@ -532,14 +503,16 @@ const NewsScreen = () => {
           {lastSavedPost && (
             <div className="wp-saved-banner">
               <span>
-                Đã lưu <strong>{lastSavedPost.title}</strong> (
-                {lastSavedPost.published ? 'Công khai' : lastSavedPost.pending ? 'Chờ duyệt' : 'Bản nháp'}).
+                {lastSavedPost.pending ? 'Đã gửi' : 'Đã lưu'} <strong>{lastSavedPost.title}</strong> (
+                {lastSavedPost.pending ? 'chờ Trưởng ban duyệt' : lastSavedPost.published ? 'Công khai' : 'Bản nháp'}).
               </span>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                <button type="button" className="btn btn-primary btn-sm" onClick={() => setShareTarget(lastSavedPost)}>
-                  <FiShare2 /> Chia sẻ lên Facebook ngay
-                </button>
-                {lastSavedPost.published && LANDING_URL && (
+                {!lastSavedPost.pending && (
+                  <button type="button" className="btn btn-primary btn-sm" onClick={() => setShareTarget(lastSavedPost)}>
+                    <FiShare2 /> Chia sẻ lên Facebook ngay
+                  </button>
+                )}
+                {lastSavedPost.published && !lastSavedPost.pending && LANDING_URL && (
                   <a
                     href={`${LANDING_URL}${postPath(lastSavedPost)}`}
                     target="_blank"
@@ -583,24 +556,16 @@ const NewsScreen = () => {
                 <div className="card-title">Xuất bản</div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                  {reviewNote && !published && !pending && (
+                  {reviewNote && !pending && (
                     <div className="form-error" role="status">
                       <strong>Bị trả lại:</strong> {reviewNote}
                     </div>
                   )}
-                  {isWriter ? (
-                    <div className="field" style={{ margin: 0 }}>
-                      <label className="field-label">Trạng thái</label>
-                      <span className={`badge ${published ? 'badge-green' : pending ? 'badge-amber' : 'badge-grey'}`}>
-                        {published ? 'Đã đăng' : pending ? 'Chờ duyệt' : 'Bản nháp'}
-                      </span>
-                      <p className="website-hint" style={{ marginTop: 6 }}>
-                        {pending
-                          ? 'Đã gửi — Ban Linh vụ sẽ xem và đăng. Vẫn sửa được cho tới khi bài lên web.'
-                          : 'Viết xong bấm "Gửi duyệt" ở dưới. Bài lên web sau khi Ban Linh vụ duyệt.'}
-                      </p>
-                    </div>
-                  ) : (
+                  {pending && (
+                    <p className="website-hint" style={{ margin: 0 }}>
+                      Bản sửa này đang chờ Trưởng ban duyệt — vẫn sửa và gửi lại được.
+                    </p>
+                  )}
                     <>
                     <div className="field" style={{ margin: 0 }}>
                       <label className="field-label">Trạng thái</label>
@@ -637,9 +602,8 @@ const NewsScreen = () => {
                       </select>
                     </div>
                     </>
-                  )}
 
-                  {category === 'tinh-nguyen' && !isWriter && (
+                  {category === 'tinh-nguyen' && (
                     <div className="field" style={{ margin: 0 }}>
                       <label className="field-label">Câu Kinh Thánh</label>
                       <input
@@ -797,20 +761,9 @@ const NewsScreen = () => {
             <button type="button" className="btn btn-ghost" onClick={() => leaveToList()}>
               Hủy
             </button>
-            {isWriter ? (
-              <>
-                <button type="button" className="btn btn-outline" disabled={isPublishing || isCompressing || published} onClick={() => submitPost(false)}>
-                  <FiSave /> Lưu nháp
-                </button>
-                <button type="button" className="btn btn-primary" disabled={isPublishing || isCompressing || published} onClick={() => submitPost(true)}>
-                  <FiSend /> {isPublishing ? 'Đang xử lý…' : pending ? 'Lưu & gửi lại' : 'Gửi duyệt'}
-                </button>
-              </>
-            ) : (
-              <button type="button" className="btn btn-primary" disabled={isPublishing || isCompressing} onClick={() => submitPost()}>
-                <FiSave /> {isPublishing ? 'Đang xử lý…' : 'Lưu bài'}
-              </button>
-            )}
+            <button type="button" className="btn btn-primary" disabled={isPublishing || isCompressing} onClick={() => submitPost()}>
+              {staged ? <FiSend /> : <FiSave />} {isPublishing ? 'Đang xử lý…' : staged ? 'Gửi duyệt' : 'Lưu bài'}
+            </button>
           </div>
         </>
       )}

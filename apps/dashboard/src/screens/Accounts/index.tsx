@@ -16,7 +16,7 @@ const AccountsScreen = () => {
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const { prompt, notify } = useDialog();
-  const [form, setForm] = useState({ fullName: '', email: '', password: '', role: 'writer' as ProfileRole });
+  const [form, setForm] = useState({ fullName: '', email: '', password: '', role: 'linhvu' as ProfileRole });
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
 

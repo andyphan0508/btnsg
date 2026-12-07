@@ -29,13 +29,13 @@ const paths = labels('admin');
 assert.equal(new Set(paths).size, paths.length);
 
 // Phân quyền theo ban.
-assert.deepEqual(labels('writer'), ['/dang-bai']);
+assert.deepEqual(labels('linhvu'), ['/dang-bai', '/tinh-nguyen-bai', '/duyet']);
+assert.deepEqual(labels('truyenthong'), ['/dang-bai', '/tinh-nguyen-bai', '/khoanh-khac', '/video', '/duyet']);
 assert.deepEqual(labels('quiz'), ['/do-kinh-thanh', '/do-kinh-thanh/ket-qua', '/do-kinh-thanh/giao-dien']);
-assert.ok(!labels('linhvu').includes('/do-kinh-thanh') && !labels('linhvu').includes('/tai-khoan'));
-assert.ok(labels('linhvu').includes('/website/home') && labels('linhvu').includes('/lien-he'));
-assert.ok(!labels('bdh').includes('/tai-khoan') && labels('bdh').includes('/do-kinh-thanh'));
-assert.ok(labels('admin').includes('/tai-khoan'));
-assert.equal(homeFor('writer'), '/dang-bai');
+assert.ok(!labels('bdh').includes('/tai-khoan') && labels('bdh').includes('/do-kinh-thanh') && labels('bdh').includes('/duyet'));
+assert.ok(labels('admin').includes('/tai-khoan') && labels('admin').includes('/duyet'));
+assert.equal(homeFor('linhvu'), '/dang-bai');
+assert.equal(homeFor('truyenthong'), '/dang-bai');
 assert.equal(homeFor('quiz'), '/do-kinh-thanh');
 for (const role of PROFILE_ROLES) {
   assert.ok(canOpen(role, homeFor(role)), `${role} mở được trang đầu`);
@@ -43,14 +43,18 @@ for (const role of PROFILE_ROLES) {
   assert.ok(tabs.length >= 1 && tabs.length <= 4 && tabs.every(Boolean), `${role}: tab điện thoại`);
 }
 // Vào thẳng bằng URL.
-assert.ok(!canOpen('writer', '/tinh-nguyen-bai'));
-assert.ok(!canOpen('writer', '/website'));
-assert.ok(!canOpen('writer', '/bat-dau'));
-assert.ok(!canOpen('quiz', '/dang-bai'));
+assert.ok(canOpen('linhvu', '/tinh-nguyen-bai'));
+assert.ok(!canOpen('linhvu', '/khoanh-khac'));
+assert.ok(!canOpen('linhvu', '/website'));
+assert.ok(!canOpen('linhvu', '/website/theme'));
+assert.ok(!canOpen('linhvu', '/lien-he'));
+assert.ok(!canOpen('linhvu', '/bat-dau'));
+assert.ok(canOpen('truyenthong', '/video') && canOpen('truyenthong', '/khoanh-khac'));
+assert.ok(!canOpen('truyenthong', '/so-ghi-chep') && !canOpen('truyenthong', '/thong-bao-day'));
+assert.ok(!canOpen('quiz', '/dang-bai') && !canOpen('quiz', '/duyet'));
 assert.ok(canOpen('quiz', '/do-kinh-thanh/phong/123456'));
 assert.ok(!canOpen('linhvu', '/do-kinh-thanh/phong/123456'));
 assert.ok(!canOpen('linhvu', '/tai-khoan'));
-assert.ok(canOpen('linhvu', '/website/theme'));
 assert.ok(canOpen('bdh', '/chuong-trinh/abc'));
 // Breadcrumb Topbar: mỗi mục có tiêu đề nhóm thì trả đúng nhóm đó.
 for (const g of navGroups('admin')) for (const i of g.items) assert.equal(pageGroup(i.to), g.title, i.to);

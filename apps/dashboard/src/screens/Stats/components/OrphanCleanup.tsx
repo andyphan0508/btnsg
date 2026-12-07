@@ -7,9 +7,10 @@ import { useDialog } from '../../../ui/DialogProvider';
 
 // Bảng có thể chứa link ảnh/audio. Đọc nguyên dòng rồi tìm key bằng regex nên cột nào cũng được tính.
 // Không gom được bảng nào → dừng, KHÔNG đoán (thiếu dữ liệu = xoá nhầm ảnh đang dùng).
-const TABLES = ['site_content', 'posts', 'moments', 'notes', 'programs', 'quiz_sets', 'quiz_settings'];
+// change_requests: ảnh/nhạc các ban đã tải lên nhưng thay đổi chưa duyệt — chưa có ở bảng nào khác.
+const TABLES = ['site_content', 'posts', 'moments', 'notes', 'programs', 'quiz_sets', 'quiz_settings', 'change_requests'];
 // Bảng có thể chưa tạo (migration chưa chạy) → chưa có dòng nào dùng ảnh, bỏ qua được.
-const OPTIONAL_TABLES = new Set(['quiz_sets', 'quiz_settings']);
+const OPTIONAL_TABLES = new Set(['quiz_sets', 'quiz_settings', 'change_requests']);
 const PAGE = 1000;
 
 async function collectReferencedKeys(): Promise<Set<string>> {
@@ -17,7 +18,12 @@ async function collectReferencedKeys(): Promise<Set<string>> {
   const keys = new Set<string>();
   for (const table of TABLES) {
     for (let from = 0; ; from += PAGE) {
-      const { data, error } = await supabase.from(table).select('*').range(from, from + PAGE - 1);
+      // Yêu cầu đã duyệt thì ảnh nằm ở bảng thật rồi — chỉ tính yêu cầu còn mở.
+      const query =
+        table === 'change_requests'
+          ? supabase.from(table).select('payload').neq('status', 'approved')
+          : supabase.from(table).select('*');
+      const { data, error } = await query.range(from, from + PAGE - 1);
       if (error && OPTIONAL_TABLES.has(table) && /does not exist|schema cache/.test(error.message)) break;
       if (error) throw new Error(`Không đọc được bảng ${table}: ${error.message}`);
       extractKeys(JSON.stringify(data)).forEach((key) => keys.add(key));

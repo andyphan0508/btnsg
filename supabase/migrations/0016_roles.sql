@@ -1,5 +1,7 @@
 -- ============================================================
 -- BTNSG — Phân quyền theo ban
+-- ĐÃ ĐƯỢC 0017 THAY THẾ một phần: chạy 0016 rồi 0017. ĐỪNG chạy lại 0016 sau khi đã chạy 0017
+-- (sẽ trả lại vai trò writer, quyền ghi thẳng bài viết và is_approved cũ).
 --   admin  : Admin tổng — mọi thứ, kể cả Tài khoản
 --   bdh    : Ban Điều Hành — như trước (mọi thứ trừ Tài khoản)
 --   linhvu : Ban Linh vụ — đăng bài, nội dung, sửa trang web, duyệt bài, tin nhắn, số liệu

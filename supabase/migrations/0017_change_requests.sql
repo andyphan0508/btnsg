@@ -130,5 +130,13 @@ begin
   end loop;
 end $$;
 
+-- Luồng "người viết gửi bài" cũ (posts.pending) đã thay bằng hàng chờ duyệt — xoá nhãn cũ còn sót.
+do $$
+begin
+  if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'posts' and column_name = 'pending') then
+    update public.posts set pending = false, review_note = '' where pending or review_note <> '';
+  end if;
+end $$;
+
 -- ---------- Kiểm tra sau khi chạy ----------
 -- select role, approved, count(*) from public.profiles group by 1, 2 order by 1;

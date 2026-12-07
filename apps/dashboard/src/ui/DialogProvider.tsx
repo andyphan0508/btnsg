@@ -62,7 +62,7 @@ export const DialogProvider = ({ children }: { children: ReactNode }) => {
   const notify = useCallback((rawMessage: string, tone: ToastTone = 'ok') => {
     // Vừa gửi thay đổi vào hàng chờ duyệt: lời "Đã lưu / Đã xoá…" của màn hình chưa đúng — nói rõ là đang chờ duyệt.
     // ponytail: dựa vào thời điểm (4 giây), không sửa lời báo của từng màn hình.
-    const message = tone === 'ok' && stagedRecently() ? 'Đã gửi — chờ Trưởng ban duyệt rồi mới lên web.' : rawMessage;
+    const message = tone === 'ok' && stagedRecently() ? 'Đã gửi — chờ Trưởng ban duyệt.' : rawMessage;
     const id = ++toastIdRef.current;
     setToasts((prev) => [...prev, { id, message, tone }]);
     // Lỗi ở lâu hơn để kịp đọc; thông báo thường tự tắt sau 4 giây.

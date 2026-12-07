@@ -97,7 +97,8 @@ export default function App() {
               />
               {/* Quyền từng trang (kể cả Tài khoản chỉ cho Admin tổng) do RequireAuth + layout/nav.ts kiểm. */}
               <Route path="/duyet" element={<ReviewScreen />} />
-              <Route path="/tai-khoan" element={<AccountsScreen />} />
+              <Route path="/tai-khoan" element={<AccountsScreen view="create" key="create" />} />
+              <Route path="/tai-khoan/danh-sach" element={<AccountsScreen view="list" key="list" />} />
             </Route>
           </Route>
         </Routes>

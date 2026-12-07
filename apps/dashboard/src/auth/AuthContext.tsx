@@ -31,7 +31,6 @@ type AuthContextValue = {
   profile: Profile | null;
   isAdmin: boolean;
   signIn: (email: string, password: string) => Promise<string | null>;
-  signUp: (fullName: string, email: string, password: string) => Promise<string | null>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
 };
@@ -141,17 +140,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return null;
   };
 
-  const signUp = async (fullName: string, email: string, password: string): Promise<string | null> => {
-    if (!supabase) return null;
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: { data: { full_name: fullName } },
-    });
-    if (error) return error.message;
-    return null;
-  };
-
   const signOut = async (): Promise<void> => {
     if (!supabase) return;
     await supabase.auth.signOut();
@@ -176,7 +164,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     profile,
     isAdmin: profile?.role === 'admin',
     signIn,
-    signUp,
     signOut,
     refreshProfile,
   };

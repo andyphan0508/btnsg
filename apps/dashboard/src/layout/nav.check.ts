@@ -56,6 +56,12 @@ assert.ok(canOpen('quiz', '/do-kinh-thanh/phong/123456'));
 assert.ok(!canOpen('linhvu', '/do-kinh-thanh/phong/123456'));
 assert.ok(!canOpen('linhvu', '/tai-khoan'));
 assert.ok(canOpen('bdh', '/chuong-trinh/abc'));
+// Tạo & xem danh sách tài khoản: chỉ Trưởng ban.
+for (const role of PROFILE_ROLES.filter((r) => r !== 'admin')) {
+  assert.ok(!canOpen(role, '/tai-khoan') && !canOpen(role, '/tai-khoan/danh-sach'), role);
+}
+assert.ok(canOpen('admin', '/tai-khoan/danh-sach'));
+assert.ok(!isNavActive(item('/tai-khoan'), '/tai-khoan/danh-sach'));
 // Breadcrumb Topbar: mỗi mục có tiêu đề nhóm thì trả đúng nhóm đó.
 for (const g of navGroups('admin')) for (const i of g.items) assert.equal(pageGroup(i.to), g.title, i.to);
 assert.equal(pageGroup('/website'), '');

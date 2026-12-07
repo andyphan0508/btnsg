@@ -146,7 +146,8 @@ const ADMIN_GROUP: NavGroup = {
     // Trưởng ban duyệt / trả lại; các ban xem yêu cầu của mình (bị trả lại thì sửa theo nhận xét).
     { to: '/duyet', label: 'Duyệt thay đổi', icon: FiCheckCircle, area: 'review', badge: 'pending' },
     // Chỉ Trưởng ban (Admin tổng): tạo tài khoản cho từng ban + đổi quyền.
-    { to: '/tai-khoan', label: 'Tạo tài khoản', icon: FiUserPlus, area: 'admin' },
+    { to: '/tai-khoan', label: 'Tạo tài khoản', icon: FiUserPlus, area: 'admin', exact: true },
+    { to: '/tai-khoan/danh-sach', label: 'Danh sách tài khoản', icon: FiUsers, area: 'admin' },
   ],
 };
 

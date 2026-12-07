@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { FiKey, FiUserPlus } from 'react-icons/fi';
+import { Link } from 'react-router-dom';
+import { FiKey, FiUserPlus, FiUsers } from 'react-icons/fi';
 import { PROFILE_ROLE_HINTS, PROFILE_ROLE_LABELS, PROFILE_ROLES, type Profile, type ProfileRole } from '@btnsg/shared';
 import { callLandingApi } from '../../api/pushApi';
 import { profileApi } from '../../api/resourceApi';
@@ -8,7 +9,8 @@ import { useAuth } from '../../auth/AuthContext';
 import LoadingState from '../../ui/LoadingState';
 import { formatDate } from '../../utils/format';
 
-const AccountsScreen = () => {
+/** view: 'create' = Tạo tài khoản (/tai-khoan) · 'list' = Danh sách tài khoản (/tai-khoan/danh-sach). Chỉ Trưởng ban. */
+const AccountsScreen = ({ view }: { view: 'create' | 'list' }) => {
   // 1. State
   const { profile: currentProfile, isDemo } = useAuth();
   const [profiles, setProfiles] = useState<Profile[]>([]);
@@ -104,11 +106,22 @@ const AccountsScreen = () => {
       <div className="page-head">
         <div>
           <span className="page-eyebrow">Quản trị</span>
-          <h2>Tài khoản &amp; phân quyền</h2>
+          <h2>{view === 'create' ? 'Tạo tài khoản' : 'Danh sách tài khoản'}</h2>
           <p className="page-sub">
-            Tạo tài khoản cho từng ban — mỗi ban chỉ thấy đúng phần việc của mình. Tài khoản tự đăng ký vẫn chờ duyệt ở bảng bên dưới.
+            {view === 'create'
+              ? 'Chỉ Trưởng ban tạo tài khoản — không có tự đăng ký. Mỗi ban chỉ thấy đúng phần việc của mình.'
+              : `${profiles.length} tài khoản. Đổi ban, đặt lại mật khẩu hoặc thu hồi quyền ngay trong bảng.`}
           </p>
         </div>
+        {view === 'create' ? (
+          <Link className="btn btn-outline" to="/tai-khoan/danh-sach">
+            <FiUsers /> Danh sách ({profiles.length})
+          </Link>
+        ) : (
+          <Link className="btn btn-primary" to="/tai-khoan">
+            <FiUserPlus /> Tạo tài khoản
+          </Link>
+        )}
       </div>
 
       {isDemo && (
@@ -118,6 +131,7 @@ const AccountsScreen = () => {
         </div>
       )}
 
+      {view === 'create' && (
       <form className="card" style={{ marginBottom: 18 }} onSubmit={createAccount}>
         <div className="card-title">
           <FiUserPlus /> Tạo tài khoản
@@ -157,7 +171,10 @@ const AccountsScreen = () => {
           </button>
         </div>
       </form>
+      )}
 
+      {view === 'list' && (
+      <>
       {error && <div className="form-error" style={{ marginBottom: 14 }}>{error}</div>}
 
       <div className="table-wrap">
@@ -247,9 +264,12 @@ const AccountsScreen = () => {
         </table>
       </div>
 
+      </>
+      )}
+
       <div style={styles.note}>
-        Tài khoản mới tự đăng ký sẽ ở trạng thái <strong>Chờ duyệt</strong> và không xem được dữ liệu
-        cho đến khi Admin tổng bấm Duyệt (nhớ chọn đúng ban trước). Admin không thể tự đổi vai trò của chính mình.
+        Tài khoản bị thu hồi quyền không xem được dữ liệu cho đến khi Trưởng ban duyệt lại. Trưởng ban không tự đổi
+        vai trò của chính mình được.
         <br />
         {PROFILE_ROLES.map((role) => (
           <span key={role} style={{ display: 'block' }}>

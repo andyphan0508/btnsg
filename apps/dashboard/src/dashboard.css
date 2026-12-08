@@ -115,7 +115,7 @@
   --shadow-lg: var(--elev-3);
   --shadow-brand: 0 4px 12px rgb(191 80 40 / 0.28);
 
-  --font-sans: Roboto, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --transition: all 0.2s var(--ease-out);
 }
@@ -2999,3 +2999,21 @@ a.stx-stat:hover { background: var(--surface-2); }
   border-color: transparent;
 }
 .wp-title-input, .rte-select { border-color: transparent; background: var(--bg-input); }
+
+/* ---------------- Phân trang dùng chung ---------------- */
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.pager-info { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 0.84rem; }
+.pager-size { display: inline-flex; align-items: center; gap: 8px; }
+.pager-size .select { width: 76px; padding: 6px 10px; }
+.pager-nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.pager-nav .btn-sm { min-width: 34px; justify-content: center; }
+.pager-gap { padding: 0 4px; color: var(--ink-3); }

@@ -19,6 +19,8 @@ import { useDialog } from '../../ui/DialogProvider';
 import FacebookShareModal, { PUBLIC_LANDING_URL } from '../../ui/FacebookShareModal';
 import LoadingState from '../../ui/LoadingState';
 import Modal from '../../ui/Modal';
+import Pagination from '../../ui/Pagination';
+import { usePagination } from '../../utils/usePagination';
 import ViewOnWeb from '../../ui/ViewOnWeb';
 import { useDirtyGuard } from '../../utils/useDirtyGuard';
 import { useComposeIntent } from '../../utils/useComposeIntent';
@@ -146,6 +148,8 @@ const VideosScreen = () => {
         );
       });
   }, [videos, search, categoryFilter]);
+
+  const pager = usePagination(filtered, 12, `${search}|${categoryFilter}`);
 
   const openCreateModal = () => {
     setEditingIndex(null);
@@ -331,7 +335,7 @@ const VideosScreen = () => {
 
       {!isLoading && !loadError && filtered.length > 0 && (
         <div className="video-card-grid">
-          {filtered.map(({ item, index }) => {
+          {pager.pageItems.map(({ item, index }) => {
             const parsed = parseVideoEmbed(item.url);
             const isPlaying = Boolean(playingIds[item.id]);
             return (
@@ -456,6 +460,19 @@ const VideosScreen = () => {
             );
           })}
         </div>
+      )}
+
+      {!isLoading && !loadError && filtered.length > 0 && (
+        <Pagination
+          page={pager.page}
+          totalPages={pager.totalPages}
+          pageSize={pager.pageSize}
+          total={pager.total}
+          unit="video"
+          sizes={[6, 12, 24]}
+          onPageChange={pager.setPage}
+          onPageSizeChange={pager.setPageSize}
+        />
       )}
 
       <Modal

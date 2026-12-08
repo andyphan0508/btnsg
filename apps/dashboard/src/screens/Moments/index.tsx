@@ -16,6 +16,8 @@ import LoadingState from '../../ui/LoadingState';
 import MomentEditModal from './components/MomentEditModal';
 import MomentBulkModal, { type MomentBulkPatch } from './components/MomentBulkModal';
 import { todayIsoDate } from '../../utils/format';
+import Pagination from '../../ui/Pagination';
+import { usePagination } from '../../utils/usePagination';
 import { useComposeIntent } from '../../utils/useComposeIntent';
 import { compressForGallery, formatBytes, isImageFile } from '../../utils/imageCompress';
 
@@ -131,10 +133,16 @@ const MomentsScreen = () => {
     });
   }, [moments, searchQuery, weekFilter, programFilter, tagFilter, sortMode]);
 
+  const pager = usePagination(
+    visibleMoments,
+    24,
+    `${searchQuery}|${weekFilter}|${programFilter}|${tagFilter}|${sortMode}|${groupMode}`,
+  );
+
   const groupedMoments = useMemo(() => {
     if (groupMode === 'grid') return null;
     const map = new Map<string, { key: string; label: string; items: Moment[] }>();
-    for (const m of visibleMoments) {
+    for (const m of pager.pageItems) {
       const key = groupMode === 'week' ? getWeekKey(m.takenOn) || 'unknown' : programLabelOf(m);
       const label = groupMode === 'week' ? formatWeekLabel(m.takenOn) : key;
       const bucket = map.get(key) ?? { key, label, items: [] };
@@ -148,7 +156,7 @@ const MomentsScreen = () => {
       groups.sort((a, b) => a.label.localeCompare(b.label, 'vi'));
     }
     return groups;
-  }, [visibleMoments, groupMode, sortMode]);
+  }, [pager.pageItems, groupMode, sortMode]);
 
   const hasActiveFilters = Boolean(searchQuery || weekFilter || programFilter || tagFilter);
 
@@ -816,7 +824,19 @@ const MomentsScreen = () => {
               ))}
             </div>
           ) : (
-            <div style={styles.grid}>{visibleMoments.map(renderTile)}</div>
+            <div style={styles.grid}>{pager.pageItems.map(renderTile)}</div>
+          )}
+          {!isLoading && visibleMoments.length > 0 && (
+            <Pagination
+              page={pager.page}
+              totalPages={pager.totalPages}
+              pageSize={pager.pageSize}
+              total={pager.total}
+              unit="ảnh"
+              sizes={[24, 48, 96]}
+              onPageChange={pager.setPage}
+              onPageSizeChange={pager.setPageSize}
+            />
           )}
         </div>
       </div>

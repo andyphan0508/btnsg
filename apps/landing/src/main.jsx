@@ -6,7 +6,6 @@ import { langReady } from './lib/i18n.js'
 import App from './App.jsx'
 import { hydrateCachedSiteContent, listenForPreview, loadSiteContent } from './lib/siteContent.js'
 import { installLoadingIndicator } from './lib/loading.js'
-import './fonts.css'
 import './index.css'
 // CSS đố vui gộp vào file CSS chính: file tách riêng có thể bị trình chặn quảng cáo chặn.
 import './pages/quiz.css'

@@ -4,6 +4,8 @@ import { POST_CATEGORY_LABEL, postPath, type NewsPostMeta, type PostCategory } f
 import { PUBLIC_LANDING_URL } from '../../../ui/FacebookShareModal';
 import EmptyState from '../../../ui/EmptyState';
 import LoadingState from '../../../ui/LoadingState';
+import Pagination from '../../../ui/Pagination';
+import { usePagination } from '../../../utils/usePagination';
 
 type NewsPostListProps = {
   posts: NewsPostMeta[];
@@ -68,6 +70,8 @@ const NewsPostList = ({
       return true;
     });
   }, [posts, searchQuery, statusFilter, categoryFilter]);
+
+  const pager = usePagination(filteredPosts, 10, `${searchQuery}|${statusFilter}|${categoryFilter}`);
 
   const publishedCount = useMemo(() => posts.filter((p) => p.published).length, [posts]);
   const draftCount = posts.length - publishedCount;
@@ -161,7 +165,7 @@ const NewsPostList = ({
 
       {!isLoading && !error && filteredPosts.length > 0 && (
         <div className="wp-post-list">
-          {filteredPosts.map((post) => {
+          {pager.pageItems.map((post) => {
             const publicUrl = `${PUBLIC_LANDING_URL}${postPath(post)}`;
             const status = statusOf(post);
             const editable = canEdit(post);
@@ -241,6 +245,18 @@ const NewsPostList = ({
             );
           })}
         </div>
+      )}
+
+      {!isLoading && !error && (
+        <Pagination
+          page={pager.page}
+          totalPages={pager.totalPages}
+          pageSize={pager.pageSize}
+          total={pager.total}
+          unit="bài viết"
+          onPageChange={pager.setPage}
+          onPageSizeChange={pager.setPageSize}
+        />
       )}
     </div>
   );

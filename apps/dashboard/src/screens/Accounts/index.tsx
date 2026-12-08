@@ -7,6 +7,8 @@ import { profileApi } from '../../api/resourceApi';
 import { useDialog } from '../../ui/DialogProvider';
 import { useAuth } from '../../auth/AuthContext';
 import LoadingState from '../../ui/LoadingState';
+import Pagination from '../../ui/Pagination';
+import { usePagination } from '../../utils/usePagination';
 import { formatDate } from '../../utils/format';
 
 /** view: 'create' = Tạo tài khoản (/tai-khoan) · 'list' = Danh sách tài khoản (/tai-khoan/danh-sach). Chỉ Trưởng ban. */
@@ -21,6 +23,7 @@ const AccountsScreen = ({ view }: { view: 'create' | 'list' }) => {
   const [form, setForm] = useState({ fullName: '', email: '', password: '', role: 'linhvu' as ProfileRole });
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
+  const pager = usePagination(profiles, 10);
 
   const createAccount = async (event: FormEvent) => {
     event.preventDefault();
@@ -190,7 +193,7 @@ const AccountsScreen = ({ view }: { view: 'create' | 'list' }) => {
             </tr>
           </thead>
           <tbody>
-            {profiles.map((profile) => {
+            {pager.pageItems.map((profile) => {
               const isSelf = profile.id === currentProfile?.id;
               const isBusy = busyId === profile.id;
               return (
@@ -263,7 +266,15 @@ const AccountsScreen = ({ view }: { view: 'create' | 'list' }) => {
           </tbody>
         </table>
       </div>
-
+      <Pagination
+        page={pager.page}
+        totalPages={pager.totalPages}
+        pageSize={pager.pageSize}
+        total={pager.total}
+        unit="tài khoản"
+        onPageChange={pager.setPage}
+        onPageSizeChange={pager.setPageSize}
+      />
       </>
       )}
 

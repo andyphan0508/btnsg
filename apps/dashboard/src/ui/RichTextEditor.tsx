@@ -41,9 +41,8 @@ type RichTextEditorProps = {
 type EditorMode = 'visual' | 'html' | 'preview';
 
 const FONT_OPTIONS = [
-  { label: 'Mặc định (Sans)', value: "'Be Vietnam Pro', system-ui, sans-serif" },
-  { label: 'Báo chí (Lora Serif)', value: "'Lora', Georgia, serif" },
-  { label: 'Hiện đại (Geist)', value: "'Geist', system-ui, sans-serif" },
+  { label: 'Mặc định (Inter)', value: "'Inter', system-ui, sans-serif" },
+  { label: 'Cổ điển (Georgia Serif)', value: 'Georgia, "Times New Roman", serif' },
   { label: 'Mã nguồn (Mono)', value: 'ui-monospace, Consolas, monospace' },
 ];
 

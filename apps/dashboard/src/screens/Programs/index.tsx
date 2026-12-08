@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import type { Program } from '@btnsg/shared';
 import { programApi } from '../../api/resourceApi';
 import LoadingState from '../../ui/LoadingState';
+import Pagination from '../../ui/Pagination';
+import { usePagination } from '../../utils/usePagination';
 import ProgramList from './components/ProgramList';
 
 const ProgramsScreen = () => {
@@ -14,6 +16,8 @@ const ProgramsScreen = () => {
 
   // 2. Logic functions
   const sortedPrograms = useMemo(() => [...programList].sort((a, b) => b.date.localeCompare(a.date)), [programList]);
+
+  const pager = usePagination(sortedPrograms, 10);
 
   // 3. API call functions
   const fetchProgramList = async (): Promise<boolean> => {
@@ -60,7 +64,18 @@ const ProgramsScreen = () => {
       {isLoadingPrograms && programList.length === 0 ? (
         <LoadingState />
       ) : (
-        <ProgramList programs={sortedPrograms} onEdit={(program) => navigate(`/chuong-trinh/${program.id}`)} />
+        <>
+          <ProgramList programs={pager.pageItems} onEdit={(program) => navigate(`/chuong-trinh/${program.id}`)} />
+          <Pagination
+            page={pager.page}
+            totalPages={pager.totalPages}
+            pageSize={pager.pageSize}
+            total={pager.total}
+            unit="chương trình"
+            onPageChange={pager.setPage}
+            onPageSizeChange={pager.setPageSize}
+          />
+        </>
       )}
     </div>
   );

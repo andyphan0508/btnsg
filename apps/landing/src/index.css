@@ -2,14 +2,14 @@
    BAN THANH NIÊN HTTL SÀI GÒN — "Ánh sáng xuyên kính"
    Nền đêm ấm với các nguồn sáng cam/nắng/chàm (lấy từ biểu trưng),
    bề mặt kính mờ bóng bẩy bắt sáng, chuyển động 3D theo cuộn.
-   Chữ: Roboto (có tiếng Việt) + Lora nghiêng cho điểm nhấn.
+   Chữ: Inter (có tiếng Việt) đồng nhất toàn bộ trang.
    ============================================================ */
 
 /* ---------- 1. Token ---------- */
 
 :root {
-  --font-sans: Roboto, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
-  --font-serif: "Lora", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-serif: "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);

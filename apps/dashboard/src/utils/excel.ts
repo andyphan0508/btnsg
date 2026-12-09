@@ -155,7 +155,7 @@ const toDuties = (value: unknown): string[] => {
 };
 
 /** Tải thư viện xlsx theo nhu cầu để không phình bundle chính. */
-const loadXlsx = () => import('xlsx');
+export const loadXlsx = () => import('xlsx');
 
 export const parseMembersExcel = async (file: File): Promise<ExcelParseResult> => {
   const XLSX = await loadXlsx();

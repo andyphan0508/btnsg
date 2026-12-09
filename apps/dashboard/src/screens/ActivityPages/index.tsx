@@ -13,12 +13,12 @@ import RichTextEditor from '../../ui/RichTextEditor';
 import SaveBar from '../../ui/SaveBar';
 import SubNav, { ACTIVITY_SUBNAV } from '../../ui/SubNav';
 import FieldInput, { TAG_DATALIST_ID } from '../Website/components/FieldInput';
+import { sameValue } from '../../utils/format';
 
 const SPECS = SITE_SECTIONS.find((sec) => sec.key === 'schedule')?.fields ?? [];
 const spec = (name: string) => SPECS.find((f) => f.name === name);
 const LINES = ['prayerTeam', 'prayerMembers', 'galleryTags'];
 
-const sameValue = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const has = (v: unknown) => (Array.isArray(v) ? v.some((x) => String(x).trim()) : String(v ?? '').trim() !== '');
 const str = (v: unknown) => String(v ?? '');
 

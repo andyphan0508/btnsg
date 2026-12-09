@@ -8,8 +8,8 @@ import { isSupabaseConfigured } from '../../lib/supabase';
 import { useDialog } from '../../ui/DialogProvider';
 import LoadingState from '../../ui/LoadingState';
 import SaveBar from '../../ui/SaveBar';
+import { sameValue } from '../../utils/format';
 
-const sameValue = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 const ThemeYearEditorScreen = () => {
   const { profile } = useAuth();

@@ -2,8 +2,7 @@
 
 | Thành phần | Địa chỉ | Deploy |
 |---|---|---|
-| Landing | https://btnsg-landing.pages.dev | `npm run deploy:cf:landing` |
-| Dashboard | https://btnsg-dashboard.pages.dev | `npm run deploy:cf:dashboard` |
+| Landing + Dashboard (`/admin`) | https://btnsaigon.io.vn | `npm run deploy:cf` |
 | Kho ảnh / audio (Worker R2) | https://btnsg-images.banthanhniensaigon.workers.dev | `cd workers/images && npx wrangler@4 deploy` |
 
 Push lên `main` deploy cả Vercel lẫn Cloudflare: Worker `btnsg` (Workers Builds, kết nối GitHub) chạy

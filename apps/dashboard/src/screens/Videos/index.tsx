@@ -24,6 +24,7 @@ import { usePagination } from '../../utils/usePagination';
 import ViewOnWeb from '../../ui/ViewOnWeb';
 import { useDirtyGuard } from '../../utils/useDirtyGuard';
 import { useComposeIntent } from '../../utils/useComposeIntent';
+import { todayIsoDate } from '../../utils/format';
 
 const VIDEO_CATEGORIES = [
   'Sinh hoạt & Thông công',
@@ -45,7 +46,6 @@ type VideoItem = {
   published: boolean;
 };
 
-const todayIso = () => new Date().toISOString().slice(0, 10);
 
 // Giữ mọi ô khác của mục (vd title_en/description_en nhập ở chế độ English) — không xoá khi lưu lại.
 const normalizeVideoRow = (raw: SiteRecord, idx: number): VideoItem => ({
@@ -54,7 +54,7 @@ const normalizeVideoRow = (raw: SiteRecord, idx: number): VideoItem => ({
   title: String(raw.title || ''),
   url: String(raw.url || ''),
   category: String(raw.category || VIDEO_CATEGORIES[0]),
-  date: String(raw.date || todayIso()),
+  date: String(raw.date || todayIsoDate()),
   description: String(raw.description || ''),
   featured: Boolean(raw.featured),
   highlight: Boolean(raw.highlight) && Boolean(raw.featured),
@@ -66,7 +66,7 @@ const emptyDraft = (): VideoItem => ({
   title: '',
   url: '',
   category: VIDEO_CATEGORIES[0],
-  date: todayIso(),
+  date: todayIsoDate(),
   description: '',
   featured: false,
   highlight: false,
@@ -181,7 +181,7 @@ const VideosScreen = () => {
       title: draft.title.trim(),
       url: parsedDraft.canonicalUrl,
       description: draft.description.trim(),
-      date: draft.date.trim() || todayIso(),
+      date: draft.date.trim() || todayIsoDate(),
     };
     cleanItem.highlight = cleanItem.highlight && cleanItem.featured;
     const base = cleanItem.highlight ? videos.map((v) => ({ ...v, highlight: false })) : videos;

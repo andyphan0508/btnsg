@@ -3,7 +3,8 @@ import { supabase } from '../../lib/supabase';
 import { fillDays, formatDuration, groupReferrers, pageName, vnDay, type DailyRow, type ReferrerRow } from '../../lib/analytics';
 import SubNav, { STATS_SUBNAV } from '../../ui/SubNav';
 import LoadingState from '../../ui/LoadingState';
-import { Bars, Card, DailyChart, num, pct } from './charts';
+import { Bars, Card, DailyChart, pct } from './charts';
+import { num } from '../../utils/format';
 import CloudflarePanel from './CloudflarePanel';
 
 type Summary = {

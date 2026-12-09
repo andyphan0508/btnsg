@@ -2,7 +2,7 @@
 // chưa có thì dùng Supabase Storage (bucket "moments") như trước.
 // Cùng một "path" (VD 2026-11-23/<uuid>.webp, posts/<id>/<uuid>.webp) dùng được ở cả hai nơi.
 
-import { supabase } from './supabase';
+import { client, supabase } from './supabase';
 import { compressImage } from '../utils/imageCompress';
 import type { StoredFile } from './orphans';
 
@@ -10,11 +10,6 @@ export const IMAGES_URL = ((import.meta.env.VITE_IMAGES_URL as string | undefine
 export const usesR2 = IMAGES_URL !== '';
 
 const BUCKET = 'moments';
-
-const client = () => {
-  if (!supabase) throw new Error('Supabase chưa được cấu hình');
-  return supabase;
-};
 
 /** Link công khai của Supabase Storage (dùng cho ảnh cũ và khi chép sang R2). */
 export const supabaseImageUrl = (path: string): string =>

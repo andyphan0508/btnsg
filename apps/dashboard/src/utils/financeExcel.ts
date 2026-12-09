@@ -5,9 +5,9 @@ import {
   summarizeByCategory,
   summarizeExpenses,
 } from '@btnsg/shared';
+import { loadXlsx } from './excel';
 
 /** Tải thư viện xlsx theo nhu cầu để không phình bundle chính. */
-const loadXlsx = () => import('xlsx');
 
 const TYPE_LABELS: Record<Expense['type'], string> = {
   income: 'Thu',

@@ -270,14 +270,6 @@ export type OverviewStats = {
 };
 
 /* ---------- API envelope ---------- */
-export type ApiResult<T> = {
-  data: T;
-};
-
-export type ApiError = {
-  error: string;
-};
-
 /* ---------- Nhãn hiển thị dùng chung ---------- */
 export const DAY_OF_WEEK_LABELS = [
   "Chúa Nhật",

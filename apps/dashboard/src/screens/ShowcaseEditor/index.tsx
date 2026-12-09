@@ -30,9 +30,9 @@ import SaveBar from '../../ui/SaveBar';
 import Modal from '../../ui/Modal';
 import SubNav, { ACTIVITY_SUBNAV } from '../../ui/SubNav';
 import CardEditModal, { type ShowcaseItemMode } from './components/CardEditModal';
+import { sameValue } from '../../utils/format';
 
 const MANAGED_KEYS = ['home', 'ministries', 'schedule', 'ministryPage', 'duties'] as const;
-const sameValue = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 type ShowcaseEditorProps = {
   mode?: ShowcaseItemMode;

@@ -7,6 +7,7 @@ import { programApi } from '../../api/resourceApi';
 import { useAuth } from '../../auth/AuthContext';
 import { fetchStorageUsage, type StorageUsage } from '../../lib/images';
 import { supabase } from '../../lib/supabase';
+import { pct } from '../../utils/format';
 
 type Counts = { contact_unread: number; news_draft: number; devotion_draft: number };
 type Snapshot = {
@@ -38,8 +39,6 @@ const ACTIONS: { label: string; to: string; icon: IconType; compose?: boolean }[
   { label: 'Gửi thông báo', to: '/thong-bao-day', icon: FiSend },
 ];
 
-const pct = (ratio: number) =>
-  `${(ratio * 100).toLocaleString('vi-VN', { maximumFractionDigits: ratio < 0.1 ? 1 : 0 })}%`;
 const health = (ratio: number) => (ratio >= 0.95 ? 'đầy' : ratio >= 0.8 ? 'sắp đầy' : 'ổn');
 
 const Todo = ({ to, n, children, hot }: { to: string; n: ReactNode; children: ReactNode; hot?: boolean }) => (

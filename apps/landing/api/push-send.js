@@ -14,9 +14,6 @@
 
 import webpush from 'web-push';
 
-/** Cho phép hàm chạy lâu hơn mặc định khi danh sách thiết bị lớn. */
-export const config = { maxDuration: 60 };
-
 /** Gửi mỗi lô này rồi mới sang lô kế — tránh mở hàng nghìn kết nối cùng lúc. */
 const BATCH_SIZE = 100;
 

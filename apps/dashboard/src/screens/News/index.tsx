@@ -20,9 +20,9 @@ import { compressImage, type CompressedImage } from '../../utils/imageCompress';
 import NewsImagePicker from './components/NewsImagePicker';
 import NewsMarkdownPreview from './components/NewsMarkdownPreview';
 import NewsPostList from './components/NewsPostList';
+import { todayIsoDate } from '../../utils/format';
 
 // Ngày theo giờ máy (VN), không phải UTC — trước 7 giờ sáng toISOString() ra ngày hôm qua.
-const todayIso = (): string => new Date().toLocaleDateString('en-CA');
 const normalizeName = (name: string): string => name.normalize('NFC').toLowerCase();
 const stripExtension = (name: string): string => name.replace(/\.[a-z0-9]+$/i, '');
 
@@ -48,7 +48,7 @@ const NewsScreen = () => {
   const [draftPostId, setDraftPostId] = useState<string>(() => crypto.randomUUID());
   const [editingPostId, setEditingPostId] = useState<string | null>(null);
   const [title, setTitle] = useState<string>('');
-  const [date, setDate] = useState<string>(todayIso());
+  const [date, setDate] = useState<string>(todayIsoDate());
   const [published, setPublished] = useState<boolean>(true);
   const [pending, setPending] = useState<boolean>(false);
   const [reviewNote, setReviewNote] = useState<string>('');
@@ -122,7 +122,7 @@ const NewsScreen = () => {
     setDraftPostId(crypto.randomUUID());
     setEditingPostId(null);
     setTitle('');
-    setDate(todayIso());
+    setDate(todayIsoDate());
     setPublished(true);
     setPending(false);
     setReviewNote('');
@@ -177,7 +177,7 @@ const NewsScreen = () => {
       setEditingPostId(post.id);
       setDraftPostId(post.id);
       setTitle(full.title);
-      setDate(full.date || todayIso());
+      setDate(full.date || todayIsoDate());
       setPublished(full.published);
       setPending(full.pending);
       setReviewNote(full.reviewNote);

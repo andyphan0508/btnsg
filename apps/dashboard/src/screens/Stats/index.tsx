@@ -5,6 +5,7 @@ import { supabase } from '../../lib/supabase';
 import SubNav, { STATS_SUBNAV } from '../../ui/SubNav';
 import LoadingState from '../../ui/LoadingState';
 import OrphanCleanup from './components/OrphanCleanup';
+import { num, pct } from '../../utils/format';
 
 type Counts = Record<
   | 'news_published' | 'news_draft' | 'devotion_published' | 'devotion_draft' | 'sermons' | 'moments'
@@ -23,9 +24,6 @@ const STOP = 0.95;
 
 const fmt = (bytes: number) =>
   bytes >= GB ? `${(bytes / GB).toLocaleString('vi-VN', { maximumFractionDigits: 2 })} GB` : `${(bytes / MB).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} MB`;
-const num = (n: number) => n.toLocaleString('vi-VN');
-const pct = (ratio: number) =>
-  `${(ratio * 100).toLocaleString('vi-VN', { maximumFractionDigits: ratio < 0.1 ? 1 : 0 })}%`;
 
 type Level = 'ok' | 'warn' | 'stop';
 const levelOf = (ratio: number): Level => (ratio >= STOP ? 'stop' : ratio >= WARN ? 'warn' : 'ok');

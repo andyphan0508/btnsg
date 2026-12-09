@@ -14,6 +14,7 @@ import PreviewFrame from './components/PreviewFrame';
 import ViewOnWeb from '../../ui/ViewOnWeb';
 import { ADVANCED_WEBSITE_PATH, findNavItem } from '../../layout/nav';
 import SectionEditor, { type EditLang } from './components/SectionEditor';
+import { sameValue } from '../../utils/format';
 
 /** Mục đã có màn hình riêng để sửa — ở tab tiếng Việt chỉ hiện thẻ dẫn sang đó. */
 const DEDICATED_SCREENS: Record<string, { name: string; to: string }> = {
@@ -24,7 +25,6 @@ const DEDICATED_SCREENS: Record<string, { name: string; to: string }> = {
   // themeYear, ministryPage, home: màn hình riêng chỉ sửa một phần ô nên vẫn giữ form đầy đủ ở đây.
 };
 
-const sameValue = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 const WebsiteScreen = () => {
   // 1. State declarations

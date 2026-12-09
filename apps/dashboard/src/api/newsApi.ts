@@ -3,7 +3,7 @@
 // Landing đọc qua /api/library?t=posts.
 
 import { slugify } from '@btnsg/shared';
-import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import { client, isSupabaseConfigured, supabase } from '../lib/supabase';
 import { deleteImages, imageUrl, uploadImage } from '../lib/images';
 import { LANDING_URL } from './siteContentApi';
 import { currentUserId, myOpenChanges, overlayRows, reviewMode, submitChange } from './changeRequests';
@@ -83,11 +83,6 @@ type PostRow = {
   author_id?: string | null;
   content?: string;
   images?: StoredImage[];
-};
-
-const client = () => {
-  if (!supabase) throw new Error('Supabase chưa được cấu hình');
-  return supabase;
 };
 
 const toMeta = (row: PostRow): NewsPostMeta => ({

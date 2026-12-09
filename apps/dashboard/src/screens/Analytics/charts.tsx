@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { DailyRow } from '../../lib/analytics';
+import { num } from '../../utils/format';
 
-export const num = (n: number) => (n ?? 0).toLocaleString('vi-VN');
 export const pct = (r: number) => `${(r * 100).toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%`;
 
 export const Card = ({ title, className = '', children }: { title: ReactNode; className?: string; children: ReactNode }) => (

@@ -15,7 +15,7 @@ import type {
   TaskItem,
 } from '@btnsg/shared';
 import { FINANCE_ENABLED } from '../lib/features';
-import { supabase } from '../lib/supabase';
+import { client, supabase } from '../lib/supabase';
 import { myOpenChanges, overlayRows, reviewMode, submitChange, type ChangeTable } from './changeRequests';
 
 /* ============================================================
@@ -194,11 +194,6 @@ const profileMapper = buildMapper<Profile>('profiles', [
 /* ============================================================
    Resource API chạy trên Supabase — cùng interface với REST
    ============================================================ */
-
-const client = () => {
-  if (!supabase) throw new Error('Supabase chưa được cấu hình');
-  return supabase;
-};
 
 const fail = (message: string | undefined): never => {
   throw new Error(message || 'Lỗi truy vấn Supabase');

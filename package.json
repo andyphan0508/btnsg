@@ -14,8 +14,6 @@
     "build:landing": "npm run build --workspace @btnsg/landing",
     "build:dashboard": "npm run build --workspace @btnsg/dashboard",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "deploy:cf:landing": "npm run deploy:cf",
-    "deploy:cf:dashboard": "npm run deploy:cf",
     "deploy:cf": "npm run build:cf && cd apps/landing && npx wrangler@4 pages deploy dist --project-name btnsg-landing --branch main --commit-dirty=true",
     "build:cf": "npm run build:landing && npm run build:dashboard && rm -rf apps/landing/dist/admin && cp -R apps/dashboard/dist apps/landing/dist/admin",
     "deploy:cf:ci": "npm run build:cf && cd apps/landing && npx wrangler@4 pages deploy dist --project-name btnsg-landing --branch main"

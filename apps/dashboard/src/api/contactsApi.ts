@@ -1,5 +1,5 @@
 // Hộp thư liên hệ 2 chiều (migration 0013). Khách nhắn từ web, Ban trả lời ở dashboard.
-import { supabase } from '../lib/supabase';
+import { client, supabase } from '../lib/supabase';
 
 export type ThreadStatus = 'moi' | 'dang-xu-ly' | 'xong';
 
@@ -28,11 +28,6 @@ export class ContactsNotEnabledError extends Error {
     super('contacts-not-enabled');
   }
 }
-
-const client = () => {
-  if (!supabase) throw new Error('Supabase chưa được cấu hình');
-  return supabase;
-};
 
 const check = (error: { code?: string; message?: string; status?: number } | null): void => {
   if (!error) return;

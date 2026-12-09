@@ -13,5 +13,11 @@ export const supabase: SupabaseClient | null = isSupabaseConfigured
   ? createClient(supabaseUrl!, supabaseAnonKey!)
   : null;
 
+/** Client Supabase cho các hàm chỉ chạy khi đã cấu hình (lỗi rõ ràng thay vì null). */
+export const client = (): SupabaseClient => {
+  if (!supabase) throw new Error('Supabase chưa được cấu hình');
+  return supabase;
+};
+
 /** URL webhook Google Apps Script để gửi email hàng loạt cho BĐH. */
 export const appsScriptUrl = (import.meta.env.VITE_APPS_SCRIPT_URL as string | undefined) ?? '';

@@ -92,8 +92,6 @@ export const getCachedThread = () => {
   }
 }
 
-export const hasStoredThread = () => hasContactToken() && Boolean(getCachedThread())
-
 export const resetContactThread = () => {
   store.del(TOKEN_KEY)
   store.del(THREAD_KEY)

@@ -8,4 +8,3 @@ export function activityList() {
   return items.map((item, i) => ({ ...item, slug: slugs[i], path: `/sinh-hoat/${slugs[i]}` }));
 }
 
-export const findActivity = (slug) => activityList().find((a) => a.slug === slug);

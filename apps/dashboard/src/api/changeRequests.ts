@@ -3,7 +3,7 @@
 // Trưởng ban bấm Duyệt thì dashboard (quyền admin) ghi giúp, hoặc Trả lại kèm nhận xét.
 
 import { needsReview, type ProfileRole } from '@btnsg/shared';
-import { supabase } from '../lib/supabase';
+import { client, supabase } from '../lib/supabase';
 import { deleteImages, deleteStoredUrl } from '../lib/images';
 import { sendPushMessage, type PushMessageInput } from './pushApi';
 
@@ -65,11 +65,6 @@ const fromRow = (r: Row): ChangeRequest => ({
   createdAt: r.created_at,
   updatedAt: r.updated_at,
 });
-
-const client = () => {
-  if (!supabase) throw new Error('Supabase chưa được cấu hình');
-  return supabase;
-};
 
 const fail = (error: { message?: string; code?: string }): never => {
   if (error.code === '42P01' || error.code === 'PGRST205' || /change_requests.*(schema cache|does not exist)/i.test(error.message ?? '')) {

@@ -1,7 +1,7 @@
 // Đố Kinh Thánh: bộ đề + kết quả ở Supabase (migration 0015), phòng chơi trực tiếp ở Worker
 // (Durable Object QuizRoom — workers/images/src/quiz.js).
 
-import { supabase } from '../lib/supabase';
+import { client, supabase } from '../lib/supabase';
 import { IMAGES_URL } from '../lib/images';
 import type { QuestionType, QuizRound, QuizTheme } from '../lib/quizModel';
 
@@ -44,11 +44,6 @@ export type QuizGame = {
 /** Worker chứa phòng chơi (cùng Worker kho ảnh). */
 export const QUIZ_URL = IMAGES_URL || 'https://btnsg-images.banthanhniensaigon.workers.dev';
 export const quizSocketUrl = (pin: string) => `${QUIZ_URL.replace(/^http/, 'ws')}/quiz/ws?pin=${pin}`;
-
-const client = () => {
-  if (!supabase) throw new Error('Supabase chưa được cấu hình');
-  return supabase;
-};
 
 /** Bảng chưa có (chưa chạy migration 0015) → báo rõ thay vì lỗi khó hiểu. */
 const explain = (message: string) =>

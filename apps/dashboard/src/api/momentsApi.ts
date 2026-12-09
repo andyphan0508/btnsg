@@ -3,7 +3,7 @@
 // Landing đọc qua /api/library?t=moments.
 
 import { normalizeTag } from '@btnsg/shared';
-import { supabase } from '../lib/supabase';
+import { client, supabase } from '../lib/supabase';
 import { deleteImages, imageUrl, uploadImage } from '../lib/images';
 import type { GalleryImage } from '../utils/imageCompress';
 import { myOpenChanges, overlayRows, reviewMode, submitChange } from './changeRequests';
@@ -37,11 +37,6 @@ type MomentRow = {
   tags?: string[] | null;
   program_id?: string | null;
   program_title?: string | null;
-};
-
-const client = () => {
-  if (!supabase) throw new Error('Supabase chưa được cấu hình');
-  return supabase;
 };
 
 const fromRow = (row: MomentRow): Moment => ({

@@ -258,14 +258,9 @@ nhóm (ảnh Hero), `{logo}` chèn logo tròn.
 
 ## Bước 2f — Giữ project Supabase không bị tạm dừng (cron hằng ngày)
 
-Supabase gói Free tự **pause project sau 7 ngày không có hoạt động** — khi đó cả dashboard lẫn landing mất dữ liệu
-cho tới khi bật lại bằng tay. `apps/landing/vercel.json` khai báo Vercel Cron gọi
-[`/api/keep-alive`](apps/landing/api/keep-alive.js) **mỗi ngày lúc 9:00 sáng giờ VN** (02:00 UTC): một truy vấn đọc
-nhỏ, không ghi gì. Vercel Hobby cho phép cron 1 lần/ngày — đủ dư so với ngưỡng 7 ngày.
-
-- Không cần cấu hình thêm: dùng lại `SUPABASE_URL` + `SUPABASE_ANON_KEY` của project landing.
-- Nên đặt thêm biến `CRON_SECRET` (chuỗi ngẫu nhiên bất kỳ) trên project landing → chỉ Vercel Cron gọi được.
-- Kiểm tra: Vercel → project landing → **Settings → Cron Jobs** (bấm *Run* để chạy thử) và **Logs**.
+Supabase gói Free tự **pause project sau 7 ngày không có hoạt động**. Worker R2 (`workers/images`) có cron
+6 giờ/lần (`0 */6 * * *`) gửi một truy vấn đọc nhỏ tới Supabase để giữ project luôn chạy — không cần cấu hình thêm.
+(Vercel Cron `/api/keep-alive` cũ đã bỏ khi chuyển hẳn sang Cloudflare.)
 
 ---
 

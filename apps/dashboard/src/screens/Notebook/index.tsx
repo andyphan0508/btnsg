@@ -204,8 +204,8 @@ const NotebookScreen = () => {
   };
 
   /** Hủy soạn: quay lại trang xem (nếu đang sửa bài có sẵn) hoặc về danh sách (nếu đang tạo mới). */
-  const cancelEditor = (): void => {
-    if (!confirmLeave()) return;
+  const cancelEditor = async (): Promise<void> => {
+    if (!(await confirmLeave())) return;
     resetForm();
     setViewMode(selectedNoteId ? 'preview' : 'list');
   };

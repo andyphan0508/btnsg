@@ -159,8 +159,8 @@ const NewsScreen = () => {
   };
   useComposeIntent(openNewEditor);
 
-  const leaveToList = () => {
-    if (!confirmLeave()) return;
+  const leaveToList = async () => {
+    if (!(await confirmLeave())) return;
     markClean();
     setViewMode('list');
   };

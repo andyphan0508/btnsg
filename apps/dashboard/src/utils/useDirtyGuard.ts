@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useDialog } from '../components/DialogProvider';
 
 /**
  * Theo dõi form có thay đổi chưa lưu: so `snapshot` hiện tại với mốc "sạch".
@@ -7,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
  * Còn dirty thì chặn đóng tab (beforeunload); confirmLeave() hỏi trước khi thoát bằng nút trong app.
  */
 export const useDirtyGuard = (snapshot: string) => {
+  const { confirm } = useDialog();
   const baseline = useRef<string>(snapshot);
   const rebase = useRef(false);
   const [epoch, setEpoch] = useState(0);
@@ -33,7 +35,9 @@ export const useDirtyGuard = (snapshot: string) => {
     setEpoch((n) => n + 1);
   }, []);
 
-  const confirmLeave = () => !dirty || window.confirm('Bỏ các thay đổi chưa lưu?');
+  const confirmLeave = async () =>
+    !dirty ||
+    confirm({ title: 'Bỏ thay đổi?', message: 'Bạn có thay đổi chưa lưu. Rời đi sẽ mất các thay đổi này.', confirmLabel: 'Bỏ thay đổi', danger: true });
 
   return { dirty, markClean, confirmLeave };
 };

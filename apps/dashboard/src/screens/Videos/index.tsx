@@ -39,8 +39,8 @@ const VideosScreen = () => {
   /** Video vừa đăng / cập nhật — hiện thông báo kèm link xem trên web. */
   const [postedVideo, setPostedVideo] = useState<VideoItem | null>(null);
   const { markClean, confirmLeave } = useDirtyGuard(isModalOpen ? JSON.stringify(draft) : '');
-  const closeModal = () => {
-    if (!confirmLeave()) return;
+  const closeModal = async () => {
+    if (!(await confirmLeave())) return;
     markClean();
     setIsModalOpen(false);
   };

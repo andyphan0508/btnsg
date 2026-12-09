@@ -33,7 +33,7 @@ same(
 same(<Card title="Tóm tắt" className="card-hover"><p>x</p></Card>, <div className="card card-hover"><div className="card-title">Tóm tắt</div><p>x</p></div>);
 same(<Card><p>x</p></Card>, <div className="card"><p>x</p></div>);
 
-same(<FormError message="Lỗi" />, <div className="form-error">Lỗi</div>);
+same(<FormError message="Lỗi" />, <div className="form-error" role="alert">Lỗi</div>);
 assert.equal(html(<FormError message={null} />), '');
 
 console.log('components.check: OK');

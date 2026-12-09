@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import { isHtmlContent, markdownToBasicHtml, type Note, type NoteCategory } from '@btnsg/shared';
-import { LANDING_URL } from '../../api/siteContentApi';
 import { useDirtyGuard } from '../../utils/useDirtyGuard';
 import { useComposeIntent } from '../../utils/useComposeIntent';
 import ViewOnWeb from '../../components/ViewOnWeb';
@@ -17,7 +16,7 @@ import { reviewMode } from '../../api/changeRequests';
 import NoteMetaForm from './components/NoteMetaForm';
 import NotePagination from './components/NotePagination';
 import NotePreview from './components/NotePreview';
-import { FiArrowLeft, FiCheck, FiExternalLink } from 'react-icons/fi';
+import { NoteBackHeader, NoteEditorActions, NoteSavedBanner } from './components/NoteEditorParts';
 import Card from '../../components/Card';
 import FormError from '../../components/FormError';
 import PageHeader from '../../components/PageHeader';
@@ -321,14 +320,11 @@ const NotebookScreen = () => {
   if (viewMode === 'editor') {
     return (
       <div>
-        <div className="page-head">
-          <div>
-            <button type="button" className="btn btn-ghost" style={styles.backBtn} onClick={cancelEditor}>
-              <FiArrowLeft /> {selectedNoteId ? 'Quay lại xem' : 'Quay lại danh sách'}
-            </button>
-            <h2>{editingNoteId ? 'Sửa bài' : 'Bài mới'}</h2>
-          </div>
-        </div>
+        <NoteBackHeader
+          backLabel={selectedNoteId ? 'Quay lại xem' : 'Quay lại danh sách'}
+          title={editingNoteId ? 'Sửa bài' : 'Bài mới'}
+          onBack={cancelEditor}
+        />
 
         <div style={styles.column}>
           <NoteMetaForm
@@ -364,15 +360,7 @@ const NotebookScreen = () => {
 
           <FormError message={saveError} />
 
-          <div className="sticky-actions">
-            <span className={dirty ? 'save-state dirty' : 'save-state'}>{dirty ? '● Chưa lưu' : '✓ Đã lưu'}</span>
-            <button type="button" className="btn btn-outline" onClick={cancelEditor}>
-              Hủy
-            </button>
-            <button type="button" className="btn btn-primary" disabled={isSaving} onClick={submitNote}>
-              {isSaving ? 'Đang lưu…' : <><FiCheck /> Lưu</>}
-            </button>
-          </div>
+          <NoteEditorActions dirty={dirty} saving={isSaving} onCancel={cancelEditor} onSave={submitNote} />
         </div>
       </div>
     );
@@ -381,29 +369,8 @@ const NotebookScreen = () => {
   if (viewMode === 'preview') {
     return (
       <div>
-        <div className="page-head">
-          <div>
-            <button type="button" className="btn btn-ghost" style={styles.backBtn} onClick={backToList}>
-              <FiArrowLeft /> Quay lại danh sách
-            </button>
-          </div>
-        </div>
-
-        {justSavedId === selectedNoteId && selectedNote && (
-          <div className="wp-saved-banner">
-            <span>Đã lưu.</span>
-            {selectedNote.category === 'bai_giang' && selectedNote.published && LANDING_URL && (
-              <a
-                href={`${LANDING_URL}/bai-giang/${selectedNote.id}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-outline btn-sm"
-              >
-                <FiExternalLink /> Xem trên web
-              </a>
-            )}
-          </div>
-        )}
+        <NoteBackHeader backLabel="Quay lại danh sách" onBack={backToList} />
+        {justSavedId === selectedNoteId && selectedNote && <NoteSavedBanner note={selectedNote} />}
 
         {selectedNote ? (
           <NotePreview note={selectedNote} onEdit={openEditFromPreview} />
@@ -480,6 +447,5 @@ export default NotebookScreen;
 
 const styles = {
   column: { display: 'flex', flexDirection: 'column' as const, gap: 16 },
-  backBtn: { padding: '4px 10px 4px 4px', marginBottom: 8 },
   contentCard: { flex: 1 },
 };

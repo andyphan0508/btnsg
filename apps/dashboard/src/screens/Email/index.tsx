@@ -9,31 +9,13 @@ import { emailApi, emailTemplateApi, memberApi } from '../../api/resourceApi';
 import LoadingState from '../../components/LoadingState';
 import { useDialog } from '../../components/DialogProvider';
 import TemplateFormModal, { type TemplateFormValues } from './components/TemplateFormModal';
-import { FiAlertTriangle, FiSend } from 'react-icons/fi';
-import Card from '../../components/Card';
+import { FiSend } from 'react-icons/fi';
+import { fieldLabel, EmailDemoNote, EmailFieldsCard, EmailPreviewCard, EmailRecipientsCard, EmailSuccess, EmailTemplatePicker } from './components/EmailCards';
 import FormError from '../../components/FormError';
 import PageHeader from '../../components/PageHeader';
 
 /** Placeholder đặc biệt: tự thay bằng tên từng người nhận khi gửi. */
 const RECIPIENT_NAME_FIELD = 'ten_nguoi_nhan';
-
-const FIELD_LABEL_OVERRIDES: Record<string, string> = {
-  chu_de: 'Chủ đề',
-  thoi_gian: 'Thời gian',
-  dia_diem: 'Địa điểm',
-  noi_dung: 'Nội dung',
-  nguoi_gui: 'Người gửi',
-  ten_cong_tac: 'Tên công tác',
-  phu_trach: 'Phụ trách',
-  ghi_chu: 'Ghi chú',
-  buoi_nhom: 'Buổi nhóm',
-  ngay: 'Ngày',
-  gio: 'Giờ',
-  phan_cong: 'Phân công',
-};
-
-const fieldLabel = (field: string): string =>
-  FIELD_LABEL_OVERRIDES[field] ?? field.replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
 
 const EmailScreen = () => {
   const { confirm } = useDialog();
@@ -205,6 +187,12 @@ const EmailScreen = () => {
     );
   };
 
+  const openTemplateForm = (template: EmailTemplate | null) => {
+    setEditingTemplate(template);
+    setTemplateError(null);
+    setIsTemplateFormOpen(true);
+  };
+
   // 6. Render
   if (isLoading) return <LoadingState />;
 
@@ -215,162 +203,45 @@ const EmailScreen = () => {
         title="Gửi email Ban Điều Hành"
         subtitle="Chọn template, điền các trường — nội dung tự động điền vào template và gửi hàng loạt cho BĐH."
         actions={
-          <button
-            className="btn btn-outline"
-            onClick={() => {
-              setEditingTemplate(null);
-              setTemplateError(null);
-              setIsTemplateFormOpen(true);
-            }}
-          >
+          <button className="btn btn-outline" onClick={() => openTemplateForm(null)}>
             + Template mới
           </button>
         }
       />
 
       <FormError message={loadError} style={{ marginBottom: 14 }} />
-      {!emailApi.isConfigured() && (
-        <div style={styles.demoNote}>
-          Chưa cấu hình <code>VITE_APPS_SCRIPT_URL</code> — email sẽ chỉ được mô phỏng, không gửi thật.
-          Xem hướng dẫn triển khai Google Apps Script trong <code>DEPLOY.md</code>.
-        </div>
-      )}
+      {!emailApi.isConfigured() && <EmailDemoNote />}
 
       <div className="grid-2" style={{ alignItems: 'start' }}>
-        {/* Cột trái: template + các trường */}
-        <div style={styles.column}>
-          <Card title="1. Chọn template">
-            <div style={styles.templateList}>
-              {templates.map((template) => (
-                <div
-                  key={template.id}
-                  style={{
-                    ...styles.templateItem,
-                    ...(template.id === selectedTemplateId ? styles.templateItemActive : {}),
-                  }}
-                  onClick={() => setSelectedTemplateId(template.id)}
-                >
-                  <div>
-                    <div className="cell-strong">{template.name}</div>
-                    {template.description && <div className="cell-muted">{template.description}</div>}
-                  </div>
-                  <div style={{ display: 'flex', gap: 4 }}>
-                    <button
-                      type="button"
-                      className="btn btn-ghost btn-sm"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setEditingTemplate(template);
-                        setTemplateError(null);
-                        setIsTemplateFormOpen(true);
-                      }}
-                    >
-                      Sửa
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-ghost btn-sm"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        deleteTemplate(template);
-                      }}
-                    >
-                      Xoá
-                    </button>
-                  </div>
-                </div>
-              ))}
-              {templates.length === 0 && (
-                <div className="cell-muted">Chưa có template nào — bấm “+ Template mới”.</div>
-              )}
-            </div>
-          </Card>
-
+        <div style={column}>
+          <EmailTemplatePicker
+            templates={templates}
+            selectedId={selectedTemplateId}
+            onSelect={setSelectedTemplateId}
+            onEdit={openTemplateForm}
+            onDelete={deleteTemplate}
+          />
           {selectedTemplate && (
-            <Card title="2. Điền các trường">
-              {templateFields.length === 0 && (
-                <div className="cell-muted">Template này không có trường cần điền.</div>
-              )}
-              <div className="form-grid">
-                {templateFields.map((field) => (
-                  <div className="field span-2" key={field}>
-                    <label className="field-label">{fieldLabel(field)}</label>
-                    <input
-                      className="input"
-                      value={fieldValues[field] ?? ''}
-                      placeholder={`{{${field}}}`}
-                      onChange={(e) =>
-                        setFieldValues((prev) => ({ ...prev, [field]: e.target.value }))
-                      }
-                    />
-                  </div>
-                ))}
-              </div>
-              <div className="cell-muted" style={{ marginTop: 8 }}>
-                Mẹo: dùng {'{{ten_nguoi_nhan}}'} trong template để tự điền tên từng người nhận khi gửi.
-              </div>
-            </Card>
+            <EmailFieldsCard
+              fields={templateFields}
+              values={fieldValues}
+              onChange={(field, value) => setFieldValues((prev) => ({ ...prev, [field]: value }))}
+            />
           )}
-
-          <Card title="3. Người nhận (Ban Điều Hành)">
-            <label style={styles.recipientRow}>
-              <input
-                type="checkbox"
-                checked={selectedRecipientIds.size === recipientsWithEmail.length && recipientsWithEmail.length > 0}
-                onChange={toggleAllRecipients}
-              />
-              <span className="cell-strong">Chọn tất cả ({recipientsWithEmail.length})</span>
-            </label>
-            <div style={styles.recipientList}>
-              {recipientsWithEmail.map((member) => (
-                <label key={member.id} style={styles.recipientRow}>
-                  <input
-                    type="checkbox"
-                    checked={selectedRecipientIds.has(member.id)}
-                    onChange={() => toggleRecipient(member.id)}
-                  />
-                  <span>{member.name}</span>
-                  <span className="cell-muted">{member.boardRole ?? ''}</span>
-                  <span className="cell-muted" style={{ marginLeft: 'auto' }}>{member.email}</span>
-                </label>
-              ))}
-              {recipientsWithEmail.length === 0 && (
-                <div className="cell-muted">
-                  Chưa có thành viên BĐH nào có email — bổ sung email trong mục Thành viên.
-                </div>
-              )}
-            </div>
-            {recipientsWithoutEmail.length > 0 && (
-              <div style={styles.warning}>
-                <FiAlertTriangle /> {recipientsWithoutEmail.length} thành viên BĐH chưa có email:{' '}
-                {recipientsWithoutEmail.map((m) => m.name).join(', ')}
-              </div>
-            )}
-          </Card>
+          <EmailRecipientsCard
+            withEmail={recipientsWithEmail}
+            withoutEmail={recipientsWithoutEmail}
+            selectedIds={selectedRecipientIds}
+            onToggle={toggleRecipient}
+            onToggleAll={toggleAllRecipients}
+          />
         </div>
 
-        {/* Cột phải: preview + gửi */}
-        <div style={styles.column}>
-          <Card title="Xem trước email">
-            {selectedTemplate ? (
-              <>
-                <div style={styles.previewSubject}>{previewSubject}</div>
-                <pre style={styles.previewBody}>{previewBody}</pre>
-              </>
-            ) : (
-              <div className="cell-muted">Chọn một template để xem trước.</div>
-            )}
-          </Card>
-
+        <div style={column}>
+          <EmailPreviewCard subject={previewSubject} body={previewBody} hasTemplate={Boolean(selectedTemplate)} />
           <FormError message={sendError} />
-          {sendSuccess && <div style={styles.success}>{sendSuccess}</div>}
-
-          <button
-            className="btn btn-primary"
-            disabled={isSending || !selectedTemplate}
-            onClick={sendEmails}
-            style={{ width: '100%' }}
-          >
+          <EmailSuccess message={sendSuccess} />
+          <button className="btn btn-primary" disabled={isSending || !selectedTemplate} onClick={sendEmails} style={{ width: '100%' }}>
             {isSending ? 'Đang gửi…' : <><FiSend /> Gửi cho {selectedRecipients.length} người trong BĐH</>}
           </button>
         </div>
@@ -390,75 +261,4 @@ const EmailScreen = () => {
 
 export default EmailScreen;
 
-const styles = {
-  column: { display: 'flex', flexDirection: 'column' as const, gap: 16 },
-  demoNote: {
-    background: 'rgba(240, 193, 75, 0.16)',
-    color: '#9a7415',
-    borderRadius: 10,
-    padding: '10px 14px',
-    fontSize: '0.84rem',
-    marginBottom: 16,
-  },
-  templateList: { display: 'flex', flexDirection: 'column' as const, gap: 8 },
-  templateItem: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 8,
-    padding: '10px 12px',
-    borderRadius: 10,
-    border: '1px solid var(--line, #e5decf)',
-    cursor: 'pointer',
-  },
-  templateItemActive: {
-    borderColor: 'var(--brand)',
-    background: 'var(--brand-soft)',
-  },
-  recipientList: { display: 'flex', flexDirection: 'column' as const, gap: 4, marginTop: 4 },
-  recipientRow: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 8,
-    padding: '6px 8px',
-    borderRadius: 8,
-    fontSize: '0.86rem',
-    cursor: 'pointer',
-  },
-  warning: {
-    marginTop: 10,
-    fontSize: '0.78rem',
-    color: '#9a7415',
-    background: 'rgba(240, 193, 75, 0.16)',
-    borderRadius: 8,
-    padding: '8px 10px',
-  },
-  previewSubject: {
-    fontWeight: 800,
-    fontSize: '0.95rem',
-    padding: '8px 12px',
-    background: 'var(--surface-2)',
-    borderRadius: 8,
-    marginBottom: 10,
-  },
-  previewBody: {
-    whiteSpace: 'pre-wrap' as const,
-    fontFamily: 'inherit',
-    fontSize: '0.88rem',
-    lineHeight: 1.6,
-    color: 'var(--ink-2)',
-    background: 'var(--surface-2)',
-    borderRadius: 8,
-    padding: '12px 14px',
-    margin: 0,
-    maxHeight: 420,
-    overflowY: 'auto' as const,
-  },
-  success: {
-    background: 'var(--green-soft)',
-    color: 'var(--green)',
-    borderRadius: 8,
-    padding: '10px 12px',
-    fontSize: '0.85rem',
-  },
-};
+const column = { display: 'flex', flexDirection: 'column' as const, gap: 16 };

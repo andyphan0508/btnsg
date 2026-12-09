@@ -1,17 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { FiAward, FiEdit2, FiPlay, FiPlus, FiSliders, FiTrash2 } from 'react-icons/fi';
-import { compactQuestion, emptyQuestion, expandQuestion, isValidQuestion, quizApi, type QuizGame, type QuizRound, type QuizSet } from '../../api/quizApi';
+import { FiAward, FiPlus, FiSliders, FiTrash2 } from 'react-icons/fi';
+import { compactQuestion, emptyQuestion, expandQuestion, isValidQuestion, quizApi, type QuizGame, type QuizSet } from '../../api/quizApi';
 import SetEditor, { type Draft } from './Editor';
-import { fmtTime } from './useRoom';
 import { useDialog } from '../../components/DialogProvider';
 import EmptyState from '../../components/EmptyState';
 import LoadingState from '../../components/LoadingState';
 import Modal from '../../components/Modal';
+import PageHeader from '../../components/PageHeader';
+import QuizSetCard, { countQuestions, fmtDate } from './components/QuizSetCard';
+import { QuizGameList, QuizGameResults, QuizLoadError } from './components/QuizGames';
 import './quiz.css';
-import Card from '../../components/Card';
 
-const countQuestions = (rounds: QuizRound[]) => rounds.reduce((n, r) => n + r.questions.length, 0);
 const toDraft = (set: QuizSet): Draft => ({
   id: set.id,
   title: set.title,
@@ -19,7 +19,6 @@ const toDraft = (set: QuizSet): Draft => ({
   rounds: set.rounds.map((r) => ({ ...r, questions: r.questions.map(expandQuestion) })),
 });
 const newDraft = (): Draft => ({ title: '', description: '', rounds: [{ title: 'Vòng 1', questions: [emptyQuestion()] }] });
-const fmtDate = (iso: string) => new Date(iso).toLocaleString('vi-VN', { dateStyle: 'medium', timeStyle: 'short' });
 
 /** view: 'sets' = Bộ đề & mở phòng · 'results' = Kết quả các lần chơi. */
 const QuizScreen = ({ view }: { view: 'sets' | 'results' }) => {
@@ -131,42 +130,34 @@ const QuizScreen = ({ view }: { view: 'sets' | 'results' }) => {
 
   return (
     <div className="screen">
-      <div className="page-head">
-        <div>
-          <h2 className="page-title">{view === 'sets' ? 'Đố Kinh Thánh' : 'Kết quả các lần chơi'}</h2>
-          <p className="page-sub">
-            {view === 'sets' ? (
-              <>
-                Soạn bộ câu hỏi, bấm <b>Bắt đầu chơi</b> rồi chiếu màn hình phòng lên: mọi người quét mã QR hoặc vào web, nhập mã
-                phòng và trả lời trên điện thoại (4G hay wifi đều được).
-              </>
-            ) : (
-              <>Chơi xong, kết quả tự lưu ở đây. Bấm một lần chơi để xem bảng xếp hạng và từng câu.</>
-            )}
-          </p>
-        </div>
-        {view === 'sets' && (
-          <div className="head-actions">
-            <Link className="btn btn-outline" to="/do-kinh-thanh/giao-dien">
-              <FiSliders /> Nhạc &amp; giao diện
-            </Link>
-            <button type="button" className="btn btn-primary" onClick={() => openDraft(newDraft())}>
-              <FiPlus /> Tạo bộ đề
-            </button>
-          </div>
-        )}
-      </div>
+      <PageHeader
+        title={view === 'sets' ? 'Đố Kinh Thánh' : 'Kết quả các lần chơi'}
+        subtitle={
+          view === 'sets' ? (
+            <>
+              Soạn bộ câu hỏi, bấm <b>Bắt đầu chơi</b> rồi chiếu màn hình phòng lên: mọi người quét mã QR hoặc vào web, nhập mã
+              phòng và trả lời trên điện thoại (4G hay wifi đều được).
+            </>
+          ) : (
+            'Chơi xong, kết quả tự lưu ở đây. Bấm một lần chơi để xem bảng xếp hạng và từng câu.'
+          )
+        }
+        actions={
+          view === 'sets' && (
+            <div className="head-actions">
+              <Link className="btn btn-outline" to="/do-kinh-thanh/giao-dien">
+                <FiSliders /> Nhạc &amp; giao diện
+              </Link>
+              <button type="button" className="btn btn-primary" onClick={() => openDraft(newDraft())}>
+                <FiPlus /> Tạo bộ đề
+              </button>
+            </div>
+          )
+        }
+      />
 
       {loading && <LoadingState label="Đang tải bộ đề…" />}
-      {!loading && loadError && (
-        <div className="empty">
-          <strong>Không tải được dữ liệu</strong>
-          <span>{loadError}</span>
-          <button type="button" className="btn btn-outline btn-sm" onClick={load}>
-            Thử lại
-          </button>
-        </div>
-      )}
+      {!loading && loadError && <QuizLoadError message={loadError} onRetry={load} />}
 
       {!loading && !loadError && (
         <>
@@ -175,26 +166,14 @@ const QuizScreen = ({ view }: { view: 'sets' | 'results' }) => {
           ) : (
             <div className="quiz-sets">
               {sets.map((set) => (
-                <article key={set.id} className="card quiz-set">
-                  <div>
-                    <h3>{set.title}</h3>
-                    {set.description && <p>{set.description}</p>}
-                    <span className="quiz-meta">
-                      {set.rounds.length} vòng · {countQuestions(set.rounds)} câu · sửa {fmtDate(set.updatedAt)}
-                    </span>
-                  </div>
-                  <div className="quiz-set-actions">
-                    <button type="button" className="btn btn-primary" disabled={Boolean(starting)} onClick={() => start(set)}>
-                      <FiPlay /> {starting === set.id ? 'Đang mở phòng…' : 'Bắt đầu chơi'}
-                    </button>
-                    <button type="button" className="btn btn-outline" onClick={() => openDraft(toDraft(set))}>
-                      <FiEdit2 /> Sửa
-                    </button>
-                    <button type="button" className="btn btn-ghost btn-icon" aria-label="Xoá bộ đề" title="Xoá bộ đề" onClick={() => remove(set)}>
-                      <FiTrash2 />
-                    </button>
-                  </div>
-                </article>
+                <QuizSetCard
+                  key={set.id}
+                  set={set}
+                  starting={starting}
+                  onStart={() => start(set)}
+                  onEdit={() => openDraft(toDraft(set))}
+                  onRemove={() => remove(set)}
+                />
               ))}
             </div>
           ))}
@@ -207,21 +186,7 @@ const QuizScreen = ({ view }: { view: 'sets' | 'results' }) => {
           {view === 'results' && (games.length === 0 ? (
             <EmptyState icon={<FiAward />} title="Chưa có lần chơi nào" hint="Chơi xong một phòng, kết quả tự lưu ở đây." />
           ) : (
-            <Card className="quiz-games">
-              {games.map((g) => (
-                <button key={g.id} type="button" className="quiz-game-row" onClick={() => setViewGame(g)}>
-                  <span>
-                    <b>{g.setTitle}</b>
-                    <small>{fmtDate(g.endedAt)} · {g.players} người chơi</small>
-                  </span>
-                  {g.results.leaderboard?.[0] && (
-                    <span className="badge badge-amber">
-                      <FiAward /> {g.results.leaderboard[0].name}
-                    </span>
-                  )}
-                </button>
-              ))}
-            </Card>
+            <QuizGameList games={games} onOpen={setViewGame} />
           ))}
         </>
       )}
@@ -239,66 +204,10 @@ const QuizScreen = ({ view }: { view: 'sets' | 'results' }) => {
           )
         }
       >
-        {viewGame && <GameResults game={viewGame} />}
+        {viewGame && <QuizGameResults game={viewGame} />}
       </Modal>
     </div>
   );
 };
-
-function GameResults({ game }: { game: QuizGame }) {
-  const board = game.results.leaderboard ?? [];
-  const questions = game.results.questions ?? [];
-  const hasTime = board.some((p) => p.time != null);
-  return (
-    <div className="quiz-results">
-      <table className="quiz-table">
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Tên</th>
-            <th>Đúng</th>
-            {hasTime && <th>Thời gian</th>}
-            <th>Điểm</th>
-          </tr>
-        </thead>
-        <tbody>
-          {board.map((p, i) => (
-            <tr key={`${p.name}-${i}`}>
-              <td>{i + 1}</td>
-              <td>{p.name}</td>
-              <td>
-                {p.correct}/{questions.length}
-              </td>
-              {hasTime && <td>{p.time != null ? fmtTime(p.time) : ''}</td>}
-              <td>{p.score.toLocaleString('vi-VN')}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      {questions.length > 0 && (
-        <>
-          <h4>Từng câu</h4>
-          <ol className="quiz-q-stats">
-            {questions.map((q, i) => {
-              // Kết quả lưu trước khi có nhiều dạng câu: chỉ có counts + correct.
-              const answered = q.answered ?? (q.counts ?? []).reduce((a, b) => a + b, 0);
-              const right = q.right ?? q.counts?.[q.correct ?? 0] ?? 0;
-              const answer = q.answer ?? q.options?.[q.correct ?? 0] ?? '';
-              return (
-                <li key={i}>
-                  <span>{q.prompt || answer}</span>
-                  <small>
-                    Đáp án: {answer} · {answered ? Math.round((100 * right) / answered) : 0}% trả lời đúng
-                    {q.partial ? ` · ${q.partial} người đúng một phần` : ''}
-                  </small>
-                </li>
-              );
-            })}
-          </ol>
-        </>
-      )}
-    </div>
-  );
-}
 
 export default QuizScreen;

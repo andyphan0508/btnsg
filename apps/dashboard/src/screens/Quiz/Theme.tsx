@@ -12,6 +12,7 @@ import './quiz.css';
 import Card from '../../components/Card';
 import Field from '../../components/Field';
 import PageHeader from '../../components/PageHeader';
+import FormError from '../../components/FormError';
 
 const SWATCHES = ['#f5c77a', '#ffd166', '#ff9f80', '#f78fb3', '#c3a6ff', '#7cc6fe', '#7ee0c3', '#a8e06c'];
 type Slot = (typeof MUSIC_SLOTS)[number]['key'];
@@ -150,7 +151,7 @@ export default function QuizThemeScreen() {
         }
       />
 
-      {error && <div className="form-error" style={{ marginBottom: 14 }}>{error}</div>}
+      <FormError message={error} style={{ marginBottom: 14 }} />
 
       <div className="qt-layout">
         <div className="qt-form">

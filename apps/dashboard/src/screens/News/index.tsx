@@ -13,6 +13,7 @@ import Modal from '../../components/Modal';
 import RichTextEditor, { type RichEditorApi } from '../../components/RichTextEditor';
 import StorageBanner, { useStorageBlocked } from '../../components/StorageBanner';
 import Card from '../../components/Card';
+import MomentsPickerModal from '../../components/MomentsPickerModal';
 import PageHeader from '../../components/PageHeader';
 import { useDirtyGuard } from '../../utils/useDirtyGuard';
 import { compressImage, type CompressedImage } from '../../utils/imageCompress';
@@ -25,7 +26,6 @@ import NewsSavedBanner from './components/NewsSavedBanner';
 import NewsPublishCard, { type PostFields } from './components/NewsPublishCard';
 import NewsCoverCard from './components/NewsCoverCard';
 import NewsEditorBar from './components/NewsEditorBar';
-import MomentsPickerModal, { type PickerMode } from './components/MomentsPickerModal';
 
 const normalizeName = (name: string): string => name.normalize('NFC').toLowerCase();
 const stripExtension = (name: string): string => name.replace(/\.[a-z0-9]+$/i, '');
@@ -42,6 +42,8 @@ const emptyFields = (category: PostCategory): PostFields => ({
 });
 
 type ViewMode = 'list' | 'editor';
+/** Ảnh chọn từ mục Ảnh dùng làm bìa hay chèn vào nội dung. */
+type PickerMode = 'content' | 'cover';
 
 const NewsScreen = () => {
   const { confirm, notify } = useDialog();
@@ -512,7 +514,13 @@ const NewsScreen = () => {
         />
       </Modal>
 
-      <MomentsPickerModal mode={momentsPickerMode} onPick={pickMomentForPost} onClose={() => setMomentsPickerMode(null)} />
+      <MomentsPickerModal
+        isOpen={momentsPickerMode !== null}
+        title={momentsPickerMode === 'cover' ? 'Chọn ảnh đại diện từ mục Ảnh' : 'Chèn ảnh từ mục Ảnh'}
+        emptyText="Không có ảnh phù hợp trong mục Ảnh."
+        onPick={pickMomentForPost}
+        onClose={() => setMomentsPickerMode(null)}
+      />
 
       <FacebookShareModal
         isOpen={shareTarget !== null}

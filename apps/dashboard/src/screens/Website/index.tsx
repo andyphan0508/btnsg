@@ -16,6 +16,8 @@ import { ADVANCED_WEBSITE_PATH, findNavItem } from '../../layout/nav';
 import SectionEditor, { type EditLang } from './components/SectionEditor';
 import { sameValue } from '../../utils/format';
 import PageHeader from '../../components/PageHeader';
+import MomentsPickerModal from '../../components/MomentsPickerModal';
+import FormError from '../../components/FormError';
 
 /** Mục đã có màn hình riêng để sửa — ở tab tiếng Việt chỉ hiện thẻ dẫn sang đó. */
 const DEDICATED_SCREENS: Record<string, { name: string; to: string }> = {
@@ -45,7 +47,6 @@ const WebsiteScreen = () => {
   const [moments, setMoments] = useState<Moment[]>([]);
   const [momentTags, setMomentTags] = useState<string[]>([]);
   const [pickerCallback, setPickerCallback] = useState<((url: string) => void) | null>(null);
-  const [pickerSearch, setPickerSearch] = useState<string>('');
 
   // 2. Logic functions
   /** Bản nháp đã chuẩn hoá (bỏ dòng trống, chặn link lạ…) — đúng thứ sẽ lưu và gửi sang xem trước. */
@@ -168,18 +169,7 @@ const WebsiteScreen = () => {
     setDraftContent(savedContent);
   };
 
-  const openMomentsPicker = (onPicked: (url: string) => void) => {
-    setPickerSearch('');
-    setPickerCallback(() => onPicked);
-  };
-
-  const filteredMoments = useMemo(() => {
-    const q = pickerSearch.trim().toLowerCase();
-    if (!q) return moments.slice(0, 48);
-    return moments
-      .filter((m) => [m.caption, m.album, m.programTitle, ...m.tags].join(' ').toLowerCase().includes(q))
-      .slice(0, 48);
-  }, [moments, pickerSearch]);
+  const openMomentsPicker = (onPicked: (url: string) => void) => setPickerCallback(() => onPicked);
 
   // 6. Render
   return (
@@ -207,8 +197,8 @@ const WebsiteScreen = () => {
         ))}
       </datalist>
 
-      {loadError && <div className="form-error" style={{ marginBottom: 14 }}>{loadError}</div>}
-      {saveError && <div className="form-error" style={{ marginBottom: 14 }}>{saveError}</div>}
+      <FormError message={loadError} style={{ marginBottom: 14 }} />
+      <FormError message={saveError} style={{ marginBottom: 14 }} />
       {savedNotice && <div className="program-ok" style={{ marginBottom: 14 }}>{savedNotice}</div>}
 
       {isLoadingContent || !draftContent || !cleanDraft ? (
@@ -296,41 +286,16 @@ const WebsiteScreen = () => {
         </>
       )}
 
-      <Modal
-        size="lg"
+      <MomentsPickerModal
         isOpen={pickerCallback !== null}
         title="Chọn ảnh từ mục Ảnh"
+        moments={moments}
+        onPick={(m) => {
+          pickerCallback?.(m.url);
+          setPickerCallback(null);
+        }}
         onClose={() => setPickerCallback(null)}
-      >
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <input
-            className="input"
-            value={pickerSearch}
-            placeholder="Tìm theo chương trình, chú thích, tag…"
-            onChange={(e) => setPickerSearch(e.target.value)}
-          />
-          {filteredMoments.length === 0 ? (
-            <div className="cell-muted">Chưa có ảnh phù hợp trong mục Ảnh.</div>
-          ) : (
-            <div className="moments-picker-grid">
-              {filteredMoments.map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  className="moments-picker-item"
-                  onClick={() => {
-                    pickerCallback?.(m.url);
-                    setPickerCallback(null);
-                  }}
-                >
-                  <img src={m.thumbUrl} alt={m.caption || m.album} loading="lazy" />
-                  <span>{m.caption || m.programTitle || m.album || 'Ảnh'}</span>
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      </Modal>
+      />
     </div>
   );
 };

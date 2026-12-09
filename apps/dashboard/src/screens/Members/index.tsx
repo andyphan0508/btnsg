@@ -17,6 +17,7 @@ import MemberHistoryPanel from './components/MemberHistoryPanel';
 import MemberTable from './components/MemberTable';
 import TransitionAlertsPanel from './components/TransitionAlertsPanel';
 import PageHeader from '../../components/PageHeader';
+import FormError from '../../components/FormError';
 
 const parseDutyList = (raw: string): string[] => {
   return raw
@@ -290,7 +291,7 @@ const MembersScreen = () => {
 
       {historyOpen && <MemberHistoryPanel changes={historyList} isLoading={isLoadingHistory} />}
 
-      {memberListError && <div className="form-error" style={{ marginBottom: 14 }}>{memberListError}</div>}
+      <FormError message={memberListError} style={{ marginBottom: 14 }} />
       {isLoadingMembers && memberList.length === 0 ? (
         <LoadingState />
       ) : (

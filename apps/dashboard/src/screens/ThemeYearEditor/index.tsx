@@ -12,6 +12,7 @@ import { sameValue } from '../../utils/format';
 import Card from '../../components/Card';
 import Field from '../../components/Field';
 import PageHeader from '../../components/PageHeader';
+import FormError from '../../components/FormError';
 
 
 const ThemeYearEditorScreen = () => {
@@ -135,11 +136,7 @@ const ThemeYearEditorScreen = () => {
         onChange={handleUploadSheet}
       />
 
-      {loadError && (
-        <div className="form-error" style={{ marginBottom: 14 }}>
-          {loadError}
-        </div>
-      )}
+      <FormError message={loadError} style={{ marginBottom: 14 }} />
 
       {isLoading || !draft ? (
         !loadError && <LoadingState label="Đang tải Chủ đề năm…" />

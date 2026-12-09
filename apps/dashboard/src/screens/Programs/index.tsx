@@ -7,6 +7,7 @@ import Pagination from '../../components/Pagination';
 import { usePagination } from '../../utils/usePagination';
 import ProgramList from './components/ProgramList';
 import PageHeader from '../../components/PageHeader';
+import FormError from '../../components/FormError';
 
 const ProgramsScreen = () => {
   // 1. State declarations
@@ -59,7 +60,7 @@ const ProgramsScreen = () => {
         }
       />
 
-      {programListError && <div className="form-error" style={{ marginBottom: 14 }}>{programListError}</div>}
+      <FormError message={programListError} style={{ marginBottom: 14 }} />
       {isLoadingPrograms && programList.length === 0 ? (
         <LoadingState />
       ) : (

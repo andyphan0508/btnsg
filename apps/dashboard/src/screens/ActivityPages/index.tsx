@@ -17,6 +17,7 @@ import { sameValue } from '../../utils/format';
 import Card from '../../components/Card';
 import Field from '../../components/Field';
 import PageHeader from '../../components/PageHeader';
+import FormError from '../../components/FormError';
 
 const SPECS = SITE_SECTIONS.find((sec) => sec.key === 'schedule')?.fields ?? [];
 const spec = (name: string) => SPECS.find((f) => f.name === name);
@@ -166,7 +167,7 @@ const ActivityPagesScreen = () => {
         ))}
       </datalist>
 
-      {loadError && <div className="form-error" style={{ marginBottom: 14 }}>{loadError}</div>}
+      <FormError message={loadError} style={{ marginBottom: 14 }} />
 
       {isLoading ? (
         !loadError && <LoadingState label="Đang tải các hoạt động…" />

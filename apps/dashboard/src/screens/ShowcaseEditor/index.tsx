@@ -1,19 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  FiArrowDown,
-  FiArrowUp,
-  FiEdit2,
-  FiExternalLink,
-  FiImage,
-  FiPlus,
-  FiTrash2,
-  FiUploadCloud,
-} from 'react-icons/fi';
-import {
   blankSiteItem,
   mergeSiteContent,
   sameTag,
-  SITE_ICON_OPTIONS,
   SITE_SECTIONS,
   toSiteImageUrl,
   type SiteContent,
@@ -27,12 +16,17 @@ import { isSupabaseConfigured } from '../../lib/supabase';
 import { useDialog } from '../../components/DialogProvider';
 import LoadingState from '../../components/LoadingState';
 import SaveBar from '../../components/SaveBar';
-import Modal from '../../components/Modal';
+import MomentsPickerModal from '../../components/MomentsPickerModal';
+import ViewOnWeb from '../../components/ViewOnWeb';
+import FormError from '../../components/FormError';
 import SubNav, { ACTIVITY_SUBNAV } from '../../components/SubNav';
 import CardEditModal, { type ShowcaseItemMode } from './components/CardEditModal';
+import ShowcaseToolbar, { type MinistrySubTab } from './components/ShowcaseToolbar';
+import ShowcaseCard from './components/ShowcaseCard';
+import SectionHeadingCard from './components/SectionHeadingCard';
+import DutiesPanel from './components/DutiesPanel';
+import DutyEditModal, { type DutyDraft } from './components/DutyEditModal';
 import { sameValue } from '../../utils/format';
-import Card from '../../components/Card';
-import Field from '../../components/Field';
 import PageHeader from '../../components/PageHeader';
 
 const MANAGED_KEYS = ['home', 'ministries', 'schedule', 'ministryPage', 'duties'] as const;
@@ -50,7 +44,7 @@ const ShowcaseEditorScreen = ({ mode }: ShowcaseEditorProps) => {
   const [savedContent, setSavedContent] = useState<SiteContent | null>(null);
   const [draftContent, setDraftContent] = useState<SiteContent | null>(null);
   const [activeTab, setActiveTab] = useState<ShowcaseItemMode>(mode ?? 'schedule');
-  const [ministrySubTab, setMinistrySubTab] = useState<'cards' | 'duties'>('cards');
+  const [ministrySubTab, setMinistrySubTab] = useState<MinistrySubTab>('cards');
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -58,14 +52,13 @@ const ShowcaseEditorScreen = ({ mode }: ShowcaseEditorProps) => {
 
   const [moments, setMoments] = useState<Moment[]>([]);
   const [pickerCallback, setPickerCallback] = useState<((url: string) => void) | null>(null);
-  const [pickerSearch, setPickerSearch] = useState<string>('');
 
   const [modalState, setModalState] = useState<{ mode: ShowcaseItemMode; index: number | null; item: SiteRecord } | null>(
     null,
   );
 
   // Duty edit modal (when editing Trang Mục vụ -> Cơ sở & dịch vụ)
-  const [dutyModal, setDutyModal] = useState<{ index: number | null; item: SiteRecord } | null>(null);
+  const [dutyModal, setDutyModal] = useState<DutyDraft | null>(null);
 
   useEffect(() => {
     if (mode) setActiveTab(mode);
@@ -250,30 +243,38 @@ const ShowcaseEditorScreen = ({ mode }: ShowcaseEditorProps) => {
     quickUploadTargetRef.current = null;
     if (!file || !target) return;
     try {
-      const url = await uploadSiteImage(file);
-      const items = getItems(target.mode);
-      setItems(
-        target.mode,
-        items.map((cur, i) => (i === target.index ? { ...cur, image: url } : cur)),
-      );
+      setItemImage(target.mode, target.index, await uploadSiteImage(file));
       notify('Đã thay ảnh nền thẻ — nhớ bấm "Lưu thay đổi" để cập nhật web.');
     } catch (err) {
       notify(err instanceof Error ? err.message : String(err), 'error');
     }
   };
 
-  const openMomentsPicker = (onPicked: (url: string) => void) => {
-    setPickerSearch('');
-    setPickerCallback(() => onPicked);
+  const openMomentsPicker = (onPicked: (url: string) => void) => setPickerCallback(() => onPicked);
+
+  const setItemImage = (tab: ShowcaseItemMode, index: number, url: string) =>
+    setItems(tab, getItems(tab).map((cur, i) => (i === index ? { ...cur, image: url } : cur)));
+
+  const deleteDuty = async (index: number) => {
+    const ok = await confirm({
+      title: 'Xóa mục cơ sở & dịch vụ',
+      message: `Xóa "${String(duties[index]?.title || '')}" khỏi Trang Mục vụ?`,
+      confirmLabel: 'Xóa',
+      danger: true,
+    });
+    if (ok) setDuties(duties.filter((_, idx) => idx !== index));
   };
 
-  const filteredMoments = useMemo(() => {
-    const q = pickerSearch.trim().toLowerCase();
-    if (!q) return moments.slice(0, 48);
-    return moments
-      .filter((m) => [m.caption, m.album, m.programTitle, ...m.tags].join(' ').toLowerCase().includes(q))
-      .slice(0, 48);
-  }, [moments, pickerSearch]);
+  const applyDuty = () => {
+    if (!dutyModal) return;
+    if (!String(dutyModal.item.title ?? '').trim()) {
+      notify('Vui lòng nhập tên mục.', 'error');
+      return;
+    }
+    if (dutyModal.index === null) setDuties([...duties, dutyModal.item]);
+    else setDuties(duties.map((cur, i) => (i === dutyModal.index ? dutyModal.item : cur)));
+    setDutyModal(null);
+  };
 
   const homeRecord = (draftContent?.home as SiteRecord | undefined) ?? {};
   const ministryPageRecord = (draftContent?.ministryPage as SiteRecord | undefined) ?? {};
@@ -286,23 +287,12 @@ const ShowcaseEditorScreen = ({ mode }: ShowcaseEditorProps) => {
     <div>
       <PageHeader
         title={isMinistryOnly ? 'Mục vụ' : 'Sinh hoạt'}
-        subtitle={isMinistryOnly
-              ? 'Các mảng mục vụ và ban ngành đồng hành hiện ở trang Mục vụ: thêm, sửa, đổi ảnh, đổi thứ tự.'
-              : 'Bước 1: thẻ của từng hoạt động trên trang chủ (ngày, giờ, ảnh, mô tả, thứ tự). Bước 2: trang riêng của hoạt động — bấm tab "Trang riêng từng hoạt động".'}
-        actions={
-          <div className="cell-actions">
-            {LANDING_URL && (
-              <a
-                href={activeTab === 'ministry' ? `${LANDING_URL}/muc-vu` : `${LANDING_URL}/sinh-hoat`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-outline"
-              >
-                <FiExternalLink /> Xem trên web
-              </a>
-            )}
-          </div>
+        subtitle={
+          isMinistryOnly
+            ? 'Các mảng mục vụ và ban ngành đồng hành hiện ở trang Mục vụ: thêm, sửa, đổi ảnh, đổi thứ tự.'
+            : 'Bước 1: thẻ của từng hoạt động trên trang chủ (ngày, giờ, ảnh, mô tả, thứ tự). Bước 2: trang riêng của hoạt động — bấm tab "Trang riêng từng hoạt động".'
         }
+        actions={<div className="cell-actions">{LANDING_URL && <ViewOnWeb path={activeTab === 'ministry' ? '/muc-vu' : '/sinh-hoat'} />}</div>}
       />
 
       {isScheduleOnly && <SubNav items={ACTIVITY_SUBNAV} />}
@@ -318,298 +308,76 @@ const ShowcaseEditorScreen = ({ mode }: ShowcaseEditorProps) => {
         }}
       />
 
-      {loadError && (
-        <div className="form-error" style={{ marginBottom: 14 }}>
-          {loadError}
-        </div>
-      )}
+      <FormError message={loadError} style={{ marginBottom: 14 }} />
 
       {isLoading || !draftContent ? (
         !loadError && <LoadingState label="Đang tải dữ liệu trình điều chỉnh…" />
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          {/* Thanh điều hướng tab */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
-            {!mode ? (
-              <div className="segmented" role="tablist">
-                <button
-                  type="button"
-                  className={activeTab === 'ministry' ? 'active' : undefined}
-                  onClick={() => setActiveTab('ministry')}
-                >
-                  Các mảng Mục vụ ({getItems('ministry').length})
-                </button>
-                <button
-                  type="button"
-                  className={activeTab === 'schedule' ? 'active' : undefined}
-                  onClick={() => setActiveTab('schedule')}
-                >
-                  Nhịp sinh hoạt mỗi tuần ({getItems('schedule').length})
-                </button>
-              </div>
-            ) : isMinistryOnly ? (
-              <div className="segmented" role="tablist">
-                <button
-                  type="button"
-                  className={ministrySubTab === 'cards' ? 'active' : undefined}
-                  onClick={() => setMinistrySubTab('cards')}
-                >
-                  Các mảng Mục vụ ({activeItems.length})
-                </button>
-                <button
-                  type="button"
-                  className={ministrySubTab === 'duties' ? 'active' : undefined}
-                  onClick={() => setMinistrySubTab('duties')}
-                >
-                  Cơ sở & Ban ngành đồng hành ({duties.length})
-                </button>
-              </div>
-            ) : (
-              <div className="cell-muted" style={{ fontSize: '0.88rem' }}>
-                Đang hiển thị <strong>{activeItems.length}</strong> thẻ nhịp sinh hoạt
-              </div>
-            )}
-
-            {isMinistryOnly && ministrySubTab === 'duties' ? (
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => setDutyModal({ index: null, item: { title: '', desc: '', icon: 'home' } })}
-              >
-                <FiPlus /> Thêm cơ sở / dịch vụ
-              </button>
-            ) : (
-              <button type="button" className="btn btn-primary" onClick={() => openAddModal(activeTab)}>
-                <FiPlus /> {activeTab === 'ministry' ? 'Thêm mảng mục vụ' : 'Thêm buổi sinh hoạt'}
-              </button>
-            )}
-          </div>
+          <ShowcaseToolbar
+            mode={mode}
+            activeTab={activeTab}
+            onTab={setActiveTab}
+            subTab={ministrySubTab}
+            onSubTab={setMinistrySubTab}
+            counts={{ ministry: getItems('ministry').length, schedule: getItems('schedule').length, duties: duties.length }}
+            onAdd={() => openAddModal(activeTab)}
+            onAddDuty={() => setDutyModal({ index: null, item: { title: '', desc: '', icon: 'home' } })}
+          />
 
           {isMinistryOnly && ministrySubTab === 'duties' ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-              <Card title="Quản lý Cơ sở & Dịch vụ">
-                <Field label="Tiêu đề khối (*chữ* để nhấn màu)" style={{ marginBottom: 14 }}>
-                  <input
-                    className="input"
-                    value={String(ministryPageRecord.dutiesTitle ?? '')}
-                    onChange={(e) => updateSectionField('ministryPage', 'dutiesTitle', e.target.value)}
-                  />
-                </Field>
-                <div className="duties-editor-list">
-                  {duties.map((d, i) => (
-                    <div key={i} className="duty-editor-row">
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <strong>{String(d.title || '(Chưa có tên)')}</strong>
-                        <p className="cell-muted" style={{ margin: '4px 0 0', fontSize: '0.84rem' }}>
-                          {String(d.desc || '')}
-                        </p>
-                      </div>
-                      <div className="cell-actions">
-                        <button
-                          type="button"
-                          className="btn btn-outline btn-sm"
-                          onClick={() => setDutyModal({ index: i, item: { ...d } })}
-                        >
-                          <FiEdit2 /> Sửa
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-ghost btn-sm"
-                          onClick={async () => {
-                            const ok = await confirm({
-                              title: 'Xóa mục cơ sở & dịch vụ',
-                              message: `Xóa "${String(d.title || '')}" khỏi Trang Mục vụ?`,
-                              confirmLabel: 'Xóa',
-                              danger: true,
-                            });
-                            if (ok) setDuties(duties.filter((_, idx) => idx !== i));
-                          }}
-                        >
-                          <FiTrash2 />
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </Card>
-
-              <Card title="Các ban ngành đồng hành trong Hội Thánh">
-                <div className="form-grid">
-                  <Field label="Tiêu đề khối" style={{ margin: 0 }}>
-                    <input
-                      className="input"
-                      value={String(ministryPageRecord.partnersTitle ?? '')}
-                      onChange={(e) => updateSectionField('ministryPage', 'partnersTitle', e.target.value)}
-                    />
-                  </Field>
-                  <Field label="Danh sách ban ngành (mỗi dòng một ban)" style={{ margin: 0 }}>
-                    <textarea
-                      className="textarea"
-                      rows={5}
-                      value={
-                        Array.isArray(ministryPageRecord.partners)
-                          ? (ministryPageRecord.partners as string[]).join('\n')
-                          : ''
-                      }
-                      onChange={(e) =>
-                        updateSectionField(
-                          'ministryPage',
-                          'partners',
-                          e.target.value.split('\n').map((s) => s.trim()).filter(Boolean),
-                        )
-                      }
-                    />
-                  </Field>
-                </div>
-              </Card>
-            </div>
+            <DutiesPanel
+              ministryPage={ministryPageRecord}
+              duties={duties}
+              onField={(name, value) => updateSectionField('ministryPage', name, value)}
+              onEdit={(i) => setDutyModal({ index: i, item: { ...duties[i] } })}
+              onDelete={deleteDuty}
+            />
           ) : (
             <>
-              {/* Chỉnh tiêu đề & mô tả khối */}
-              <Card title={activeTab === 'ministry'
-                    ? 'Tiêu đề & Mô tả Mục vụ (Trang chủ + Đầu trang /muc-vu)'
-                    : 'Tiêu đề khối Nhịp sinh hoạt (Trang chủ)'}>
-                <div className="form-grid">
-                  <Field label="Tiêu đề khối (*chữ* để nhấn màu cam đất nghiêng)" style={{ margin: 0 }}>
-                    <input
-                      className="input"
-                      value={String(homeRecord[activeTab === 'ministry' ? 'ministriesTitle' : 'scheduleTitle'] ?? '')}
-                      onChange={(e) =>
-                        updateSectionField('home', activeTab === 'ministry' ? 'ministriesTitle' : 'scheduleTitle', e.target.value)
-                      }
-                    />
-                  </Field>
-                  <Field label="Mô tả dẫn" style={{ margin: 0 }}>
-                    <input
-                      className="input"
-                      value={String(homeRecord[activeTab === 'ministry' ? 'ministriesLead' : 'scheduleLead'] ?? '')}
-                      onChange={(e) =>
-                        updateSectionField('home', activeTab === 'ministry' ? 'ministriesLead' : 'scheduleLead', e.target.value)
-                      }
-                    />
-                  </Field>
-                  {isMinistryOnly && (
-                    <>
-                      <Field label="Tiêu đề lớn trang /muc-vu" style={{ margin: 0 }}>
-                        <input
-                          className="input"
-                          value={String(ministryPageRecord.pageTitle ?? '')}
-                          onChange={(e) => updateSectionField('ministryPage', 'pageTitle', e.target.value)}
-                        />
-                      </Field>
-                      <Field label="Mô tả trang /muc-vu" style={{ margin: 0 }}>
-                        <input
-                          className="input"
-                          value={String(ministryPageRecord.pageLead ?? '')}
-                          onChange={(e) => updateSectionField('ministryPage', 'pageLead', e.target.value)}
-                        />
-                      </Field>
-                    </>
-                  )}
-                </div>
-              </Card>
-
-              {/* Lưới thẻ trực quan */}
+              <SectionHeadingCard
+                tab={activeTab}
+                home={homeRecord}
+                ministryPage={ministryPageRecord}
+                withMinistryPage={isMinistryOnly}
+                onField={updateSectionField}
+              />
               <div className="showcase-grid">
-                {activeItems.map((item, index) => {
-                  const preview = resolveCardPreview(item, index);
-                  const title =
-                    activeTab === 'ministry' ? String(item.title || '(Chưa đặt tên)') : String(item.what || '(Chưa đặt tên)');
-                  const sub = activeTab === 'ministry' ? String(item.desc || '') : String(item.note || '');
-                  const eyebrow =
-                    activeTab === 'ministry'
-                      ? String(item.kind || 'Mục vụ')
-                      : `${String(item.day || '')} · ${String(item.time || '')}`;
-                  const linkTarget = String(item.link || '').trim() || (activeTab === 'ministry' ? '/muc-vu' : '/sinh-hoat');
-
-                  return (
-                    <article className="showcase-card" key={index}>
-                      <div className="showcase-card-cover">
-                        {preview.url ? (
-                          <img src={preview.url} alt={title} loading="lazy" />
-                        ) : (
-                          <div className="showcase-card-empty">
-                            <FiImage size={26} />
-                          </div>
-                        )}
-                        <div className="showcase-card-scrim">
-                          <span className="showcase-card-eyebrow">{eyebrow}</span>
-                          <h3>{title}</h3>
-                          {sub && <p>{sub}</p>}
-                        </div>
-                        <span className="showcase-card-badge">
-                          {preview.badge} · → {linkTarget}
-                        </span>
-                      </div>
-
-                      <div className="showcase-card-actions">
-                        <button type="button" className="btn btn-outline btn-sm" onClick={() => openEditModal(activeTab, index)}>
-                          <FiEdit2 /> Sửa & đổi ảnh
-                        </button>
-                        {isSupabaseConfigured && (
-                          <>
-                            <button
-                              type="button"
-                              className="btn btn-ghost btn-sm"
-                              title="Tải ảnh mới từ máy"
-                              onClick={() => triggerQuickUpload(activeTab, index)}
-                            >
-                              <FiUploadCloud />
-                            </button>
-                            <button
-                              type="button"
-                              className="btn btn-ghost btn-sm"
-                              title="Chọn từ mục Ảnh"
-                              onClick={() =>
-                                openMomentsPicker((url) => {
-                                  const next = getItems(activeTab).map((cur, i) => (i === index ? { ...cur, image: url } : cur));
-                                  setItems(activeTab, next);
-                                  notify('Đã chọn ảnh từ mục Ảnh — nhớ bấm "Lưu thay đổi".', 'info');
-                                })
-                              }
-                            >
-                              <FiImage />
-                            </button>
-                          </>
-                        )}
-                        <div style={{ marginLeft: 'auto', display: 'flex', gap: 2 }}>
-                          <button
-                            type="button"
-                            className="btn btn-ghost btn-sm"
-                            disabled={index === 0}
-                            aria-label="Di chuyển lên"
-                            onClick={() => moveItem(activeTab, index, -1)}
-                          >
-                            <FiArrowUp />
-                          </button>
-                          <button
-                            type="button"
-                            className="btn btn-ghost btn-sm"
-                            disabled={index === activeItems.length - 1}
-                            aria-label="Di chuyển xuống"
-                            onClick={() => moveItem(activeTab, index, 1)}
-                          >
-                            <FiArrowDown />
-                          </button>
-                          <button
-                            type="button"
-                            className="btn btn-ghost btn-sm"
-                            aria-label="Xóa"
-                            onClick={() => handleDeleteItem(activeTab, index)}
-                          >
-                            <FiTrash2 />
-                          </button>
-                        </div>
-                      </div>
-                    </article>
-                  );
-                })}
+                {activeItems.map((item, index) => (
+                  <ShowcaseCard
+                    key={index}
+                    item={item}
+                    tab={activeTab}
+                    preview={resolveCardPreview(item, index)}
+                    isFirst={index === 0}
+                    isLast={index === activeItems.length - 1}
+                    canChangeImage={isSupabaseConfigured}
+                    onEdit={() => openEditModal(activeTab, index)}
+                    onUpload={() => triggerQuickUpload(activeTab, index)}
+                    onPickImage={() =>
+                      openMomentsPicker((url) => {
+                        setItemImage(activeTab, index, url);
+                        notify('Đã chọn ảnh từ mục Ảnh — nhớ bấm "Lưu thay đổi".', 'info');
+                      })
+                    }
+                    onMove={(delta) => moveItem(activeTab, index, delta)}
+                    onDelete={() => handleDeleteItem(activeTab, index)}
+                  />
+                ))}
               </div>
             </>
           )}
         </div>
       )}
-      {draftContent && <SaveBar dirtyCount={dirtyKeys.length} isSaving={isSaving} onSave={handleSaveChanges} onDiscard={handleDiscard} saveLabel={`Lưu thay đổi (${dirtyKeys.length})`} />}
+      {draftContent && (
+        <SaveBar
+          dirtyCount={dirtyKeys.length}
+          isSaving={isSaving}
+          onSave={handleSaveChanges}
+          onDiscard={handleDiscard}
+          saveLabel={`Lưu thay đổi (${dirtyKeys.length})`}
+        />
+      )}
 
       <CardEditModal
         isOpen={modalState !== null}
@@ -622,113 +390,22 @@ const ShowcaseEditorScreen = ({ mode }: ShowcaseEditorProps) => {
         itemIndex={modalState?.index ?? null}
         onClose={() => setModalState(null)}
         onSave={handleModalSave}
-        onDelete={
-          modalState && modalState.index !== null
-            ? () => handleDeleteItem(modalState.mode, modalState.index!)
-            : undefined
-        }
+        onDelete={modalState && modalState.index !== null ? () => handleDeleteItem(modalState.mode, modalState.index!) : undefined}
         onOpenMomentsPicker={openMomentsPicker}
       />
 
-      {/* Modal sửa Cơ sở & Dịch vụ */}
-      <Modal
-        size="sm"
-        isOpen={dutyModal !== null}
-        title={dutyModal?.index === null ? 'Thêm cơ sở / dịch vụ' : 'Chỉnh sửa cơ sở / dịch vụ'}
-        onClose={() => setDutyModal(null)}
-        footer={
-          <>
-            <button type="button" className="btn btn-outline" onClick={() => setDutyModal(null)}>
-              Hủy
-            </button>
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => {
-                if (!dutyModal) return;
-                if (!String(dutyModal.item.title ?? '').trim()) {
-                  notify('Vui lòng nhập tên mục.', 'error');
-                  return;
-                }
-                if (dutyModal.index === null) setDuties([...duties, dutyModal.item]);
-                else setDuties(duties.map((cur, i) => (i === dutyModal.index ? dutyModal.item : cur)));
-                setDutyModal(null);
-              }}
-            >
-              Áp dụng
-            </button>
-          </>
-        }
-      >
-        {dutyModal && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <Field label="Tên cơ sở / dịch vụ *" style={{ margin: 0 }}>
-              <input
-                className="input"
-                value={String(dutyModal.item.title ?? '')}
-                onChange={(e) => setDutyModal({ ...dutyModal, item: { ...dutyModal.item, title: e.target.value } })}
-              />
-            </Field>
-            <Field label="Biểu tượng" style={{ margin: 0 }}>
-              <select
-                className="select"
-                value={String(dutyModal.item.icon ?? 'home')}
-                onChange={(e) => setDutyModal({ ...dutyModal, item: { ...dutyModal.item, icon: e.target.value } })}
-              >
-                {SITE_ICON_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <Field label="Mô tả" style={{ margin: 0 }}>
-              <textarea
-                className="textarea"
-                rows={3}
-                value={String(dutyModal.item.desc ?? '')}
-                onChange={(e) => setDutyModal({ ...dutyModal, item: { ...dutyModal.item, desc: e.target.value } })}
-              />
-            </Field>
-          </div>
-        )}
-      </Modal>
+      <DutyEditModal draft={dutyModal} onChange={setDutyModal} onApply={applyDuty} onClose={() => setDutyModal(null)} />
 
-      <Modal
-        size="lg"
+      <MomentsPickerModal
         isOpen={pickerCallback !== null}
         title="Chọn ảnh nền từ mục Ảnh"
+        moments={moments}
+        onPick={(m) => {
+          pickerCallback?.(m.url);
+          setPickerCallback(null);
+        }}
         onClose={() => setPickerCallback(null)}
-      >
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <input
-            className="input"
-            value={pickerSearch}
-            placeholder="Tìm theo chương trình, chú thích, tag…"
-            onChange={(e) => setPickerSearch(e.target.value)}
-          />
-          {filteredMoments.length === 0 ? (
-            <div className="cell-muted">Chưa có ảnh phù hợp trong mục Ảnh.</div>
-          ) : (
-            <div className="moments-picker-grid">
-              {filteredMoments.map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  className="moments-picker-item"
-                  onClick={() => {
-                    pickerCallback?.(m.url);
-                    setPickerCallback(null);
-                  }}
-                >
-                  <img src={m.thumbUrl} alt={m.caption || m.album} loading="lazy" />
-                  <span>{m.caption || m.programTitle || m.album || 'Ảnh'}</span>
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      </Modal>
+      />
     </div>
   );
 };

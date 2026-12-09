@@ -6,6 +6,7 @@ import { useDialog } from '../../components/DialogProvider';
 import TaskBoard from './components/TaskBoard';
 import TaskFormModal, { type TaskFormValues } from './components/TaskFormModal';
 import PageHeader from '../../components/PageHeader';
+import FormError from '../../components/FormError';
 
 const TasksScreen = () => {
   const { confirm } = useDialog();
@@ -148,7 +149,7 @@ const TasksScreen = () => {
         }
       />
 
-      {taskListError && <div className="form-error" style={{ marginBottom: 14 }}>{taskListError}</div>}
+      <FormError message={taskListError} style={{ marginBottom: 14 }} />
       {isLoadingTasks && taskList.length === 0 ? (
         <LoadingState />
       ) : (

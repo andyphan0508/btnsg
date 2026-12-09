@@ -6,6 +6,7 @@ import { useDialog } from '../../components/DialogProvider';
 import PlanFormModal, { type PlanFormValues } from './components/PlanFormModal';
 import PlanList from './components/PlanList';
 import PageHeader from '../../components/PageHeader';
+import FormError from '../../components/FormError';
 
 const parsePlanItems = (itemsText: string, existingPlan: Plan | null) => {
   const existingByText = new Map((existingPlan?.items ?? []).map((item) => [item.text, item]));
@@ -155,7 +156,7 @@ const PlansScreen = () => {
         }
       />
 
-      {planListError && <div className="form-error" style={{ marginBottom: 14 }}>{planListError}</div>}
+      <FormError message={planListError} style={{ marginBottom: 14 }} />
       {isLoadingPlans && planList.length === 0 ? (
         <LoadingState />
       ) : (

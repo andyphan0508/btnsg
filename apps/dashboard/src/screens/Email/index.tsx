@@ -228,7 +228,7 @@ const EmailScreen = () => {
         }
       />
 
-      {loadError && <div className="form-error" style={{ marginBottom: 14 }}>{loadError}</div>}
+      <FormError message={loadError} style={{ marginBottom: 14 }} />
       {!emailApi.isConfigured() && (
         <div style={styles.demoNote}>
           Chưa cấu hình <code>VITE_APPS_SCRIPT_URL</code> — email sẽ chỉ được mô phỏng, không gửi thật.

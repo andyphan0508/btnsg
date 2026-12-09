@@ -7,6 +7,7 @@ import { useDialog } from '../../components/DialogProvider';
 import RequestFormModal, { type RequestFormValues } from './components/RequestFormModal';
 import RequestTable from './components/RequestTable';
 import PageHeader from '../../components/PageHeader';
+import FormError from '../../components/FormError';
 
 const RequestsScreen = () => {
   const { confirm } = useDialog();
@@ -154,7 +155,7 @@ const RequestsScreen = () => {
         </select>
       </div>
 
-      {requestListError && <div className="form-error" style={{ marginBottom: 14 }}>{requestListError}</div>}
+      <FormError message={requestListError} style={{ marginBottom: 14 }} />
       {isLoadingRequests && requestList.length === 0 ? (
         <LoadingState />
       ) : (

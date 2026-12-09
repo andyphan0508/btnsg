@@ -6,6 +6,7 @@ import { useDialog } from '../../components/DialogProvider';
 import ScheduleFormModal, { type ScheduleFormValues } from './components/ScheduleFormModal';
 import ScheduleTable from './components/ScheduleTable';
 import PageHeader from '../../components/PageHeader';
+import FormError from '../../components/FormError';
 
 const buildSchedulePayload = (values: ScheduleFormValues): Partial<ScheduleEvent> => {
   return {
@@ -138,7 +139,7 @@ const ScheduleScreen = () => {
         }
       />
 
-      {eventListError && <div className="form-error" style={{ marginBottom: 14 }}>{eventListError}</div>}
+      <FormError message={eventListError} style={{ marginBottom: 14 }} />
       {isLoadingEvents && eventList.length === 0 ? (
         <LoadingState />
       ) : (

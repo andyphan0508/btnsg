@@ -7,6 +7,7 @@ import AttendanceCreateModal, { type AttendanceCreateValues } from './components
 import AttendanceSessionList from './components/AttendanceSessionList';
 import AttendanceSheet from './components/AttendanceSheet';
 import PageHeader from '../../components/PageHeader';
+import FormError from '../../components/FormError';
 
 const AttendanceScreen = () => {
   const { confirm } = useDialog();
@@ -173,7 +174,7 @@ const AttendanceScreen = () => {
         }
       />
 
-      {sessionListError && <div className="form-error" style={{ marginBottom: 14 }}>{sessionListError}</div>}
+      <FormError message={sessionListError} style={{ marginBottom: 14 }} />
 
       {isLoadingSessions && sessionList.length === 0 ? (
         <LoadingState />

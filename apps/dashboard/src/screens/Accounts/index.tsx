@@ -12,6 +12,7 @@ import { usePagination } from '../../utils/usePagination';
 import { formatDate } from '../../utils/format';
 import Field from '../../components/Field';
 import PageHeader from '../../components/PageHeader';
+import FormError from '../../components/FormError';
 
 /** view: 'create' = Tạo tài khoản (/tai-khoan) · 'list' = Danh sách tài khoản (/tai-khoan/danh-sach). Chỉ Trưởng ban. */
 const AccountsScreen = ({ view }: { view: 'create' | 'list' }) => {
@@ -163,7 +164,7 @@ const AccountsScreen = ({ view }: { view: 'create' | 'list' }) => {
             <p className="website-hint" style={{ marginTop: 6 }}>{PROFILE_ROLE_HINTS[form.role]}</p>
           </Field>
         </div>
-        {createError && <div className="form-error" style={{ marginTop: 10 }}>{createError}</div>}
+        <FormError message={createError} style={{ marginTop: 10 }} />
         <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 12 }}>
           <button type="submit" className="btn btn-primary" disabled={creating || isDemo}>
             <FiUserPlus /> {creating ? 'Đang tạo…' : 'Tạo tài khoản'}
@@ -174,7 +175,7 @@ const AccountsScreen = ({ view }: { view: 'create' | 'list' }) => {
 
       {view === 'list' && (
       <>
-      {error && <div className="form-error" style={{ marginBottom: 14 }}>{error}</div>}
+      <FormError message={error} style={{ marginBottom: 14 }} />
 
       <div className="table-wrap">
         <table className="data-table">

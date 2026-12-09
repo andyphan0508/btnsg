@@ -12,6 +12,7 @@ import FinanceAnalytics from './components/FinanceAnalytics';
 import FinanceSummary from './components/FinanceSummary';
 import { FiDownload, FiPrinter } from 'react-icons/fi';
 import PageHeader from '../../components/PageHeader';
+import FormError from '../../components/FormError';
 
 const FinanceScreen = () => {
   const { confirm } = useDialog();
@@ -301,7 +302,7 @@ const FinanceScreen = () => {
         </div>
       )}
 
-      {expenseListError && <div className="form-error" style={{ marginBottom: 14 }}>{expenseListError}</div>}
+      <FormError message={expenseListError} style={{ marginBottom: 14 }} />
       {isLoadingExpenses && expenseList.length === 0 ? (
         <LoadingState />
       ) : (

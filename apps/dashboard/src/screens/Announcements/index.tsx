@@ -6,6 +6,7 @@ import { useDialog } from '../../components/DialogProvider';
 import AnnouncementFormModal, { type AnnouncementFormValues } from './components/AnnouncementFormModal';
 import AnnouncementList from './components/AnnouncementList';
 import PageHeader from '../../components/PageHeader';
+import FormError from '../../components/FormError';
 
 const AnnouncementsScreen = () => {
   const { confirm } = useDialog();
@@ -141,7 +142,7 @@ const AnnouncementsScreen = () => {
         }
       />
 
-      {announcementListError && <div className="form-error" style={{ marginBottom: 14 }}>{announcementListError}</div>}
+      <FormError message={announcementListError} style={{ marginBottom: 14 }} />
       {isLoadingAnnouncements && announcementList.length === 0 ? (
         <LoadingState />
       ) : (

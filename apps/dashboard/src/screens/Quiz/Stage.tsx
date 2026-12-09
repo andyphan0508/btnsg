@@ -6,7 +6,7 @@ import qrcode from 'qrcode-generator';
 import { FiAward, FiCheck, FiSmartphone } from 'react-icons/fi';
 import { imageUrl } from '../../lib/images';
 import { resultsOf, type QuizTheme } from '../../api/quizApi';
-import { PUBLIC_LANDING_URL } from '../../ui/FacebookShareModal';
+import { PUBLIC_LANDING_URL } from '../../components/FacebookShareModal';
 import { fmtPin, fmtTime, useCountdown, type RoomQ, type RoomState, type TopRow } from './useRoom';
 
 const LETTERS = ['A', 'B', 'C', 'D'];

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { blankSiteItem, enKey, isTranslatable, translateVi, type SiteField, type SiteRecord, type SiteSection } from '@btnsg/shared';
-import { useDialog } from '../../../ui/DialogProvider';
+import { useDialog } from '../../../components/DialogProvider';
 import FieldInput from './FieldInput';
 
 export type EditLang = 'vi' | 'en';

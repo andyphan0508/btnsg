@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { OverviewStats } from '@btnsg/shared';
 import { statsApi } from '../../api/resourceApi';
-import LoadingState from '../../ui/LoadingState';
+import LoadingState from '../../components/LoadingState';
 import OverviewRecentSessions from './components/OverviewRecentSessions';
 import OverviewSidePanel from './components/OverviewSidePanel';
 import OverviewStatGrid from './components/OverviewStatGrid';

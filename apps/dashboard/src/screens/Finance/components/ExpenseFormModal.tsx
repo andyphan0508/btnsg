@@ -6,7 +6,7 @@ import {
   PAYMENT_METHOD_LABELS,
   amountToWords,
 } from '@btnsg/shared';
-import Modal from '../../../ui/Modal';
+import Modal from '../../../components/Modal';
 import { todayIsoDate } from '../../../utils/format';
 
 export type ExpenseFormValues = {

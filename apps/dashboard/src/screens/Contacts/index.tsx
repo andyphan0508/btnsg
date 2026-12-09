@@ -2,9 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FiArrowLeft, FiCopy, FiMail, FiPhone, FiSend, FiTrash2 } from 'react-icons/fi';
 import { contactsApi, ContactsNotEnabledError, type ContactMessage, type ContactThread, type ThreadStatus } from '../../api/contactsApi';
 import { useAuth } from '../../auth/AuthContext';
-import EmptyState from '../../ui/EmptyState';
-import LoadingState from '../../ui/LoadingState';
-import { useDialog } from '../../ui/DialogProvider';
+import EmptyState from '../../components/EmptyState';
+import LoadingState from '../../components/LoadingState';
+import { useDialog } from '../../components/DialogProvider';
 
 const MAX_REPLY = 2000;
 const STATUS_LABEL: Record<ThreadStatus, string> = { moi: 'Mới', 'dang-xu-ly': 'Đang xử lý', xong: 'Đã xong' };

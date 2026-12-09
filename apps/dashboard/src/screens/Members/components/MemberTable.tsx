@@ -6,7 +6,7 @@ import {
   type Member,
   type MemberStage,
 } from '@btnsg/shared';
-import EmptyState from '../../../ui/EmptyState';
+import EmptyState from '../../../components/EmptyState';
 import { formatDate } from '../../../utils/format';
 import { FiUsers } from 'react-icons/fi';
 

@@ -1,4 +1,4 @@
-import LoadingState from '../ui/LoadingState';
+import LoadingState from '../components/LoadingState';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { canOpen, homeFor } from '../layout/nav';
 import { useAuth } from './AuthContext';

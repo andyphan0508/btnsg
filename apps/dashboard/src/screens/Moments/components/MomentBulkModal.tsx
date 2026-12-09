@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Program } from '@btnsg/shared';
 import { parseTags } from '../../../api/momentsApi';
-import Modal from '../../../ui/Modal';
+import Modal from '../../../components/Modal';
 
 export type MomentBulkPatch = {
   album?: string;

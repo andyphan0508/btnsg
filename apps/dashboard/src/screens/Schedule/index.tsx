@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { ScheduleEvent } from '@btnsg/shared';
 import { scheduleApi } from '../../api/resourceApi';
-import LoadingState from '../../ui/LoadingState';
-import { useDialog } from '../../ui/DialogProvider';
+import LoadingState from '../../components/LoadingState';
+import { useDialog } from '../../components/DialogProvider';
 import ScheduleFormModal, { type ScheduleFormValues } from './components/ScheduleFormModal';
 import ScheduleTable from './components/ScheduleTable';
 

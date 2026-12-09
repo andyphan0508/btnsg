@@ -1,5 +1,5 @@
 import { NOTE_CATEGORY_LABELS, stripHtmlToText, type Note } from '@btnsg/shared';
-import EmptyState from '../../../ui/EmptyState';
+import EmptyState from '../../../components/EmptyState';
 import { formatDate } from '../../../utils/format';
 import { FiBookOpen, FiChevronRight } from 'react-icons/fi';
 import type { Density } from './NoteListToolbar';

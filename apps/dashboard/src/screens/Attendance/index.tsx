@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { AttendanceSession, AttendanceStatus, Member, ScheduleEvent } from '@btnsg/shared';
 import { attendanceApi, memberApi, scheduleApi } from '../../api/resourceApi';
-import LoadingState from '../../ui/LoadingState';
-import { useDialog } from '../../ui/DialogProvider';
+import LoadingState from '../../components/LoadingState';
+import { useDialog } from '../../components/DialogProvider';
 import AttendanceCreateModal, { type AttendanceCreateValues } from './components/AttendanceCreateModal';
 import AttendanceSessionList from './components/AttendanceSessionList';
 import AttendanceSheet from './components/AttendanceSheet';

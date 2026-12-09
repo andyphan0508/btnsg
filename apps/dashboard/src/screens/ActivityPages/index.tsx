@@ -7,11 +7,11 @@ import { momentsApi } from '../../api/momentsApi';
 import { useAuth } from '../../auth/AuthContext';
 import { uploadSiteImage } from '../../lib/images';
 import { isSupabaseConfigured } from '../../lib/supabase';
-import { useDialog } from '../../ui/DialogProvider';
-import LoadingState from '../../ui/LoadingState';
-import RichTextEditor from '../../ui/RichTextEditor';
-import SaveBar from '../../ui/SaveBar';
-import SubNav, { ACTIVITY_SUBNAV } from '../../ui/SubNav';
+import { useDialog } from '../../components/DialogProvider';
+import LoadingState from '../../components/LoadingState';
+import RichTextEditor from '../../components/RichTextEditor';
+import SaveBar from '../../components/SaveBar';
+import SubNav, { ACTIVITY_SUBNAV } from '../../components/SubNav';
 import FieldInput, { TAG_DATALIST_ID } from '../Website/components/FieldInput';
 import { sameValue } from '../../utils/format';
 

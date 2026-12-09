@@ -2,8 +2,8 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchStorageUsage, usesR2, type StorageUsage } from '../../lib/images';
 import { supabase } from '../../lib/supabase';
-import SubNav, { STATS_SUBNAV } from '../../ui/SubNav';
-import LoadingState from '../../ui/LoadingState';
+import SubNav, { STATS_SUBNAV } from '../../components/SubNav';
+import LoadingState from '../../components/LoadingState';
 import OrphanCleanup from './components/OrphanCleanup';
 import { num, pct } from '../../utils/format';
 

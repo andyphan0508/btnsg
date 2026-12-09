@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Plan } from '@btnsg/shared';
 import { planApi } from '../../api/resourceApi';
-import LoadingState from '../../ui/LoadingState';
-import { useDialog } from '../../ui/DialogProvider';
+import LoadingState from '../../components/LoadingState';
+import { useDialog } from '../../components/DialogProvider';
 import PlanFormModal, { type PlanFormValues } from './components/PlanFormModal';
 import PlanList from './components/PlanList';
 

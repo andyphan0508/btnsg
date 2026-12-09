@@ -1,6 +1,6 @@
 import type { ScheduleEvent } from '@btnsg/shared';
 import { DAY_OF_WEEK_LABELS } from '@btnsg/shared';
-import EmptyState from '../../../ui/EmptyState';
+import EmptyState from '../../../components/EmptyState';
 import { formatDate } from '../../../utils/format';
 import { FiCalendar } from 'react-icons/fi';
 

@@ -1,5 +1,5 @@
 import type { Announcement } from '@btnsg/shared';
-import EmptyState from '../../../ui/EmptyState';
+import EmptyState from '../../../components/EmptyState';
 import { formatDate } from '../../../utils/format';
 import { FiBell, FiBookmark } from 'react-icons/fi';
 

@@ -4,10 +4,10 @@ import { FiAward, FiEdit2, FiPlay, FiPlus, FiSliders, FiTrash2 } from 'react-ico
 import { compactQuestion, emptyQuestion, expandQuestion, isValidQuestion, quizApi, type QuizGame, type QuizRound, type QuizSet } from '../../api/quizApi';
 import SetEditor, { type Draft } from './Editor';
 import { fmtTime } from './useRoom';
-import { useDialog } from '../../ui/DialogProvider';
-import EmptyState from '../../ui/EmptyState';
-import LoadingState from '../../ui/LoadingState';
-import Modal from '../../ui/Modal';
+import { useDialog } from '../../components/DialogProvider';
+import EmptyState from '../../components/EmptyState';
+import LoadingState from '../../components/LoadingState';
+import Modal from '../../components/Modal';
 import './quiz.css';
 
 const countQuestions = (rounds: QuizRound[]) => rounds.reduce((n, r) => n + r.questions.length, 0);

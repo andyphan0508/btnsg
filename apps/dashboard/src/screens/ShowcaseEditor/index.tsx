@@ -24,11 +24,11 @@ import { LANDING_URL, siteContentApi } from '../../api/siteContentApi';
 import { useAuth } from '../../auth/AuthContext';
 import { uploadSiteImage } from '../../lib/images';
 import { isSupabaseConfigured } from '../../lib/supabase';
-import { useDialog } from '../../ui/DialogProvider';
-import LoadingState from '../../ui/LoadingState';
-import SaveBar from '../../ui/SaveBar';
-import Modal from '../../ui/Modal';
-import SubNav, { ACTIVITY_SUBNAV } from '../../ui/SubNav';
+import { useDialog } from '../../components/DialogProvider';
+import LoadingState from '../../components/LoadingState';
+import SaveBar from '../../components/SaveBar';
+import Modal from '../../components/Modal';
+import SubNav, { ACTIVITY_SUBNAV } from '../../components/SubNav';
 import CardEditModal, { type ShowcaseItemMode } from './components/CardEditModal';
 import { sameValue } from '../../utils/format';
 

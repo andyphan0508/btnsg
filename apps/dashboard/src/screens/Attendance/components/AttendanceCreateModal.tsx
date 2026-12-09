@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ScheduleEvent } from '@btnsg/shared';
-import Modal from '../../../ui/Modal';
+import Modal from '../../../components/Modal';
 import { todayIsoDate } from '../../../utils/format';
 
 export type AttendanceCreateValues = {

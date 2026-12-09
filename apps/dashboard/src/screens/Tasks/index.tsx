@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { Member, TaskItem, TaskStatus } from '@btnsg/shared';
 import { memberApi, taskApi } from '../../api/resourceApi';
-import LoadingState from '../../ui/LoadingState';
-import { useDialog } from '../../ui/DialogProvider';
+import LoadingState from '../../components/LoadingState';
+import { useDialog } from '../../components/DialogProvider';
 import TaskBoard from './components/TaskBoard';
 import TaskFormModal, { type TaskFormValues } from './components/TaskFormModal';
 

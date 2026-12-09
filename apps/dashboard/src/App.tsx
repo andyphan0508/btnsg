@@ -1,11 +1,11 @@
 import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './auth/AuthContext';
-import { DialogProvider } from './ui/DialogProvider';
+import { DialogProvider } from './components/DialogProvider';
 import { FINANCE_ENABLED, INTERNAL_ENABLED } from './lib/features';
 import { RequireAuth } from './auth/guards';
 import DashboardLayout from './layout';
-import LoadingState from './ui/LoadingState';
+import LoadingState from './components/LoadingState';
 import LoginScreen from './screens/Login';
 
 // Mỗi màn hình tải riêng khi vào tới — bundle đầu nhẹ hơn.

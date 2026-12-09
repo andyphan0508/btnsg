@@ -4,10 +4,10 @@ import { FiKey, FiUserPlus, FiUsers } from 'react-icons/fi';
 import { PROFILE_ROLE_HINTS, PROFILE_ROLE_LABELS, PROFILE_ROLES, type Profile, type ProfileRole } from '@btnsg/shared';
 import { callLandingApi } from '../../api/pushApi';
 import { profileApi } from '../../api/resourceApi';
-import { useDialog } from '../../ui/DialogProvider';
+import { useDialog } from '../../components/DialogProvider';
 import { useAuth } from '../../auth/AuthContext';
-import LoadingState from '../../ui/LoadingState';
-import Pagination from '../../ui/Pagination';
+import LoadingState from '../../components/LoadingState';
+import Pagination from '../../components/Pagination';
 import { usePagination } from '../../utils/usePagination';
 import { formatDate } from '../../utils/format';
 

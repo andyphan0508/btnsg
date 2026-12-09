@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { fillDays, formatDuration, groupReferrers, pageName, vnDay, type DailyRow, type ReferrerRow } from '../../lib/analytics';
-import SubNav, { STATS_SUBNAV } from '../../ui/SubNav';
-import LoadingState from '../../ui/LoadingState';
+import SubNav, { STATS_SUBNAV } from '../../components/SubNav';
+import LoadingState from '../../components/LoadingState';
 import { Bars, Card, DailyChart, pct } from './charts';
 import { num } from '../../utils/format';
 import CloudflarePanel from './CloudflarePanel';

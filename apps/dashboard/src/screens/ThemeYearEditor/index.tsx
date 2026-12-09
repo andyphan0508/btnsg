@@ -5,9 +5,9 @@ import { LANDING_URL, siteContentApi } from '../../api/siteContentApi';
 import { useAuth } from '../../auth/AuthContext';
 import { uploadSiteImage } from '../../lib/images';
 import { isSupabaseConfigured } from '../../lib/supabase';
-import { useDialog } from '../../ui/DialogProvider';
-import LoadingState from '../../ui/LoadingState';
-import SaveBar from '../../ui/SaveBar';
+import { useDialog } from '../../components/DialogProvider';
+import LoadingState from '../../components/LoadingState';
+import SaveBar from '../../components/SaveBar';
 import { sameValue } from '../../utils/format';
 
 

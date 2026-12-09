@@ -10,8 +10,8 @@ import {
   type PushSendResult,
 } from '../../api/pushApi';
 import { SITE_LINK_OPTIONS } from '@btnsg/shared';
-import LoadingState from '../../ui/LoadingState';
-import { useDialog } from '../../ui/DialogProvider';
+import LoadingState from '../../components/LoadingState';
+import { useDialog } from '../../components/DialogProvider';
 import { reviewMode, submitChange } from '../../api/changeRequests';
 
 /** Mẫu soạn nhanh — bấm là điền sẵn, chỉ cần sửa lại chi tiết. */

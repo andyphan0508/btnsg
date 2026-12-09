@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Member, TaskItem, TaskPriority, TaskStatus } from '@btnsg/shared';
 import { TASK_PRIORITY_LABELS, TASK_STATUS_LABELS } from '@btnsg/shared';
-import Modal from '../../../ui/Modal';
+import Modal from '../../../components/Modal';
 import { FiCheck } from 'react-icons/fi';
 
 export type TaskFormValues = {

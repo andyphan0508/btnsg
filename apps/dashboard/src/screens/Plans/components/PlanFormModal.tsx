@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Plan, PlanStatus } from '@btnsg/shared';
 import { PLAN_STATUS_LABELS } from '@btnsg/shared';
-import Modal from '../../../ui/Modal';
+import Modal from '../../../components/Modal';
 
 export type PlanFormValues = {
   title: string;

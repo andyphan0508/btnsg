@@ -4,9 +4,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FiAlertTriangle, FiCheck, FiChevronDown, FiCornerUpLeft, FiEdit2, FiInbox, FiX } from 'react-icons/fi';
 import { useAuth } from '../../auth/AuthContext';
-import { useDialog } from '../../ui/DialogProvider';
-import EmptyState from '../../ui/EmptyState';
-import LoadingState from '../../ui/LoadingState';
+import { useDialog } from '../../components/DialogProvider';
+import EmptyState from '../../components/EmptyState';
+import LoadingState from '../../components/LoadingState';
 import { imageUrl } from '../../lib/images';
 import {
   approveChange,

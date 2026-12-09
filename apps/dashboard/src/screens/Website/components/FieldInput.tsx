@@ -3,7 +3,7 @@ import { FiCrop, FiImage, FiUploadCloud, FiX } from 'react-icons/fi';
 import { SITE_HERO_THEME_OPTIONS, toSiteImageUrl, type SiteField } from '@btnsg/shared';
 import { uploadSiteImage } from '../../../lib/images';
 import { isSupabaseConfigured } from '../../../lib/supabase';
-import ImageCropModal from '../../../ui/ImageCropModal';
+import ImageCropModal from '../../../components/ImageCropModal';
 
 /** <datalist> gợi ý tag (tag ảnh Khoảnh khắc) — màn hình Website render một lần. */
 export const TAG_DATALIST_ID = 'website-moment-tags';

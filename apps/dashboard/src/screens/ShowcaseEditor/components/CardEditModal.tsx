@@ -4,9 +4,9 @@ import { FiCrop, FiImage, FiTrash2, FiUploadCloud, FiX } from 'react-icons/fi';
 import { activitySlugs, SITE_ICON_OPTIONS, SITE_LINK_OPTIONS, SITE_TONE_OPTIONS, toSiteImageUrl, type SiteRecord } from '@btnsg/shared';
 import { uploadSiteImage } from '../../../lib/images';
 import { isSupabaseConfigured } from '../../../lib/supabase';
-import { useDialog } from '../../../ui/DialogProvider';
-import ImageCropModal from '../../../ui/ImageCropModal';
-import Modal from '../../../ui/Modal';
+import { useDialog } from '../../../components/DialogProvider';
+import ImageCropModal from '../../../components/ImageCropModal';
+import Modal from '../../../components/Modal';
 
 export type ShowcaseItemMode = 'ministry' | 'schedule';
 

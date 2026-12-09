@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { NOTE_CATEGORY_LABELS, stripHtmlToText, type Note } from '@btnsg/shared';
 import { LANDING_URL } from '../../../api/siteContentApi';
-import FacebookShareModal, { PUBLIC_LANDING_URL } from '../../../ui/FacebookShareModal';
-import MarkdownView from '../../../ui/MarkdownView';
+import FacebookShareModal, { PUBLIC_LANDING_URL } from '../../../components/FacebookShareModal';
+import MarkdownView from '../../../components/MarkdownView';
 import { formatDate } from '../../../utils/format';
 import { FiBookOpen, FiCalendar, FiEdit3, FiExternalLink, FiShare2, FiUser } from 'react-icons/fi';
 

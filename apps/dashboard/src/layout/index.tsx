@@ -2,7 +2,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { supabase } from '../lib/supabase';
-import LoadingState from '../ui/LoadingState';
+import LoadingState from '../components/LoadingState';
 import MobileTabBar from './components/MobileTabBar';
 import Sidebar from './components/Sidebar';
 import Topbar from './components/Topbar';

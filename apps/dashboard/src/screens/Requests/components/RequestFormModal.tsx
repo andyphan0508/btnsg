@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { RequestItem, RequestStatus } from '@btnsg/shared';
 import { REQUEST_STATUS_LABELS } from '@btnsg/shared';
-import Modal from '../../../ui/Modal';
+import Modal from '../../../components/Modal';
 
 export type RequestFormValues = {
   title: string;

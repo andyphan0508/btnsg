@@ -3,12 +3,12 @@ import { isHtmlContent, markdownToBasicHtml, type Note, type NoteCategory } from
 import { LANDING_URL } from '../../api/siteContentApi';
 import { useDirtyGuard } from '../../utils/useDirtyGuard';
 import { useComposeIntent } from '../../utils/useComposeIntent';
-import ViewOnWeb from '../../ui/ViewOnWeb';
+import ViewOnWeb from '../../components/ViewOnWeb';
 import { noteApi } from '../../api/resourceApi';
 import { todayIsoDate } from '../../utils/format';
-import { useDialog } from '../../ui/DialogProvider';
-import LoadingState from '../../ui/LoadingState';
-import RichTextEditor from '../../ui/RichTextEditor';
+import { useDialog } from '../../components/DialogProvider';
+import LoadingState from '../../components/LoadingState';
+import RichTextEditor from '../../components/RichTextEditor';
 import NoteFilters from './components/NoteFilters';
 import NoteList from './components/NoteList';
 import NoteListToolbar, { type Density, type SortOrder } from './components/NoteListToolbar';

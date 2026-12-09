@@ -3,7 +3,7 @@ import { supabase } from '../../../lib/supabase';
 import { deleteImages, imageUrl, listStoredFiles } from '../../../lib/images';
 import { extractKeys, findOrphans, type StoredFile } from '../../../lib/orphans';
 import { formatBytes } from '../../../utils/imageCompress';
-import { useDialog } from '../../../ui/DialogProvider';
+import { useDialog } from '../../../components/DialogProvider';
 
 // Bảng có thể chứa link ảnh/audio. Đọc nguyên dòng rồi tìm key bằng regex nên cột nào cũng được tính.
 // Không gom được bảng nào → dừng, KHÔNG đoán (thiếu dữ liệu = xoá nhầm ảnh đang dùng).

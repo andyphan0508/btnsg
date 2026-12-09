@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { computeAge, MEMBER_STAGE_LABELS, computeStage } from '@btnsg/shared';
-import Modal from '../../../ui/Modal';
+import Modal from '../../../components/Modal';
 import { parseMembersExcel, type ExcelParseResult, type ParsedMemberRow } from '../../../utils/excel';
 import { FiUpload } from 'react-icons/fi';
 

@@ -7,8 +7,8 @@ import {
   type MemberChange,
 } from '@btnsg/shared';
 import { memberApi, memberChangeApi } from '../../api/resourceApi';
-import LoadingState from '../../ui/LoadingState';
-import { useDialog } from '../../ui/DialogProvider';
+import LoadingState from '../../components/LoadingState';
+import { useDialog } from '../../components/DialogProvider';
 import { exportMembersExcel, type ParsedMemberRow } from '../../utils/excel';
 import ImportExcelModal from './components/ImportExcelModal';
 import MemberFilters, { type MemberSortKey } from './components/MemberFilters';

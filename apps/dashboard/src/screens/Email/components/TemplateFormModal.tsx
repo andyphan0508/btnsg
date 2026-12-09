@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { extractTemplateFields, type EmailTemplate } from '@btnsg/shared';
-import Modal from '../../../ui/Modal';
+import Modal from '../../../components/Modal';
 
 export type TemplateFormValues = {
   name: string;

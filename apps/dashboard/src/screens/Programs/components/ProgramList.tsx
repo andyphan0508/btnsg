@@ -1,7 +1,7 @@
 import type { Program } from '@btnsg/shared';
 import { nextSunday, todayInVietnam } from '@btnsg/shared';
 import { FiMusic } from 'react-icons/fi';
-import EmptyState from '../../../ui/EmptyState';
+import EmptyState from '../../../components/EmptyState';
 import { formatDate } from '../../../utils/format';
 
 type ProgramListProps = {

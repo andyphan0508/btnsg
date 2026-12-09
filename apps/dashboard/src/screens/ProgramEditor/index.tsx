@@ -11,8 +11,8 @@ import {
 } from '@btnsg/shared';
 import { FiArrowLeft } from 'react-icons/fi';
 import { programApi } from '../../api/resourceApi';
-import LoadingState from '../../ui/LoadingState';
-import { useDialog } from '../../ui/DialogProvider';
+import LoadingState from '../../components/LoadingState';
+import { useDialog } from '../../components/DialogProvider';
 import { formatDate } from '../../utils/format';
 import ProgramItemCard from './components/ProgramItemCard';
 

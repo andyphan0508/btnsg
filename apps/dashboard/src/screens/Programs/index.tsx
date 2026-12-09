@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { Program } from '@btnsg/shared';
 import { programApi } from '../../api/resourceApi';
-import LoadingState from '../../ui/LoadingState';
-import Pagination from '../../ui/Pagination';
+import LoadingState from '../../components/LoadingState';
+import Pagination from '../../components/Pagination';
 import { usePagination } from '../../utils/usePagination';
 import ProgramList from './components/ProgramList';
 

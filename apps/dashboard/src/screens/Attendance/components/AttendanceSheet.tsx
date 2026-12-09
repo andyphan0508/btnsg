@@ -1,6 +1,6 @@
 import type { AttendanceSession, AttendanceStatus, Member } from '@btnsg/shared';
 import { ATTENDANCE_STATUS_LABELS } from '@btnsg/shared';
-import EmptyState from '../../../ui/EmptyState';
+import EmptyState from '../../../components/EmptyState';
 import { formatDate } from '../../../utils/format';
 import { FiArrowLeft } from 'react-icons/fi';
 

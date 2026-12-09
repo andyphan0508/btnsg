@@ -6,8 +6,8 @@ import {
   type Member,
 } from '@btnsg/shared';
 import { emailApi, emailTemplateApi, memberApi } from '../../api/resourceApi';
-import LoadingState from '../../ui/LoadingState';
-import { useDialog } from '../../ui/DialogProvider';
+import LoadingState from '../../components/LoadingState';
+import { useDialog } from '../../components/DialogProvider';
 import TemplateFormModal, { type TemplateFormValues } from './components/TemplateFormModal';
 import { FiAlertTriangle, FiSend } from 'react-icons/fi';
 

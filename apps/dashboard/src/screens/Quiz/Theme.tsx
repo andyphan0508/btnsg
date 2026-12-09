@@ -5,8 +5,8 @@ import { Link } from 'react-router-dom';
 import { FiArrowLeft, FiImage, FiMusic, FiSave, FiTrash2, FiUpload } from 'react-icons/fi';
 import { DEFAULT_ACCENT, MUSIC_SLOTS, quizApi, resultsOf, type QuizSet, type QuizTheme } from '../../api/quizApi';
 import { imageUrl, storedPath, uploadAudio, uploadSiteImage } from '../../lib/images';
-import { useDialog } from '../../ui/DialogProvider';
-import LoadingState from '../../ui/LoadingState';
+import { useDialog } from '../../components/DialogProvider';
+import LoadingState from '../../components/LoadingState';
 import Stage, { type StageView } from './Stage';
 import './quiz.css';
 

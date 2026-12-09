@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ScheduleEvent, ScheduleRecurrence } from '@btnsg/shared';
 import { DAY_OF_WEEK_LABELS } from '@btnsg/shared';
-import Modal from '../../../ui/Modal';
+import Modal from '../../../components/Modal';
 import { todayIsoDate } from '../../../utils/format';
 
 export type ScheduleFormValues = {

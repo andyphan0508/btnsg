@@ -1,6 +1,6 @@
 import type { Plan } from '@btnsg/shared';
 import { PLAN_STATUS_LABELS } from '@btnsg/shared';
-import EmptyState from '../../../ui/EmptyState';
+import EmptyState from '../../../components/EmptyState';
 import { formatDate } from '../../../utils/format';
 import { FiCalendar, FiCheck, FiTarget } from 'react-icons/fi';
 

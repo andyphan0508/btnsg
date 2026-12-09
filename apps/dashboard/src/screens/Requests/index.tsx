@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import type { RequestItem, RequestStatus } from '@btnsg/shared';
 import { REQUEST_STATUS_LABELS } from '@btnsg/shared';
 import { requestApi } from '../../api/resourceApi';
-import LoadingState from '../../ui/LoadingState';
-import { useDialog } from '../../ui/DialogProvider';
+import LoadingState from '../../components/LoadingState';
+import { useDialog } from '../../components/DialogProvider';
 import RequestFormModal, { type RequestFormValues } from './components/RequestFormModal';
 import RequestTable from './components/RequestTable';
 

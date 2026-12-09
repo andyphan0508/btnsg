@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { FiEdit2, FiExternalLink, FiFileText, FiSearch, FiShare2, FiTrash2 } from 'react-icons/fi';
 import { POST_CATEGORY_LABEL, postPath, type NewsPostMeta, type PostCategory } from '../../../api/newsApi';
-import { PUBLIC_LANDING_URL } from '../../../ui/FacebookShareModal';
-import EmptyState from '../../../ui/EmptyState';
-import LoadingState from '../../../ui/LoadingState';
-import Pagination from '../../../ui/Pagination';
+import { PUBLIC_LANDING_URL } from '../../../components/FacebookShareModal';
+import EmptyState from '../../../components/EmptyState';
+import LoadingState from '../../../components/LoadingState';
+import Pagination from '../../../components/Pagination';
 import { usePagination } from '../../../utils/usePagination';
 
 type NewsPostListProps = {

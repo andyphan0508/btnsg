@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { FiCalendar, FiChevronLeft, FiChevronRight, FiCopy, FiExternalLink, FiTrash2 } from 'react-icons/fi';
 import { getIsoWeekInfo, type Program } from '@btnsg/shared';
 import { parseTags, type Moment } from '../../../api/momentsApi';
-import Modal from '../../../ui/Modal';
-import { useDialog } from '../../../ui/DialogProvider';
+import Modal from '../../../components/Modal';
+import { useDialog } from '../../../components/DialogProvider';
 import { formatBytes } from '../../../utils/imageCompress';
 
 type MomentEditModalProps = {

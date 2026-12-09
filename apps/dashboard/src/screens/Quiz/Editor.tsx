@@ -6,8 +6,8 @@ import { formatBibleRef, parseBibleRef, parseBlanks } from '@btnsg/shared';
 import { emptyQuestion, isValidQuestion, type QuestionType, type QuizQuestion, type QuizRound } from '../../api/quizApi';
 import { imageUrl, uploadImage } from '../../lib/images';
 import { compressImage } from '../../utils/imageCompress';
-import { useDialog } from '../../ui/DialogProvider';
-import Modal from '../../ui/Modal';
+import { useDialog } from '../../components/DialogProvider';
+import Modal from '../../components/Modal';
 import { IMPORT_GUIDE, parseImport } from './importText';
 
 export type Draft = { id?: string; title: string; description: string; rounds: QuizRound[] };

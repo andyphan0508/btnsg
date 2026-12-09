@@ -1,6 +1,6 @@
 import type { Expense } from '@btnsg/shared';
 import { PAYMENT_METHOD_LABELS } from '@btnsg/shared';
-import EmptyState from '../../../ui/EmptyState';
+import EmptyState from '../../../components/EmptyState';
 import { formatDate, formatMoney } from '../../../utils/format';
 import { FiDollarSign, FiFileText, FiFlag, FiPaperclip } from 'react-icons/fi';
 

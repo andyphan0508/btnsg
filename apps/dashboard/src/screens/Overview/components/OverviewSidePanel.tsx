@@ -1,6 +1,6 @@
 import type { OverviewStats } from '@btnsg/shared';
 import { DAY_OF_WEEK_LABELS } from '@btnsg/shared';
-import EmptyState from '../../../ui/EmptyState';
+import EmptyState from '../../../components/EmptyState';
 import { FiBookmark, FiCalendar } from 'react-icons/fi';
 
 type OverviewSidePanelProps = {

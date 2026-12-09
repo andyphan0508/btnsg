@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Expense } from '@btnsg/shared';
-import { EXPENSE_CATEGORIES } from '@btnsg/shared';
 import { expenseApi } from '../../api/resourceApi';
 import LoadingState from '../../components/LoadingState';
 import { useDialog } from '../../components/DialogProvider';
@@ -10,7 +9,8 @@ import ExpenseFormModal, { type ExpenseFormValues } from './components/ExpenseFo
 import ExpenseTable from './components/ExpenseTable';
 import FinanceAnalytics from './components/FinanceAnalytics';
 import FinanceSummary from './components/FinanceSummary';
-import { FiDownload, FiPrinter } from 'react-icons/fi';
+import { FiDownload } from 'react-icons/fi';
+import FinanceToolbar, { FinanceBulkBar } from './components/FinanceToolbar';
 import PageHeader from '../../components/PageHeader';
 import FormError from '../../components/FormError';
 
@@ -258,49 +258,18 @@ const FinanceScreen = () => {
 
       <FinanceAnalytics expenses={expenseList} />
 
-      <div className="toolbar">
-        <input
-          className="input"
-          placeholder="Tìm theo ghi chú, người nhận, số phiếu, hoạt động…"
-          value={searchKeyword}
-          onChange={(e) => setSearchKeyword(e.target.value)}
-        />
-        <select className="select" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
-          <option value="all">Thu &amp; chi</option>
-          <option value="income">Chỉ khoản thu</option>
-          <option value="expense">Chỉ khoản chi</option>
-        </select>
-        <select className="select" value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}>
-          <option value="all">Tất cả hạng mục</option>
-          {EXPENSE_CATEGORIES.map((category) => (
-            <option key={category} value={category}>{category}</option>
-          ))}
-        </select>
-        <input
-          type="month"
-          className="input"
-          value={monthFilter}
-          onChange={(e) => setMonthFilter(e.target.value)}
-          title="Lọc theo tháng"
-        />
-        {hasFilter && (
-          <button type="button" className="btn btn-ghost btn-sm" onClick={clearFilters}>
-            Bỏ lọc
-          </button>
-        )}
-      </div>
-
-      {selectedCount > 0 && (
-        <div className="bulk-bar">
-          <span className="bulk-count">Đã chọn {selectedCount} giao dịch</span>
-          <button type="button" className="btn btn-primary btn-sm" onClick={handlePrintSelected}>
-            <FiPrinter /> Tải {selectedCount} phiếu (PDF gộp)
-          </button>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => setSelectedIds(new Set())}>
-            Bỏ chọn
-          </button>
-        </div>
-      )}
+      <FinanceToolbar
+        filters={{ search: searchKeyword, type: typeFilter, category: categoryFilter, month: monthFilter }}
+        hasFilter={hasFilter}
+        onChange={(patch) => {
+          if (patch.search !== undefined) setSearchKeyword(patch.search);
+          if (patch.type !== undefined) setTypeFilter(patch.type);
+          if (patch.category !== undefined) setCategoryFilter(patch.category);
+          if (patch.month !== undefined) setMonthFilter(patch.month);
+        }}
+        onClear={clearFilters}
+      />
+      <FinanceBulkBar count={selectedCount} onPrint={handlePrintSelected} onClear={() => setSelectedIds(new Set())} />
 
       <FormError message={expenseListError} style={{ marginBottom: 14 }} />
       {isLoadingExpenses && expenseList.length === 0 ? (

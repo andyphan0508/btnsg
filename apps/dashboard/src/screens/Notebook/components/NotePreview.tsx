@@ -5,6 +5,7 @@ import FacebookShareModal, { PUBLIC_LANDING_URL } from '../../../components/Face
 import MarkdownView from '../../../components/MarkdownView';
 import { formatDate } from '../../../utils/format';
 import { FiBookOpen, FiCalendar, FiEdit3, FiExternalLink, FiShare2, FiUser } from 'react-icons/fi';
+import Card from '../../../components/Card';
 
 type NotePreviewProps = {
   note: Note;
@@ -23,7 +24,7 @@ const NotePreview = ({ note, onEdit }: NotePreviewProps) => {
   ].filter((item): item is { icon: JSX.Element; text: string } => Boolean(item));
 
   return (
-    <div className="card" style={styles.page}>
+    <Card style={styles.page}>
       <div style={styles.editRow}>
         {note.category === 'bai_giang' && note.published && LANDING_URL && (
           <a
@@ -80,7 +81,7 @@ const NotePreview = ({ note, onEdit }: NotePreviewProps) => {
         description={stripHtmlToText(note.content).slice(0, 180)}
         isDraft={!note.published}
       />
-    </div>
+    </Card>
   );
 };
 

@@ -6,6 +6,7 @@ import LoadingState from '../../components/LoadingState';
 import { Bars, Card, DailyChart, pct } from './charts';
 import { num } from '../../utils/format';
 import CloudflarePanel from './CloudflarePanel';
+import FormError from '../../components/FormError';
 
 type Summary = {
   days: number;
@@ -109,7 +110,7 @@ const AnalyticsScreen = () => {
       <SubNav items={STATS_SUBNAV} />
 
       {loading && !data && <LoadingState />}
-      {error && <div className="form-error">{error}</div>}
+      <FormError message={error} />
       {needsMigration && (
         <div className="card">
           <p className="cell-muted">Chạy migration supabase/migrations/0014_page_views.sql trong Supabase SQL Editor để bật thống kê truy cập.</p>

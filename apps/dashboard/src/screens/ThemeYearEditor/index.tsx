@@ -9,6 +9,9 @@ import { useDialog } from '../../components/DialogProvider';
 import LoadingState from '../../components/LoadingState';
 import SaveBar from '../../components/SaveBar';
 import { sameValue } from '../../utils/format';
+import Card from '../../components/Card';
+import Field from '../../components/Field';
+import PageHeader from '../../components/PageHeader';
 
 
 const ThemeYearEditorScreen = () => {
@@ -105,27 +108,24 @@ const ThemeYearEditorScreen = () => {
 
   return (
     <div>
-      <div className="page-head">
-        <div>
-          <h2>Chủ đề năm</h2>
-          <p className="page-sub">
-            Tên chủ đề, câu Kinh Thánh, lời và bản nhạc bài hát khẩu hiệu — hiện ở trang Chủ đề năm trên web.
-          </p>
-        </div>
-
-        <div className="cell-actions">
-          {LANDING_URL && (
-            <a
-              href={`${LANDING_URL}/chu-de`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-outline"
-            >
-              <FiExternalLink /> Xem trên web
-            </a>
-          )}
-        </div>
-      </div>
+      <PageHeader
+        title="Chủ đề năm"
+        subtitle="Tên chủ đề, câu Kinh Thánh, lời và bản nhạc bài hát khẩu hiệu — hiện ở trang Chủ đề năm trên web."
+        actions={
+          <div className="cell-actions">
+            {LANDING_URL && (
+              <a
+                href={`${LANDING_URL}/chu-de`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-outline"
+              >
+                <FiExternalLink /> Xem trên web
+              </a>
+            )}
+          </div>
+        }
+      />
 
       <input
         ref={sheetFileInputRef}
@@ -146,100 +146,89 @@ const ThemeYearEditorScreen = () => {
       ) : (
         <div className="theme-editor-grid">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div className="card">
-              <div className="card-title">
+            <Card title={<>
                 <FiBookOpen style={{ verticalAlign: '-2px', marginRight: 6 }} />
                 Chủ đề &amp; Câu Kinh Thánh năm
-              </div>
+              </>}>
 
               <div className="form-grid">
-                <div className="field" style={{ margin: 0 }}>
-                  <label className="field-label">Nhãn năm (VD: Chủ đề năm 2026)</label>
+                <Field label="Nhãn năm (VD: Chủ đề năm 2026)" style={{ margin: 0 }}>
                   <input
                     className="input"
                     value={String(draft.eyebrow ?? '')}
                     onChange={(e) => setField('eyebrow', e.target.value)}
                   />
-                </div>
-                <div className="field" style={{ margin: 0 }}>
-                  <label className="field-label">Tên Chủ đề</label>
+                </Field>
+                <Field label="Tên Chủ đề" style={{ margin: 0 }}>
                   <input
                     className="input"
                     value={String(draft.title ?? '')}
                     onChange={(e) => setField('title', e.target.value)}
                   />
-                </div>
+                </Field>
               </div>
 
-              <div className="field" style={{ marginTop: 12 }}>
-                <label className="field-label">Câu Kinh Thánh gốc (đầy đủ)</label>
+              <Field label="Câu Kinh Thánh gốc (đầy đủ)" style={{ marginTop: 12 }}>
                 <textarea
                   className="textarea"
                   rows={3}
                   value={String(draft.verse ?? '')}
                   onChange={(e) => setField('verse', e.target.value)}
                 />
-              </div>
+              </Field>
 
               <div className="form-grid">
-                <div className="field" style={{ margin: 0 }}>
-                  <label className="field-label">Địa chỉ Kinh Thánh (VD: II Ti-mô-thê 3:14-15)</label>
+                <Field label="Địa chỉ Kinh Thánh (VD: II Ti-mô-thê 3:14-15)" style={{ margin: 0 }}>
                   <input
                     className="input"
                     value={String(draft.ref ?? '')}
                     onChange={(e) => setField('ref', e.target.value)}
                   />
-                </div>
-                <div className="field" style={{ margin: 0 }}>
-                  <label className="field-label">Câu gốc rút gọn (khối Trang chủ)</label>
+                </Field>
+                <Field label="Câu gốc rút gọn (khối Trang chủ)" style={{ margin: 0 }}>
                   <input
                     className="input"
                     value={String(draft.excerpt ?? '')}
                     onChange={(e) => setField('excerpt', e.target.value)}
                   />
-                </div>
+                </Field>
               </div>
 
-              <div className="field" style={{ marginTop: 12, marginBottom: 0 }}>
-                <label className="field-label">Đoạn giới thiệu / ghi chú cuối trang</label>
+              <Field label="Đoạn giới thiệu / ghi chú cuối trang" style={{ marginTop: 12, marginBottom: 0 }}>
                 <textarea
                   className="textarea"
                   rows={2}
                   value={String(draft.note ?? '')}
                   onChange={(e) => setField('note', e.target.value)}
                 />
-              </div>
-            </div>
+              </Field>
+            </Card>
 
-            <div className="card">
-              <div className="card-title">
+            <Card title={<>
                 <FiMusic style={{ verticalAlign: '-2px', marginRight: 6 }} />
                 Bài hát khẩu hiệu &amp; Sheet nhạc (Popup trên web)
-              </div>
+              </>}>
 
               <div className="form-grid">
-                <div className="field" style={{ margin: 0 }}>
-                  <label className="field-label">Tên bài hát khẩu hiệu</label>
+                <Field label="Tên bài hát khẩu hiệu" style={{ margin: 0 }}>
                   <input
                     className="input"
                     value={String(draft.song ?? '')}
                     placeholder="VD: TC 271 — Ngài Dìu Dắt Tôi"
                     onChange={(e) => setField('song', e.target.value)}
                   />
-                </div>
-                <div className="field" style={{ margin: 0 }}>
-                  <label className="field-label">Nguồn / Tác giả</label>
+                </Field>
+                <Field label="Nguồn / Tác giả" style={{ margin: 0 }}>
                   <input
                     className="input"
                     value={String(draft.songAuthor ?? '')}
                     placeholder="VD: Thánh Ca 271"
                     onChange={(e) => setField('songAuthor', e.target.value)}
                   />
-                </div>
+                </Field>
               </div>
 
-              <div className="field" style={{ marginTop: 12 }}>
-                <label className="field-label">Lời bài hát (hiện khi nhấn vào bài hát)</label>
+              <Field label="Lời bài hát (hiện khi nhấn vào bài hát)" style={{ marginTop: 12 }}>
                 <textarea
                   className="textarea"
                   rows={7}
@@ -247,10 +236,9 @@ const ThemeYearEditorScreen = () => {
                   placeholder={'1. Lời phiên khúc 1...\n\nĐK: Lời điệp khúc...'}
                   onChange={(e) => setField('songLyrics', e.target.value)}
                 />
-              </div>
+              </Field>
 
-              <div className="field" style={{ marginTop: 12 }}>
-                <label className="field-label">Bản Sheet nhạc (Tải ảnh lên hoặc dán link ảnh / PDF / Google Drive)</label>
+              <Field label="Bản Sheet nhạc (Tải ảnh lên hoặc dán link ảnh / PDF / Google Drive)" style={{ marginTop: 12 }}>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
                   {isSupabaseConfigured && (
                     <button
@@ -274,18 +262,17 @@ const ThemeYearEditorScreen = () => {
                   placeholder="https://... (link ảnh PNG/JPG, PDF hoặc Google Drive file)"
                   onChange={(e) => setField('songSheetUrl', e.target.value)}
                 />
-              </div>
+              </Field>
 
-              <div className="field" style={{ marginTop: 12, marginBottom: 0 }}>
-                <label className="field-label">Link nghe thử / YouTube (tùy chọn)</label>
+              <Field label="Link nghe thử / YouTube (tùy chọn)" style={{ marginTop: 12, marginBottom: 0 }}>
                 <input
                   className="input"
                   value={String(draft.songAudioUrl ?? '')}
                   placeholder="https://www.youtube.com/watch?v=... hoặc link MP3"
                   onChange={(e) => setField('songAudioUrl', e.target.value)}
                 />
-              </div>
-            </div>
+              </Field>
+            </Card>
           </div>
 
           <aside className="card theme-preview-card">

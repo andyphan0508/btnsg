@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import type { Expense, FinancePeriod } from '@btnsg/shared';
 import { groupByPeriod, summarizeByCategory, summarizeExpenses } from '@btnsg/shared';
 import { formatMoney } from '../../../utils/format';
+import Card from '../../../components/Card';
 
 /**
  * Phân tích thu chi theo ngày / tháng / năm.
@@ -62,7 +63,7 @@ const FinanceAnalytics = ({ expenses }: FinanceAnalyticsProps) => {
   if (expenses.length === 0) return null;
 
   return (
-    <div className="card fin-analytics">
+    <Card className="fin-analytics">
       <div className="fin-analytics-head">
         <div>
           <div className="card-title">Phân tích thu chi</div>
@@ -140,7 +141,7 @@ const FinanceAnalytics = ({ expenses }: FinanceAnalyticsProps) => {
         <CategoryBreakdown title="Cơ cấu khoản thu" rows={incomeByCategory} tone="income" />
         <CategoryBreakdown title="Cơ cấu khoản chi" rows={expenseByCategory} tone="expense" />
       </div>
-    </div>
+    </Card>
   );
 };
 

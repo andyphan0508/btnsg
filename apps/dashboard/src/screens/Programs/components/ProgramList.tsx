@@ -3,6 +3,7 @@ import { nextSunday, todayInVietnam } from '@btnsg/shared';
 import { FiMusic } from 'react-icons/fi';
 import EmptyState from '../../../components/EmptyState';
 import { formatDate } from '../../../utils/format';
+import Card from '../../../components/Card';
 
 type ProgramListProps = {
   programs: Program[];
@@ -12,13 +13,13 @@ type ProgramListProps = {
 const ProgramList = ({ programs, onEdit }: ProgramListProps) => {
   if (programs.length === 0) {
     return (
-      <div className="card">
+      <Card>
         <EmptyState
           icon={<FiMusic />}
           title="Chưa có chương trình"
           hint="Bấm “Chương trình mới” để bắt đầu từ sườn mẫu: Chào mừng → Cầu nguyện → Câu gốc → Khẩu hiệu → Tôn vinh."
         />
-      </div>
+      </Card>
     );
   }
 
@@ -26,7 +27,7 @@ const ProgramList = ({ programs, onEdit }: ProgramListProps) => {
   const thisSunday = nextSunday(today);
 
   return (
-    <div className="card table-wrap">
+    <Card className="table-wrap">
       <table className="data-table">
         <thead>
           <tr>
@@ -59,7 +60,7 @@ const ProgramList = ({ programs, onEdit }: ProgramListProps) => {
           })}
         </tbody>
       </table>
-    </div>
+    </Card>
   );
 };
 

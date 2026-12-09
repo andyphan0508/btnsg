@@ -4,6 +4,8 @@ import { deleteImages, imageUrl, listStoredFiles } from '../../../lib/images';
 import { extractKeys, findOrphans, type StoredFile } from '../../../lib/orphans';
 import { formatBytes } from '../../../utils/imageCompress';
 import { useDialog } from '../../../components/DialogProvider';
+import Card from '../../../components/Card';
+import FormError from '../../../components/FormError';
 
 // Bảng có thể chứa link ảnh/audio. Đọc nguyên dòng rồi tìm key bằng regex nên cột nào cũng được tính.
 // Không gom được bảng nào → dừng, KHÔNG đoán (thiếu dữ liệu = xoá nhầm ảnh đang dùng).
@@ -100,7 +102,7 @@ const OrphanCleanup = ({ onDeleted }: Props) => {
     });
 
   return (
-    <div className="card stx-card">
+    <Card className="stx-card">
       <div className="stx-clean-head">
         <div>
           <h3 className="stx-card-title">Dọn kho ảnh</h3>
@@ -128,7 +130,7 @@ const OrphanCleanup = ({ onDeleted }: Props) => {
             </button>
         </div>
       )}
-      {error && <div className="form-error">{error}</div>}
+      <FormError message={error} />
       {orphans && (
         <div className="cell-muted">
           {note} {orphans.length === 0 ? 'Không có file nào thừa.' : `${orphans.length} file thừa, có thể giải phóng ${formatBytes(total)}.`}
@@ -152,7 +154,7 @@ const OrphanCleanup = ({ onDeleted }: Props) => {
           ))}
         </div>
       )}
-    </div>
+    </Card>
   );
 };
 

@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import type { ScheduleEvent } from '@btnsg/shared';
 import Modal from '../../../components/Modal';
 import { todayIsoDate } from '../../../utils/format';
+import Field from '../../../components/Field';
+import FormError from '../../../components/FormError';
 
 export type AttendanceCreateValues = {
   date: string;
@@ -62,24 +64,21 @@ const AttendanceCreateModal = ({
         </>
       }
     >
-      {saveError && <div className="form-error">{saveError}</div>}
-      <div className="field">
-        <label className="field-label">Buổi sinh hoạt</label>
+      <FormError message={saveError} />
+      <Field label="Buổi sinh hoạt">
         <select className="select" value={linkedEventId} onChange={(e) => handleEventSelect(e.target.value)}>
           <option value="">— Buổi khác —</option>
           {scheduleEvents.map((event) => (
             <option key={event.id} value={event.id}>{event.title} ({event.time})</option>
           ))}
         </select>
-      </div>
-      <div className="field">
-        <label className="field-label">Tên buổi *</label>
+      </Field>
+      <Field label="Tên buổi *">
         <input className="input" value={sessionTitle} onChange={(e) => setSessionTitle(e.target.value)} />
-      </div>
-      <div className="field">
-        <label className="field-label">Ngày *</label>
+      </Field>
+      <Field label="Ngày *">
         <input type="date" className="input" value={sessionDate} onChange={(e) => setSessionDate(e.target.value)} />
-      </div>
+      </Field>
     </Modal>
   );
 };

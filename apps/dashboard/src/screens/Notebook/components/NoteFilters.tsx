@@ -1,5 +1,6 @@
 import { NOTE_CATEGORY_LABELS, type NoteCategory } from '@btnsg/shared';
 import { FiSearch } from 'react-icons/fi';
+import Card from '../../../components/Card';
 
 type NoteFiltersProps = {
   searchQuery: string;
@@ -24,8 +25,7 @@ const NoteFilters = ({
   const styles = createStyles();
 
   return (
-    <div className="card">
-      <div className="card-title">Tìm & đối chiếu</div>
+    <Card title="Tìm & đối chiếu">
       <div style={styles.searchRow}>
         <FiSearch style={styles.searchIcon} />
         <input
@@ -70,7 +70,7 @@ const NoteFilters = ({
           ))}
         </div>
       )}
-    </div>
+    </Card>
   );
 };
 

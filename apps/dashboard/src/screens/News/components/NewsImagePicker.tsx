@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import type { ChangeEvent } from 'react';
 import type { NewsImage } from '../../../api/newsApi';
 import { formatBytes, type CompressedImage } from '../../../utils/imageCompress';
+import Card from '../../../components/Card';
 
 type NewsImagePickerProps = {
   images: CompressedImage[];
@@ -75,8 +76,7 @@ const NewsImagePicker = ({
   );
 
   return (
-    <div className="card">
-      <div className="card-title">Hình ảnh</div>
+    <Card title="Hình ảnh">
       <input
         ref={fileInputRef}
         type="file"
@@ -126,7 +126,7 @@ const NewsImagePicker = ({
           Chưa có ảnh — ảnh đầu tiên sẽ tự làm ảnh bìa (đổi được).
         </div>
       )}
-    </div>
+    </Card>
   );
 };
 

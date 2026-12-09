@@ -31,6 +31,9 @@ import Modal from '../../components/Modal';
 import SubNav, { ACTIVITY_SUBNAV } from '../../components/SubNav';
 import CardEditModal, { type ShowcaseItemMode } from './components/CardEditModal';
 import { sameValue } from '../../utils/format';
+import Card from '../../components/Card';
+import Field from '../../components/Field';
+import PageHeader from '../../components/PageHeader';
 
 const MANAGED_KEYS = ['home', 'ministries', 'schedule', 'ministryPage', 'duties'] as const;
 
@@ -281,29 +284,26 @@ const ShowcaseEditorScreen = ({ mode }: ShowcaseEditorProps) => {
 
   return (
     <div>
-      <div className="page-head">
-        <div>
-          <h2>{isMinistryOnly ? 'Mục vụ' : 'Sinh hoạt'}</h2>
-          <p className="page-sub">
-            {isMinistryOnly
+      <PageHeader
+        title={isMinistryOnly ? 'Mục vụ' : 'Sinh hoạt'}
+        subtitle={isMinistryOnly
               ? 'Các mảng mục vụ và ban ngành đồng hành hiện ở trang Mục vụ: thêm, sửa, đổi ảnh, đổi thứ tự.'
               : 'Bước 1: thẻ của từng hoạt động trên trang chủ (ngày, giờ, ảnh, mô tả, thứ tự). Bước 2: trang riêng của hoạt động — bấm tab "Trang riêng từng hoạt động".'}
-          </p>
-        </div>
-
-        <div className="cell-actions">
-          {LANDING_URL && (
-            <a
-              href={activeTab === 'ministry' ? `${LANDING_URL}/muc-vu` : `${LANDING_URL}/sinh-hoat`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-outline"
-            >
-              <FiExternalLink /> Xem trên web
-            </a>
-          )}
-        </div>
-      </div>
+        actions={
+          <div className="cell-actions">
+            {LANDING_URL && (
+              <a
+                href={activeTab === 'ministry' ? `${LANDING_URL}/muc-vu` : `${LANDING_URL}/sinh-hoat`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-outline"
+              >
+                <FiExternalLink /> Xem trên web
+              </a>
+            )}
+          </div>
+        }
+      />
 
       {isScheduleOnly && <SubNav items={ACTIVITY_SUBNAV} />}
 
@@ -387,16 +387,14 @@ const ShowcaseEditorScreen = ({ mode }: ShowcaseEditorProps) => {
 
           {isMinistryOnly && ministrySubTab === 'duties' ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-              <div className="card">
-                <div className="card-title">Quản lý Cơ sở & Dịch vụ</div>
-                <div className="field" style={{ marginBottom: 14 }}>
-                  <label className="field-label">Tiêu đề khối (*chữ* để nhấn màu)</label>
+              <Card title="Quản lý Cơ sở & Dịch vụ">
+                <Field label="Tiêu đề khối (*chữ* để nhấn màu)" style={{ marginBottom: 14 }}>
                   <input
                     className="input"
                     value={String(ministryPageRecord.dutiesTitle ?? '')}
                     onChange={(e) => updateSectionField('ministryPage', 'dutiesTitle', e.target.value)}
                   />
-                </div>
+                </Field>
                 <div className="duties-editor-list">
                   {duties.map((d, i) => (
                     <div key={i} className="duty-editor-row">
@@ -433,21 +431,18 @@ const ShowcaseEditorScreen = ({ mode }: ShowcaseEditorProps) => {
                     </div>
                   ))}
                 </div>
-              </div>
+              </Card>
 
-              <div className="card">
-                <div className="card-title">Các ban ngành đồng hành trong Hội Thánh</div>
+              <Card title="Các ban ngành đồng hành trong Hội Thánh">
                 <div className="form-grid">
-                  <div className="field" style={{ margin: 0 }}>
-                    <label className="field-label">Tiêu đề khối</label>
+                  <Field label="Tiêu đề khối" style={{ margin: 0 }}>
                     <input
                       className="input"
                       value={String(ministryPageRecord.partnersTitle ?? '')}
                       onChange={(e) => updateSectionField('ministryPage', 'partnersTitle', e.target.value)}
                     />
-                  </div>
-                  <div className="field" style={{ margin: 0 }}>
-                    <label className="field-label">Danh sách ban ngành (mỗi dòng một ban)</label>
+                  </Field>
+                  <Field label="Danh sách ban ngành (mỗi dòng một ban)" style={{ margin: 0 }}>
                     <textarea
                       className="textarea"
                       rows={5}
@@ -464,22 +459,18 @@ const ShowcaseEditorScreen = ({ mode }: ShowcaseEditorProps) => {
                         )
                       }
                     />
-                  </div>
+                  </Field>
                 </div>
-              </div>
+              </Card>
             </div>
           ) : (
             <>
               {/* Chỉnh tiêu đề & mô tả khối */}
-              <div className="card">
-                <div className="card-title">
-                  {activeTab === 'ministry'
+              <Card title={activeTab === 'ministry'
                     ? 'Tiêu đề & Mô tả Mục vụ (Trang chủ + Đầu trang /muc-vu)'
-                    : 'Tiêu đề khối Nhịp sinh hoạt (Trang chủ)'}
-                </div>
+                    : 'Tiêu đề khối Nhịp sinh hoạt (Trang chủ)'}>
                 <div className="form-grid">
-                  <div className="field" style={{ margin: 0 }}>
-                    <label className="field-label">Tiêu đề khối (*chữ* để nhấn màu cam đất nghiêng)</label>
+                  <Field label="Tiêu đề khối (*chữ* để nhấn màu cam đất nghiêng)" style={{ margin: 0 }}>
                     <input
                       className="input"
                       value={String(homeRecord[activeTab === 'ministry' ? 'ministriesTitle' : 'scheduleTitle'] ?? '')}
@@ -487,9 +478,8 @@ const ShowcaseEditorScreen = ({ mode }: ShowcaseEditorProps) => {
                         updateSectionField('home', activeTab === 'ministry' ? 'ministriesTitle' : 'scheduleTitle', e.target.value)
                       }
                     />
-                  </div>
-                  <div className="field" style={{ margin: 0 }}>
-                    <label className="field-label">Mô tả dẫn</label>
+                  </Field>
+                  <Field label="Mô tả dẫn" style={{ margin: 0 }}>
                     <input
                       className="input"
                       value={String(homeRecord[activeTab === 'ministry' ? 'ministriesLead' : 'scheduleLead'] ?? '')}
@@ -497,29 +487,27 @@ const ShowcaseEditorScreen = ({ mode }: ShowcaseEditorProps) => {
                         updateSectionField('home', activeTab === 'ministry' ? 'ministriesLead' : 'scheduleLead', e.target.value)
                       }
                     />
-                  </div>
+                  </Field>
                   {isMinistryOnly && (
                     <>
-                      <div className="field" style={{ margin: 0 }}>
-                        <label className="field-label">Tiêu đề lớn trang /muc-vu</label>
+                      <Field label="Tiêu đề lớn trang /muc-vu" style={{ margin: 0 }}>
                         <input
                           className="input"
                           value={String(ministryPageRecord.pageTitle ?? '')}
                           onChange={(e) => updateSectionField('ministryPage', 'pageTitle', e.target.value)}
                         />
-                      </div>
-                      <div className="field" style={{ margin: 0 }}>
-                        <label className="field-label">Mô tả trang /muc-vu</label>
+                      </Field>
+                      <Field label="Mô tả trang /muc-vu" style={{ margin: 0 }}>
                         <input
                           className="input"
                           value={String(ministryPageRecord.pageLead ?? '')}
                           onChange={(e) => updateSectionField('ministryPage', 'pageLead', e.target.value)}
                         />
-                      </div>
+                      </Field>
                     </>
                   )}
                 </div>
-              </div>
+              </Card>
 
               {/* Lưới thẻ trực quan */}
               <div className="showcase-grid">
@@ -674,16 +662,14 @@ const ShowcaseEditorScreen = ({ mode }: ShowcaseEditorProps) => {
       >
         {dutyModal && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <div className="field" style={{ margin: 0 }}>
-              <label className="field-label">Tên cơ sở / dịch vụ *</label>
+            <Field label="Tên cơ sở / dịch vụ *" style={{ margin: 0 }}>
               <input
                 className="input"
                 value={String(dutyModal.item.title ?? '')}
                 onChange={(e) => setDutyModal({ ...dutyModal, item: { ...dutyModal.item, title: e.target.value } })}
               />
-            </div>
-            <div className="field" style={{ margin: 0 }}>
-              <label className="field-label">Biểu tượng</label>
+            </Field>
+            <Field label="Biểu tượng" style={{ margin: 0 }}>
               <select
                 className="select"
                 value={String(dutyModal.item.icon ?? 'home')}
@@ -695,16 +681,15 @@ const ShowcaseEditorScreen = ({ mode }: ShowcaseEditorProps) => {
                   </option>
                 ))}
               </select>
-            </div>
-            <div className="field" style={{ margin: 0 }}>
-              <label className="field-label">Mô tả</label>
+            </Field>
+            <Field label="Mô tả" style={{ margin: 0 }}>
               <textarea
                 className="textarea"
                 rows={3}
                 value={String(dutyModal.item.desc ?? '')}
                 onChange={(e) => setDutyModal({ ...dutyModal, item: { ...dutyModal.item, desc: e.target.value } })}
               />
-            </div>
+            </Field>
           </div>
         )}
       </Modal>

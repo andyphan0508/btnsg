@@ -9,6 +9,9 @@ import { useDialog } from '../../components/DialogProvider';
 import LoadingState from '../../components/LoadingState';
 import Stage, { type StageView } from './Stage';
 import './quiz.css';
+import Card from '../../components/Card';
+import Field from '../../components/Field';
+import PageHeader from '../../components/PageHeader';
 
 const SWATCHES = ['#f5c77a', '#ffd166', '#ff9f80', '#f78fb3', '#c3a6ff', '#7cc6fe', '#7ee0c3', '#a8e06c'];
 type Slot = (typeof MUSIC_SLOTS)[number]['key'];
@@ -137,21 +140,21 @@ export default function QuizThemeScreen() {
   const ownTheme = target === 'default' || draft !== null;
   return (
     <div>
-      <div className="page-head">
-        <div>
-          <h2>Nhạc &amp; giao diện</h2>
-          <p className="page-sub">Màu, ảnh nền, nhạc nền và cách hiện kết quả trên màn chiếu. Áp dụng từ lần mở phòng tiếp theo.</p>
-        </div>
-        <Link className="btn btn-outline" to="/do-kinh-thanh">
-          <FiArrowLeft /> Bộ đề
-        </Link>
-      </div>
+      <PageHeader
+        title={"Nhạc & giao diện"}
+        subtitle="Màu, ảnh nền, nhạc nền và cách hiện kết quả trên màn chiếu. Áp dụng từ lần mở phòng tiếp theo."
+        actions={
+          <Link className="btn btn-outline" to="/do-kinh-thanh">
+            <FiArrowLeft /> Bộ đề
+          </Link>
+        }
+      />
 
       {error && <div className="form-error" style={{ marginBottom: 14 }}>{error}</div>}
 
       <div className="qt-layout">
         <div className="qt-form">
-          <div className="card">
+          <Card>
             <label className="field-label" htmlFor="qt-target">Áp dụng cho</label>
             <select id="qt-target" className="select" value={target} onChange={(e) => pick(e.target.value)}>
               <option value="default">Mặc định — mọi bộ đề</option>
@@ -176,11 +179,10 @@ export default function QuizThemeScreen() {
                 )}
               </p>
             )}
-          </div>
+          </Card>
 
           <fieldset className="qt-fields" disabled={!ownTheme}>
-            <div className="card">
-              <div className="card-title">Màu nhấn</div>
+            <Card title="Màu nhấn">
               <div className="qt-swatches">
                 {SWATCHES.map((c) => (
                   <button
@@ -197,10 +199,9 @@ export default function QuizThemeScreen() {
                 </label>
               </div>
               <p className="website-hint">Dùng cho mã phòng, đồng hồ, tên hạng nhất… Nên chọn màu sáng vì nền màn chiếu tối.</p>
-            </div>
+            </Card>
 
-            <div className="card">
-              <div className="card-title">Ảnh nền</div>
+            <Card title="Ảnh nền">
               <input
                 ref={bgInput}
                 type="file"
@@ -235,10 +236,9 @@ export default function QuizThemeScreen() {
                   <input type="range" min={0.2} max={0.9} step={0.05} value={theme.dim ?? 0.55} onChange={(e) => update({ dim: Number(e.target.value) })} />
                 </label>
               )}
-            </div>
+            </Card>
 
-            <div className="card">
-              <div className="card-title">Nhạc nền</div>
+            <Card title="Nhạc nền">
               <p className="website-hint" style={{ marginTop: 0 }}>
                 Phát trên cửa sổ màn chiếu (lặp lại). Bảng điều khiển có nút tắt tiếng và chỉnh âm lượng. MP3/M4A/OGG, nên dưới 5MB.
               </p>
@@ -291,22 +291,19 @@ export default function QuizThemeScreen() {
                   onChange={(e) => update({ music: { ...theme.music, volume: Number(e.target.value) } })}
                 />
               </label>
-            </div>
+            </Card>
 
-            <div className="card">
-              <div className="card-title">Kết quả chung cuộc</div>
-              <div className="field">
-                <label className="field-label" htmlFor="qt-title">Tiêu đề</label>
+            <Card title="Kết quả chung cuộc">
+              <Field label="Tiêu đề" htmlFor="qt-title">
                 <input id="qt-title" className="input" maxLength={100} value={theme.results?.title ?? ''} placeholder="Kết quả chung cuộc" onChange={(e) => setResults({ title: e.target.value })} />
-              </div>
+              </Field>
               <label className="qt-check">
                 <input type="checkbox" checked={results.showTime} onChange={(e) => setResults({ showTime: e.target.checked })} /> Hiện tổng thời gian trả lời
               </label>
               <label className="qt-check">
                 <input type="checkbox" checked={results.showScore} onChange={(e) => setResults({ showScore: e.target.checked })} /> Hiện điểm
               </label>
-              <div className="field" style={{ marginTop: 10 }}>
-                <label className="field-label" htmlFor="qt-count">Số người hiện trên màn chiếu</label>
+              <Field label="Số người hiện trên màn chiếu" htmlFor="qt-count" style={{ marginTop: 10 }}>
                 <select id="qt-count" className="select" value={results.listCount} onChange={(e) => setResults({ listCount: Number(e.target.value) })}>
                   {[3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
                     <option key={n} value={n}>
@@ -314,8 +311,8 @@ export default function QuizThemeScreen() {
                     </option>
                   ))}
                 </select>
-              </div>
-            </div>
+              </Field>
+            </Card>
           </fieldset>
         </div>
 

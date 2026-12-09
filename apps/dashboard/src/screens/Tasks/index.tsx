@@ -5,6 +5,7 @@ import LoadingState from '../../components/LoadingState';
 import { useDialog } from '../../components/DialogProvider';
 import TaskBoard from './components/TaskBoard';
 import TaskFormModal, { type TaskFormValues } from './components/TaskFormModal';
+import PageHeader from '../../components/PageHeader';
 
 const TasksScreen = () => {
   const { confirm } = useDialog();
@@ -136,16 +137,16 @@ const TasksScreen = () => {
   // 6. Render
   return (
     <div>
-      <div className="page-head">
-        <div>
-          <span className="page-eyebrow">Điều hành</span>
-          <h2>Đầu mục công việc</h2>
-          <p className="page-sub">Theo dõi các công việc của Ban theo bảng Kanban.</p>
-        </div>
-        <button type="button" className="btn btn-primary" onClick={handleOpenCreate}>
-          + Thêm công việc
-        </button>
-      </div>
+      <PageHeader
+        eyebrow="Điều hành"
+        title="Đầu mục công việc"
+        subtitle="Theo dõi các công việc của Ban theo bảng Kanban."
+        actions={
+          <button type="button" className="btn btn-primary" onClick={handleOpenCreate}>
+            + Thêm công việc
+          </button>
+        }
+      />
 
       {taskListError && <div className="form-error" style={{ marginBottom: 14 }}>{taskListError}</div>}
       {isLoadingTasks && taskList.length === 0 ? (

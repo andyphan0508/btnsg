@@ -2,6 +2,7 @@ import type { OverviewStats } from '@btnsg/shared';
 import EmptyState from '../../../components/EmptyState';
 import { formatDate } from '../../../utils/format';
 import { FiCheckSquare } from 'react-icons/fi';
+import Card from '../../../components/Card';
 
 type OverviewRecentSessionsProps = {
   sessions: OverviewStats['recentSessions'];
@@ -12,16 +13,14 @@ const OverviewRecentSessions = ({ sessions }: OverviewRecentSessionsProps) => {
 
   if (sessions.length === 0) {
     return (
-      <div className="card">
-        <div className="card-title">Điểm danh gần đây</div>
+      <Card title="Điểm danh gần đây">
         <EmptyState icon={<FiCheckSquare />} title="Chưa có buổi điểm danh nào" hint="Tạo buổi điểm danh đầu tiên ở mục Điểm danh." />
-      </div>
+      </Card>
     );
   }
 
   return (
-    <div className="card">
-      <div className="card-title">Điểm danh gần đây</div>
+    <Card title="Điểm danh gần đây">
       <div style={styles.list}>
         {sessions.map((session) => {
           const rate = session.totalCount > 0 ? Math.round((session.presentCount / session.totalCount) * 100) : 0;
@@ -43,7 +42,7 @@ const OverviewRecentSessions = ({ sessions }: OverviewRecentSessionsProps) => {
           );
         })}
       </div>
-    </div>
+    </Card>
   );
 };
 

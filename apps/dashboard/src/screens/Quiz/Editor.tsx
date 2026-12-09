@@ -9,6 +9,7 @@ import { compressImage } from '../../utils/imageCompress';
 import { useDialog } from '../../components/DialogProvider';
 import Modal from '../../components/Modal';
 import { IMPORT_GUIDE, parseImport } from './importText';
+import Card from '../../components/Card';
 
 export type Draft = { id?: string; title: string; description: string; rounds: QuizRound[] };
 
@@ -87,7 +88,7 @@ export default function SetEditor({ draft, onChange, saving, onSave, onCancel }:
         </div>
       </div>
 
-      <div className="card quiz-head-card">
+      <Card className="quiz-head-card">
         <label className="field">
           <span className="field-label">Tên bộ đề</span>
           <input className="input" value={draft.title} maxLength={200} placeholder="VD: Đố vui Giáng Sinh 2026" onChange={(e) => onChange({ ...draft, title: e.target.value })} />
@@ -96,7 +97,7 @@ export default function SetEditor({ draft, onChange, saving, onSave, onCancel }:
           <span className="field-label">Ghi chú (không hiện cho người chơi)</span>
           <input className="input" value={draft.description} onChange={(e) => onChange({ ...draft, description: e.target.value })} />
         </label>
-      </div>
+      </Card>
 
       {draft.rounds.map((round, ri) => (
         <section key={ri} className="quiz-round">

@@ -5,6 +5,8 @@ import { parseTags, type Moment } from '../../../api/momentsApi';
 import Modal from '../../../components/Modal';
 import { useDialog } from '../../../components/DialogProvider';
 import { formatBytes } from '../../../utils/imageCompress';
+import Field from '../../../components/Field';
+import FormError from '../../../components/FormError';
 
 type MomentEditModalProps = {
   moment: Moment | null;
@@ -168,8 +170,7 @@ const MomentEditModal = ({
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {programs.length > 0 && (
-            <div className="field" style={{ margin: 0 }}>
-              <label className="field-label">Chương trình buổi nhóm</label>
+            <Field label="Chương trình buổi nhóm" style={{ margin: 0 }}>
               <select className="select" value={programId} onChange={(e) => onSelectProgram(e.target.value)}>
                 <option value="">— Không gắn chương trình —</option>
                 {programs.map((p) => (
@@ -178,11 +179,10 @@ const MomentEditModal = ({
                   </option>
                 ))}
               </select>
-            </div>
+            </Field>
           )}
 
-          <div className="field" style={{ margin: 0 }}>
-            <label className="field-label">Album / Tên chương trình</label>
+          <Field label="Album / Tên chương trình" style={{ margin: 0 }}>
             <input
               className="input"
               list="moment-edit-albums"
@@ -195,20 +195,18 @@ const MomentEditModal = ({
                 <option key={name} value={name} />
               ))}
             </datalist>
-          </div>
+          </Field>
 
-          <div className="field" style={{ margin: 0 }}>
-            <label className="field-label">Chú thích ảnh</label>
+          <Field label="Chú thích ảnh" style={{ margin: 0 }}>
             <input
               className="input"
               value={caption}
               placeholder="VD: Ban hát lễ tôn vinh Chúa"
               onChange={(e) => setCaption(e.target.value)}
             />
-          </div>
+          </Field>
 
-          <div className="field" style={{ margin: 0 }}>
-            <label className="field-label">Ngày chụp (tự tính Tuần ISO)</label>
+          <Field label="Ngày chụp (tự tính Tuần ISO)" style={{ margin: 0 }}>
             <input className="input" type="date" value={takenOn} onChange={(e) => setTakenOn(e.target.value)} />
             {weekInfo && (
               <span className="cell-muted" style={{ fontSize: '0.78rem' }}>
@@ -216,10 +214,9 @@ const MomentEditModal = ({
                 {weekInfo.label}
               </span>
             )}
-          </div>
+          </Field>
 
-          <div className="field" style={{ margin: 0 }}>
-            <label className="field-label">Tag phân loại (cách nhau bằng dấu phẩy)</label>
+          <Field label="Tag phân loại (cách nhau bằng dấu phẩy)" style={{ margin: 0 }}>
             <input
               className="input"
               value={tagsText}
@@ -243,9 +240,9 @@ const MomentEditModal = ({
                 })}
               </div>
             )}
-          </div>
+          </Field>
 
-          {error && <div className="form-error">{error}</div>}
+          <FormError message={error} />
         </div>
       </div>
     </Modal>

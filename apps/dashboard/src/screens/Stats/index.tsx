@@ -6,6 +6,7 @@ import SubNav, { STATS_SUBNAV } from '../../components/SubNav';
 import LoadingState from '../../components/LoadingState';
 import OrphanCleanup from './components/OrphanCleanup';
 import { num, pct } from '../../utils/format';
+import FormError from '../../components/FormError';
 
 type Counts = Record<
   | 'news_published' | 'news_draft' | 'devotion_published' | 'devotion_draft' | 'sermons' | 'moments'
@@ -164,7 +165,7 @@ const StatsScreen = () => {
       <SubNav items={STATS_SUBNAV} />
 
       {loading && !r2 && !admin && <LoadingState />}
-      {error && <div className="form-error">{error}</div>}
+      <FormError message={error} />
 
       {(r2 || admin) && (
         <div className={`stx-health is-${overall}`} role={overall === 'ok' ? undefined : 'alert'}>

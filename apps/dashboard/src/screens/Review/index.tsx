@@ -17,6 +17,7 @@ import {
   type ChangeRequest,
 } from '../../api/changeRequests';
 import './review.css';
+import PageHeader from '../../components/PageHeader';
 
 type Json = Record<string, unknown>;
 
@@ -225,26 +226,24 @@ const ReviewScreen = () => {
 
   return (
     <div>
-      <div className="page-head">
-        <div>
-          <h2>Duyệt thay đổi</h2>
-          <p className="page-sub">
-            {isLead
+      <PageHeader
+        title="Duyệt thay đổi"
+        subtitle={isLead
               ? 'Thay đổi các ban gửi lên. Duyệt là cập nhật lên web ngay; Trả lại kèm nhận xét để ban điều chỉnh rồi gửi lại.'
               : 'Thay đổi bạn đã gửi. Trưởng ban duyệt xong mới lên web; bị trả lại thì đọc nhận xét, bấm "Mở để sửa" rồi gửi lại.'}
-          </p>
-        </div>
-        {isLead && (
-          <div className="segmented" role="group" aria-label="Lọc yêu cầu">
-            <button type="button" className={tab === 'open' ? 'active' : undefined} onClick={() => setTab('open')}>
-              Đang chờ
-            </button>
-            <button type="button" className={tab === 'done' ? 'active' : undefined} onClick={() => setTab('done')}>
-              Đã xử lý
-            </button>
-          </div>
-        )}
-      </div>
+        actions={
+          isLead && (
+           <div className="segmented" role="group" aria-label="Lọc yêu cầu">
+             <button type="button" className={tab === 'open' ? 'active' : undefined} onClick={() => setTab('open')}>
+               Đang chờ
+             </button>
+             <button type="button" className={tab === 'done' ? 'active' : undefined} onClick={() => setTab('done')}>
+               Đã xử lý
+             </button>
+           </div>
+        )
+        }
+      />
 
       {error && <div className="form-error" role="alert">{error}</div>}
       {loading ? (

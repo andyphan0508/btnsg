@@ -25,6 +25,7 @@ import ViewOnWeb from '../../components/ViewOnWeb';
 import { useDirtyGuard } from '../../utils/useDirtyGuard';
 import { useComposeIntent } from '../../utils/useComposeIntent';
 import { todayIsoDate } from '../../utils/format';
+import Field from '../../components/Field';
 
 const VIDEO_CATEGORIES = [
   'Sinh hoạt & Thông công',
@@ -498,31 +499,28 @@ const VideosScreen = () => {
       >
         <div className="video-modal-grid">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <div className="field" style={{ margin: 0 }}>
-              <label className="field-label">
+            <Field label={<>
                 Đường dẫn Video * <span className="cell-muted">(tự nhận diện iframe)</span>
-              </label>
+              </>} style={{ margin: 0 }}>
               <input
                 className="input"
                 value={draft.url}
                 placeholder="https://www.youtube.com/watch?v=... hoặc https://www.facebook.com/.../videos/..."
                 onChange={(e) => setDraft((prev) => ({ ...prev, url: e.target.value }))}
               />
-            </div>
+            </Field>
 
-            <div className="field" style={{ margin: 0 }}>
-              <label className="field-label">Tiêu đề Video *</label>
+            <Field label="Tiêu đề Video *" style={{ margin: 0 }}>
               <input
                 className="input"
                 value={draft.title}
                 placeholder="VD: Đêm Thờ Phượng Tháng 11 — Nguồn Sáng Giữa Đời"
                 onChange={(e) => setDraft((prev) => ({ ...prev, title: e.target.value }))}
               />
-            </div>
+            </Field>
 
             <div className="video-modal-meta-row">
-              <div className="field" style={{ margin: 0 }}>
-                <label className="field-label">Chuyên mục</label>
+              <Field label="Chuyên mục" style={{ margin: 0 }}>
                 <select
                   className="select"
                   value={draft.category}
@@ -534,20 +532,18 @@ const VideosScreen = () => {
                     </option>
                   ))}
                 </select>
-              </div>
-              <div className="field" style={{ margin: 0 }}>
-                <label className="field-label">Ngày phát / ghi hình</label>
+              </Field>
+              <Field label="Ngày phát / ghi hình" style={{ margin: 0 }}>
                 <input
                   type="date"
                   className="input"
                   value={draft.date}
                   onChange={(e) => setDraft((prev) => ({ ...prev, date: e.target.value }))}
                 />
-              </div>
+              </Field>
             </div>
 
-            <div className="field" style={{ margin: 0 }}>
-              <label className="field-label">Mô tả ngắn</label>
+            <Field label="Mô tả ngắn" style={{ margin: 0 }}>
               <textarea
                 className="textarea"
                 rows={3}
@@ -555,7 +551,7 @@ const VideosScreen = () => {
                 placeholder="Chia sẻ ngắn về bối cảnh chương trình, diễn giả hoặc lời chứng…"
                 onChange={(e) => setDraft((prev) => ({ ...prev, description: e.target.value }))}
               />
-            </div>
+            </Field>
 
             <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', paddingTop: 4 }}>
               <label className="check-inline">

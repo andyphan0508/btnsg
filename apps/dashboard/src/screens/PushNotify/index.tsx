@@ -13,6 +13,10 @@ import { SITE_LINK_OPTIONS } from '@btnsg/shared';
 import LoadingState from '../../components/LoadingState';
 import { useDialog } from '../../components/DialogProvider';
 import { reviewMode, submitChange } from '../../api/changeRequests';
+import Card from '../../components/Card';
+import Field from '../../components/Field';
+import FormError from '../../components/FormError';
+import PageHeader from '../../components/PageHeader';
 
 /** Mẫu soạn nhanh — bấm là điền sẵn, chỉ cần sửa lại chi tiết. */
 const QUICK_TEMPLATES: {
@@ -138,14 +142,10 @@ const PushNotifyScreen = () => {
 
   return (
     <div>
-      <div className="page-head">
-        <div>
-          <h2>Gửi thông báo</h2>
-          <p className="page-sub">
-            Thông báo hiện trên điện thoại / máy tính của những bạn đã bấm "Nhận thông báo" trên website.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title="Gửi thông báo"
+        subtitle={"Thông báo hiện trên điện thoại / máy tính của những bạn đã bấm \"Nhận thông báo\" trên website."}
+      />
 
       {!isPushConfigured && (
         <div className="push-warn">
@@ -157,8 +157,7 @@ const PushNotifyScreen = () => {
       <div className="grid-2" style={{ alignItems: 'start' }}>
         {/* Cột trái: soạn nội dung */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <div className="card">
-            <div className="card-title">Thiết bị đang theo dõi</div>
+          <Card title="Thiết bị đang theo dõi">
             <div className="push-count">
               {subscriberCount === null ? '—' : subscriberCount}
               <span> thiết bị</span>
@@ -175,10 +174,9 @@ const PushNotifyScreen = () => {
                 </div>
               )}
             </div>
-          </div>
+          </Card>
 
-          <div className="card">
-            <div className="card-title">Soạn nhanh</div>
+          <Card title="Soạn nhanh">
             <div className="push-templates">
               {QUICK_TEMPLATES.map((template) => (
                 <button
@@ -191,15 +189,13 @@ const PushNotifyScreen = () => {
                 </button>
               ))}
             </div>
-          </div>
+          </Card>
 
-          <div className="card">
-            <div className="card-title">Nội dung thông báo</div>
+          <Card title="Nội dung thông báo">
             <div className="form-grid">
-              <div className="field span-2">
-                <label className="field-label">
+              <Field label={<>
                   Tiêu đề * <span className="cell-muted">({title.length}/{MAX_TITLE})</span>
-                </label>
+                </>} wide>
                 <input
                   className="input"
                   maxLength={MAX_TITLE}
@@ -207,11 +203,10 @@ const PushNotifyScreen = () => {
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                 />
-              </div>
-              <div className="field span-2">
-                <label className="field-label">
+              </Field>
+              <Field label={<>
                   Nội dung * <span className="cell-muted">({body.length}/{MAX_BODY})</span>
-                </label>
+                </>} wide>
                 <textarea
                   className="textarea"
                   maxLength={MAX_BODY}
@@ -219,9 +214,8 @@ const PushNotifyScreen = () => {
                   value={body}
                   onChange={(e) => setBody(e.target.value)}
                 />
-              </div>
-              <div className="field span-2">
-                <label className="field-label">Bấm vào thông báo sẽ mở trang</label>
+              </Field>
+              <Field label="Bấm vào thông báo sẽ mở trang" wide>
                 <select className="select" value={url} onChange={(e) => setUrl(e.target.value)}>
                   <option value="/">Trang chủ</option>
                   {SITE_LINK_OPTIONS.map((option) => (
@@ -230,10 +224,10 @@ const PushNotifyScreen = () => {
                     </option>
                   ))}
                 </select>
-              </div>
+              </Field>
             </div>
 
-            {sendError && <div className="form-error">{sendError}</div>}
+            <FormError message={sendError} />
             {sendResult && (
               <div className="push-success">
                 <FiCheckCircle /> Đã gửi tới <strong>{sendResult.sent}</strong>/{sendResult.total} thiết bị
@@ -251,13 +245,12 @@ const PushNotifyScreen = () => {
             >
               {isSending ? 'Đang gửi…' : <><FiBell /> Gửi tới {subscriberCount ?? 'tất cả'} thiết bị</>}
             </button>
-          </div>
+          </Card>
         </div>
 
         {/* Cột phải: xem trước + lịch sử */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <div className="card">
-            <div className="card-title">Xem trước trên điện thoại</div>
+          <Card title="Xem trước trên điện thoại">
             <div className="push-preview">
               <div className="push-preview-app">
                 <span className="push-preview-dot" />
@@ -271,10 +264,9 @@ const PushNotifyScreen = () => {
             <div className="cell-muted" style={{ marginTop: 10 }}>
               Thông báo hiện trên màn hình khoá, kể cả khi các bạn không mở trang web.
             </div>
-          </div>
+          </Card>
 
-          <div className="card">
-            <div className="card-title">Đã gửi gần đây</div>
+          <Card title="Đã gửi gần đây">
             {log.length === 0 ? (
               <div className="cell-muted">Chưa gửi thông báo nào.</div>
             ) : (
@@ -294,7 +286,7 @@ const PushNotifyScreen = () => {
                 ))}
               </div>
             )}
-          </div>
+          </Card>
         </div>
       </div>
     </div>

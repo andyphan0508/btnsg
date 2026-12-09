@@ -6,6 +6,7 @@ import LoadingState from '../../components/LoadingState';
 import Pagination from '../../components/Pagination';
 import { usePagination } from '../../utils/usePagination';
 import ProgramList from './components/ProgramList';
+import PageHeader from '../../components/PageHeader';
 
 const ProgramsScreen = () => {
   // 1. State declarations
@@ -41,24 +42,22 @@ const ProgramsScreen = () => {
   // 6. Render
   return (
     <div>
-      <div className="page-head">
-        <div>
-          <h2>Chương trình tuần</h2>
-          <p className="page-sub">
-            Thứ tự buổi nhóm Chúa Nhật: bài hát, Kinh Thánh, phần đọc. Bấm Công bố thì phần mềm trình chiếu ở nhà thờ tự nhận chương trình.
-          </p>
-        </div>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          {sortedPrograms.length > 0 && (
-            <button type="button" className="btn btn-outline" onClick={() => navigate(`/chuong-trinh/moi?copy=${sortedPrograms[0].id}`)}>
-              Sao chép tuần gần nhất
+      <PageHeader
+        title="Chương trình tuần"
+        subtitle="Thứ tự buổi nhóm Chúa Nhật: bài hát, Kinh Thánh, phần đọc. Bấm Công bố thì phần mềm trình chiếu ở nhà thờ tự nhận chương trình."
+        actions={
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            {sortedPrograms.length > 0 && (
+              <button type="button" className="btn btn-outline" onClick={() => navigate(`/chuong-trinh/moi?copy=${sortedPrograms[0].id}`)}>
+                Sao chép tuần gần nhất
+              </button>
+            )}
+            <button type="button" className="btn btn-primary" onClick={() => navigate('/chuong-trinh/moi')}>
+              + Chương trình mới
             </button>
-          )}
-          <button type="button" className="btn btn-primary" onClick={() => navigate('/chuong-trinh/moi')}>
-            + Chương trình mới
-          </button>
-        </div>
-      </div>
+          </div>
+        }
+      />
 
       {programListError && <div className="form-error" style={{ marginBottom: 14 }}>{programListError}</div>}
       {isLoadingPrograms && programList.length === 0 ? (

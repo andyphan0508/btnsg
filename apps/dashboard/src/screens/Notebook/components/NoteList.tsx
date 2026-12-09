@@ -3,6 +3,7 @@ import EmptyState from '../../../components/EmptyState';
 import { formatDate } from '../../../utils/format';
 import { FiBookOpen, FiChevronRight } from 'react-icons/fi';
 import type { Density } from './NoteListToolbar';
+import Card from '../../../components/Card';
 
 type NoteListProps = {
   notes: Note[];
@@ -36,17 +37,17 @@ const NoteList = ({
 
   if (totalCount === 0) {
     return (
-      <div className="card">
+      <Card>
         <EmptyState icon={<FiBookOpen />} title="Chưa có ghi chép nào" hint="Bấm “+ Ghi chép mới” để soạn ghi chú hoặc lưu bài giảng đầu tiên." />
-      </div>
+      </Card>
     );
   }
 
   if (notes.length === 0) {
     return (
-      <div className="card">
+      <Card>
         <EmptyState icon={<FiBookOpen />} title="Không tìm thấy kết quả phù hợp" hint="Thử đổi từ khoá hoặc bỏ bớt bộ lọc." />
-      </div>
+      </Card>
     );
   }
 

@@ -3,6 +3,8 @@ import { Navigate } from 'react-router-dom';
 import { HOME_PATH } from '../../layout/nav';
 import logoImg from '../../assets/logobtnsg.jpg';
 import { useAuth } from '../../auth/AuthContext';
+import Field from '../../components/Field';
+import FormError from '../../components/FormError';
 
 // Không có tự đăng ký: tài khoản do Trưởng ban tạo ở mục "Tạo tài khoản".
 const LoginScreen = () => {
@@ -47,8 +49,7 @@ const LoginScreen = () => {
 
         <h2 style={styles.title}>Đăng nhập</h2>
 
-        <div className="field" style={styles.field}>
-          <label className="field-label" htmlFor="login-email">Email</label>
+        <Field label="Email" htmlFor="login-email" style={styles.field}>
           <input
             id="login-email"
             className="input"
@@ -58,10 +59,9 @@ const LoginScreen = () => {
             placeholder="ban@example.com"
             autoComplete="username"
           />
-        </div>
+        </Field>
 
-        <div className="field" style={styles.field}>
-          <label className="field-label" htmlFor="login-password">Mật khẩu</label>
+        <Field label="Mật khẩu" htmlFor="login-password" style={styles.field}>
           <input
             id="login-password"
             className="input"
@@ -71,9 +71,9 @@ const LoginScreen = () => {
             placeholder="••••••••"
             autoComplete="current-password"
           />
-        </div>
+        </Field>
 
-        {error && <div className="form-error">{error}</div>}
+        <FormError message={error} />
 
         <button className="btn btn-primary" type="submit" disabled={isSubmitting} style={styles.submit}>
           {isSubmitting ? 'Đang xử lý…' : 'Đăng nhập'}

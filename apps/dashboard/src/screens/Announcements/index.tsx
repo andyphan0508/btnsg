@@ -5,6 +5,7 @@ import LoadingState from '../../components/LoadingState';
 import { useDialog } from '../../components/DialogProvider';
 import AnnouncementFormModal, { type AnnouncementFormValues } from './components/AnnouncementFormModal';
 import AnnouncementList from './components/AnnouncementList';
+import PageHeader from '../../components/PageHeader';
 
 const AnnouncementsScreen = () => {
   const { confirm } = useDialog();
@@ -129,16 +130,16 @@ const AnnouncementsScreen = () => {
   // 6. Render
   return (
     <div>
-      <div className="page-head">
-        <div>
-          <span className="page-eyebrow">Truyền thông</span>
-          <h2>Thông báo</h2>
-          <p className="page-sub">Nhắc lịch nhóm, sự kiện và các thông tin quan trọng — tránh miss thông tin.</p>
-        </div>
-        <button type="button" className="btn btn-primary" onClick={handleOpenCreate}>
-          + Tạo thông báo
-        </button>
-      </div>
+      <PageHeader
+        eyebrow="Truyền thông"
+        title="Thông báo"
+        subtitle="Nhắc lịch nhóm, sự kiện và các thông tin quan trọng — tránh miss thông tin."
+        actions={
+          <button type="button" className="btn btn-primary" onClick={handleOpenCreate}>
+            + Tạo thông báo
+          </button>
+        }
+      />
 
       {announcementListError && <div className="form-error" style={{ marginBottom: 14 }}>{announcementListError}</div>}
       {isLoadingAnnouncements && announcementList.length === 0 ? (

@@ -14,6 +14,9 @@ import SaveBar from '../../components/SaveBar';
 import SubNav, { ACTIVITY_SUBNAV } from '../../components/SubNav';
 import FieldInput, { TAG_DATALIST_ID } from '../Website/components/FieldInput';
 import { sameValue } from '../../utils/format';
+import Card from '../../components/Card';
+import Field from '../../components/Field';
+import PageHeader from '../../components/PageHeader';
 
 const SPECS = SITE_SECTIONS.find((sec) => sec.key === 'schedule')?.fields ?? [];
 const spec = (name: string) => SPECS.find((f) => f.name === name);
@@ -150,15 +153,10 @@ const ActivityPagesScreen = () => {
 
   return (
     <div>
-      <div className="page-head">
-        <div>
-          <h2>Sinh hoạt</h2>
-          <p className="page-sub">
-            Bước 2: trang riêng của từng hoạt động — giới thiệu, nan đề cầu nguyện, bài đăng và album ảnh. Chọn hoạt động bên
-            trái để soạn.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title="Sinh hoạt"
+        subtitle="Bước 2: trang riêng của từng hoạt động — giới thiệu, nan đề cầu nguyện, bài đăng và album ảnh. Chọn hoạt động bên trái để soạn."
+      />
 
       <SubNav items={ACTIVITY_SUBNAV} />
 
@@ -173,11 +171,11 @@ const ActivityPagesScreen = () => {
       {isLoading ? (
         !loadError && <LoadingState label="Đang tải các hoạt động…" />
       ) : items.length === 0 ? (
-        <div className="card">
+        <Card>
           <p className="cell-muted">
             Chưa có hoạt động nào. Thêm thẻ ở tab <Link to="/trinh-dieu-chinh/sinh-hoat">Thẻ sinh hoạt</Link> trước.
           </p>
-        </div>
+        </Card>
       ) : (
         <div className="apg-layout">
           <aside className="apg-list card">
@@ -216,7 +214,7 @@ const ActivityPagesScreen = () => {
 
           {draft && saved && (
             <div className="apg-editor">
-              <div className="card apg-head">
+              <Card className="apg-head">
                 <div>
                   <h3>{str(saved.what) || '(Chưa đặt tên)'}</h3>
                   <div className="cell-muted">
@@ -232,7 +230,7 @@ const ActivityPagesScreen = () => {
                     <FiExternalLink /> Xem trên web ↗
                   </a>
                 )}
-              </div>
+              </Card>
 
               {justSaved && !isDirty && (
                 <div className="apg-notice">
@@ -248,8 +246,7 @@ const ActivityPagesScreen = () => {
               <section className="card">
                 <h3 className="apg-title">Thông tin</h3>
                 <div className="apg-grid">
-                  <div className="field span-2" style={{ margin: 0 }}>
-                    <label className="field-label">Đường dẫn trang</label>
+                  <Field label="Đường dẫn trang" wide style={{ margin: 0 }}>
                     <input
                       className="input"
                       value={str(draft.slug)}
@@ -259,7 +256,7 @@ const ActivityPagesScreen = () => {
                     <span className="cell-muted" style={{ fontSize: 12 }}>
                       Trang riêng: <code>{publicPath}</code>
                     </span>
-                  </div>
+                  </Field>
                   {renderField('place')}
                   {renderField('leader')}
                 </div>

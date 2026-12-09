@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import type { RequestItem, RequestStatus } from '@btnsg/shared';
 import { REQUEST_STATUS_LABELS } from '@btnsg/shared';
 import Modal from '../../../components/Modal';
+import Field from '../../../components/Field';
+import FormError from '../../../components/FormError';
 
 export type RequestFormValues = {
   title: string;
@@ -64,38 +66,33 @@ const RequestFormModal = ({ isOpen, editingRequest, isSaving, saveError, onClose
         </>
       }
     >
-      {saveError && <div className="form-error">{saveError}</div>}
-      <div className="field">
-        <label className="field-label">Tiêu đề *</label>
+      <FormError message={saveError} />
+      <Field label="Tiêu đề *">
         <input
           className="input"
           placeholder="VD: Xin hỗ trợ âm thanh cho buổi truyền giảng"
           value={formValues.title}
           onChange={(e) => setField('title', e.target.value)}
         />
-      </div>
-      <div className="field">
-        <label className="field-label">Nội dung chi tiết *</label>
+      </Field>
+      <Field label="Nội dung chi tiết *">
         <textarea className="textarea" value={formValues.content} onChange={(e) => setField('content', e.target.value)} />
-      </div>
+      </Field>
       <div className="form-grid">
-        <div className="field">
-          <label className="field-label">Người gửi *</label>
+        <Field label="Người gửi *">
           <input className="input" value={formValues.requesterName} onChange={(e) => setField('requesterName', e.target.value)} />
-        </div>
-        <div className="field">
-          <label className="field-label">Trạng thái</label>
+        </Field>
+        <Field label="Trạng thái">
           <select className="select" value={formValues.status} onChange={(e) => setField('status', e.target.value as RequestStatus)}>
             {Object.entries(REQUEST_STATUS_LABELS).map(([value, label]) => (
               <option key={value} value={value}>{label}</option>
             ))}
           </select>
-        </div>
+        </Field>
       </div>
-      <div className="field">
-        <label className="field-label">Phản hồi của Ban Điều Hành</label>
+      <Field label="Phản hồi của Ban Điều Hành">
         <textarea className="textarea" value={formValues.response} onChange={(e) => setField('response', e.target.value)} />
-      </div>
+      </Field>
     </Modal>
   );
 };

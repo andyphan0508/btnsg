@@ -3,6 +3,7 @@ import { ATTENDANCE_STATUS_LABELS } from '@btnsg/shared';
 import EmptyState from '../../../components/EmptyState';
 import { formatDate } from '../../../utils/format';
 import { FiArrowLeft } from 'react-icons/fi';
+import Card from '../../../components/Card';
 
 type AttendanceSheetProps = {
   session: AttendanceSession | null;
@@ -26,9 +27,9 @@ const AttendanceSheet = ({ session, members, isSaving, onSetStatus, onMarkAll, o
 
   if (!session) {
     return (
-      <div className="card">
+      <Card>
         <EmptyState icon={<FiArrowLeft />} title="Chọn một buổi điểm danh" hint="Hoặc tạo buổi mới để bắt đầu." />
-      </div>
+      </Card>
     );
   }
 
@@ -36,7 +37,7 @@ const AttendanceSheet = ({ session, members, isSaving, onSetStatus, onMarkAll, o
   const presentCount = session.records.filter((r) => r.status === 'present').length;
 
   return (
-    <div className="card" style={styles.sheet}>
+    <Card style={styles.sheet}>
       <div style={styles.head}>
         <div>
           <div className="card-title" style={styles.title}>{session.title}</div>
@@ -88,7 +89,7 @@ const AttendanceSheet = ({ session, members, isSaving, onSetStatus, onMarkAll, o
           {isSaving ? 'Đang lưu…' : 'Lưu điểm danh'}
         </button>
       </div>
-    </div>
+    </Card>
   );
 };
 

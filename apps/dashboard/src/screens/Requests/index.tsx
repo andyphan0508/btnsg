@@ -6,6 +6,7 @@ import LoadingState from '../../components/LoadingState';
 import { useDialog } from '../../components/DialogProvider';
 import RequestFormModal, { type RequestFormValues } from './components/RequestFormModal';
 import RequestTable from './components/RequestTable';
+import PageHeader from '../../components/PageHeader';
 
 const RequestsScreen = () => {
   const { confirm } = useDialog();
@@ -133,16 +134,16 @@ const RequestsScreen = () => {
   // 6. Render
   return (
     <div>
-      <div className="page-head">
-        <div>
-          <span className="page-eyebrow">Điều hành</span>
-          <h2>Đề xuất / Request</h2>
-          <p className="page-sub">Ghi nhận và theo dõi mọi yêu cầu để không bị bỏ sót thông tin.</p>
-        </div>
-        <button type="button" className="btn btn-primary" onClick={handleOpenCreate}>
-          + Ghi nhận request
-        </button>
-      </div>
+      <PageHeader
+        eyebrow="Điều hành"
+        title="Đề xuất / Request"
+        subtitle="Ghi nhận và theo dõi mọi yêu cầu để không bị bỏ sót thông tin."
+        actions={
+          <button type="button" className="btn btn-primary" onClick={handleOpenCreate}>
+            + Ghi nhận request
+          </button>
+        }
+      />
 
       <div className="toolbar">
         <select className="select" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>

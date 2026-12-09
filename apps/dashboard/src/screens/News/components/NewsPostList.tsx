@@ -6,6 +6,8 @@ import EmptyState from '../../../components/EmptyState';
 import LoadingState from '../../../components/LoadingState';
 import Pagination from '../../../components/Pagination';
 import { usePagination } from '../../../utils/usePagination';
+import Card from '../../../components/Card';
+import FormError from '../../../components/FormError';
 
 type NewsPostListProps = {
   posts: NewsPostMeta[];
@@ -78,7 +80,7 @@ const NewsPostList = ({
   const pendingCount = useMemo(() => posts.filter((p) => p.pending).length, [posts]);
 
   return (
-    <div className="card">
+    <Card>
       <div className="wp-list-head">
         <div>
           <div className="card-title" style={{ margin: 0 }}>
@@ -154,7 +156,7 @@ const NewsPostList = ({
       </div>
 
       {isLoading && <LoadingState label="Đang tải danh sách bài viết…" />}
-      {error && <div className="form-error">{error}</div>}
+      <FormError message={error} />
       {!isLoading && !error && filteredPosts.length === 0 && (
         <EmptyState
           icon={<FiFileText />}
@@ -258,7 +260,7 @@ const NewsPostList = ({
           onPageSizeChange={pager.setPageSize}
         />
       )}
-    </div>
+    </Card>
   );
 };
 

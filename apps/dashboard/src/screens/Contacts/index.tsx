@@ -5,6 +5,7 @@ import { useAuth } from '../../auth/AuthContext';
 import EmptyState from '../../components/EmptyState';
 import LoadingState from '../../components/LoadingState';
 import { useDialog } from '../../components/DialogProvider';
+import PageHeader from '../../components/PageHeader';
 
 const MAX_REPLY = 2000;
 const STATUS_LABEL: Record<ThreadStatus, string> = { moi: 'Mới', 'dang-xu-ly': 'Đang xử lý', xong: 'Đã xong' };
@@ -154,12 +155,10 @@ const ContactsScreen = () => {
   };
 
   const head = (
-    <div className="page-head">
-      <div>
-        <h2>Tin nhắn</h2>
-        <p className="page-sub">Khách nhắn qua nút "Kết nối" trên website. Trả lời ở đây, khách sẽ thấy khi quay lại web.</p>
-      </div>
-    </div>
+    <PageHeader
+      title="Tin nhắn"
+      subtitle={"Khách nhắn qua nút \"Kết nối\" trên website. Trả lời ở đây, khách sẽ thấy khi quay lại web."}
+    />
   );
 
   if (notEnabled)

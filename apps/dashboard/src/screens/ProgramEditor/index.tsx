@@ -15,6 +15,7 @@ import LoadingState from '../../components/LoadingState';
 import { useDialog } from '../../components/DialogProvider';
 import { formatDate } from '../../utils/format';
 import ProgramItemCard from './components/ProgramItemCard';
+import Field from '../../components/Field';
 
 type Draft = { date: string; title: string; items: ProgramItem[]; published: boolean };
 
@@ -183,14 +184,12 @@ const ProgramEditorScreen = () => {
         </div>
 
         <aside className="card program-aside">
-          <div className="field">
-            <label className="field-label">Ngày *</label>
+          <Field label="Ngày *">
             <input type="date" className="input" value={draft.date} onChange={(e) => update({ date: e.target.value })} />
-          </div>
-          <div className="field">
-            <label className="field-label">Tiêu đề</label>
+          </Field>
+          <Field label="Tiêu đề">
             <input className="input" placeholder="Trống: “Chúa Nhật dd/mm/yyyy”" value={draft.title} onChange={(e) => update({ title: e.target.value })} />
-          </div>
+          </Field>
           {isDirty && (
             <div className="program-status">
               <span className="badge badge-amber">Có thay đổi chưa lưu</span>

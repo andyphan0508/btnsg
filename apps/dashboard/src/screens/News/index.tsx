@@ -21,6 +21,10 @@ import NewsImagePicker from './components/NewsImagePicker';
 import NewsMarkdownPreview from './components/NewsMarkdownPreview';
 import NewsPostList from './components/NewsPostList';
 import { todayIsoDate } from '../../utils/format';
+import Card from '../../components/Card';
+import Field from '../../components/Field';
+import FormError from '../../components/FormError';
+import PageHeader from '../../components/PageHeader';
 
 // Ngày theo giờ máy (VN), không phải UTC — trước 7 giờ sáng toISOString() ra ngày hôm qua.
 const normalizeName = (name: string): string => name.normalize('NFC').toLowerCase();
@@ -446,33 +450,30 @@ const NewsScreen = () => {
   // 6. Render
   return (
     <div>
-      <div className="page-head">
-        <div>
-          <h2>{viewMode === 'list' ? (defaultCategory === 'tinh-nguyen' ? 'Tĩnh nguyện' : 'Tin tức') : editingPostId ? 'Sửa bài viết' : 'Viết bài mới'}</h2>
-          <p className="page-sub">
-            {staged
+      <PageHeader
+        title={viewMode === 'list' ? (defaultCategory === 'tinh-nguyen' ? 'Tĩnh nguyện' : 'Tin tức') : editingPostId ? 'Sửa bài viết' : 'Viết bài mới'}
+        subtitle={staged
               ? 'Viết xong bấm "Gửi duyệt" — Trưởng ban xem rồi duyệt, bài mới lên web. Bị trả lại thì sửa theo nhận xét và gửi lại.'
               : defaultCategory === 'tinh-nguyen'
               ? 'Bài tĩnh nguyện hằng ngày. Lưu nháp để viết dần, bấm Đăng khi xong.'
               : 'Tin và bài chia sẻ sau mỗi buổi nhóm. Lưu nháp để viết dần, bấm Đăng khi xong, rồi chia sẻ lên Facebook nếu muốn.'}
-          </p>
-        </div>
-
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          {viewMode === 'editor' ? (
-            <button type="button" className="btn btn-outline" onClick={() => leaveToList()}>
-              <FiArrowLeft /> Tất cả bài viết ({posts.length})
-            </button>
-          ) : (
-            <>
-              <ViewOnWeb path={defaultCategory === 'tinh-nguyen' ? '/tinh-nguyen' : '/tin-tuc'} />
-              <button type="button" className="btn btn-primary" onClick={openNewEditor}>
-                <FiPlus /> Viết bài mới
+        actions={
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            {viewMode === 'editor' ? (
+              <button type="button" className="btn btn-outline" onClick={() => leaveToList()}>
+                <FiArrowLeft /> Tất cả bài viết ({posts.length})
               </button>
-            </>
-          )}
-        </div>
-      </div>
+            ) : (
+              <>
+                <ViewOnWeb path={defaultCategory === 'tinh-nguyen' ? '/tinh-nguyen' : '/tin-tuc'} />
+                <button type="button" className="btn btn-primary" onClick={openNewEditor}>
+                  <FiPlus /> Viết bài mới
+                </button>
+              </>
+            )}
+          </div>
+        }
+      />
 
       {!newsApi.isConfigured() && (
         <div className="fb-draft-warn" style={{ marginBottom: 16 }}>
@@ -552,8 +553,7 @@ const NewsScreen = () => {
 
             {/* Cột thanh công cụ (phải): Xuất bản, Ảnh đại diện, Mô tả, Thư viện ảnh bài */}
             <aside className="wp-sidebar">
-              <div className="card">
-                <div className="card-title">Xuất bản</div>
+              <Card title="Xuất bản">
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                   {reviewNote && !pending && (
@@ -567,8 +567,7 @@ const NewsScreen = () => {
                     </p>
                   )}
                     <>
-                    <div className="field" style={{ margin: 0 }}>
-                      <label className="field-label">Trạng thái</label>
+                    <Field label="Trạng thái" style={{ margin: 0 }}>
                       <div className="segmented" style={{ width: '100%' }}>
                         <button
                           type="button"
@@ -592,31 +591,28 @@ const NewsScreen = () => {
                           ? 'Công khai: bài hiện trên website ngay sau khi lưu.'
                           : 'Bản nháp: chỉ lưu lại, chưa hiện trên website.'}
                       </p>
-                    </div>
+                    </Field>
 
-                    <div className="field" style={{ margin: 0 }}>
-                      <label className="field-label">Chuyên mục</label>
+                    <Field label="Chuyên mục" style={{ margin: 0 }}>
                       <select className="input" value={category} onChange={(e) => setCategory(e.target.value as PostCategory)}>
                         <option value="tin-tuc">Tin tức</option>
                         <option value="tinh-nguyen">Tĩnh nguyện</option>
                       </select>
-                    </div>
+                    </Field>
                     </>
 
                   {category === 'tinh-nguyen' && (
-                    <div className="field" style={{ margin: 0 }}>
-                      <label className="field-label">Câu Kinh Thánh</label>
+                    <Field label="Câu Kinh Thánh" style={{ margin: 0 }}>
                       <input
                         className="input"
                         value={scripture}
                         placeholder="VD: Thi Thiên 23:1-3"
                         onChange={(e) => setScripture(e.target.value)}
                       />
-                    </div>
+                    </Field>
                   )}
 
-                  <div className="field" style={{ margin: 0 }}>
-                    <label className="field-label">Thẻ (tag), cách nhau bằng dấu phẩy</label>
+                  <Field label="Thẻ (tag), cách nhau bằng dấu phẩy" style={{ margin: 0 }}>
                     <input
                       className="input"
                       list="news-tag-suggestions"
@@ -643,14 +639,13 @@ const NewsScreen = () => {
                         ))}
                       </div>
                     )}
-                  </div>
+                  </Field>
 
-                  <div className="field" style={{ margin: 0 }}>
-                    <label className="field-label">Ngày đăng</label>
+                  <Field label="Ngày đăng" style={{ margin: 0 }}>
                     <input className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-                  </div>
+                  </Field>
 
-                  {publishError && <div className="form-error">{publishError}</div>}
+                  <FormError message={publishError} />
                   {isPublishing && publishProgress && <div className="cell-muted">{publishProgress}</div>}
 
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
@@ -670,10 +665,9 @@ const NewsScreen = () => {
                     </button>
                   </div>
                 </div>
-              </div>
+              </Card>
 
-              <div className="card">
-                <div className="card-title">Ảnh đại diện (Bìa)</div>
+              <Card title="Ảnh đại diện (Bìa)">
                 <input
                   ref={coverFileInputRef}
                   type="file"
@@ -729,10 +723,9 @@ const NewsScreen = () => {
                     </button>
                   </div>
                 )}
-              </div>
+              </Card>
 
-              <div className="card">
-                <div className="card-title">Mô tả ngắn (Excerpt)</div>
+              <Card title="Mô tả ngắn (Excerpt)">
                 <textarea
                   className="textarea"
                   rows={3}
@@ -740,7 +733,7 @@ const NewsScreen = () => {
                   placeholder="Tóm tắt ngắn hiện ở danh sách Tin tức & thẻ chia sẻ Facebook…"
                   onChange={(e) => setDescription(e.target.value)}
                 />
-              </div>
+              </Card>
 
               <NewsImagePicker
                 uploadBlocked={storageBlocked}

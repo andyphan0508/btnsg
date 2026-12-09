@@ -6,6 +6,7 @@ import { useDialog } from '../../components/DialogProvider';
 import AttendanceCreateModal, { type AttendanceCreateValues } from './components/AttendanceCreateModal';
 import AttendanceSessionList from './components/AttendanceSessionList';
 import AttendanceSheet from './components/AttendanceSheet';
+import PageHeader from '../../components/PageHeader';
 
 const AttendanceScreen = () => {
   const { confirm } = useDialog();
@@ -161,16 +162,16 @@ const AttendanceScreen = () => {
 
   return (
     <div>
-      <div className="page-head">
-        <div>
-          <span className="page-eyebrow">Tham gia sinh hoạt</span>
-          <h2>Điểm danh</h2>
-          <p className="page-sub">Theo dõi sự hiện diện của {activeMembers.length} ban viên đang sinh hoạt.</p>
-        </div>
-        <button type="button" className="btn btn-primary" onClick={() => setIsCreateOpen(true)}>
-          + Tạo buổi điểm danh
-        </button>
-      </div>
+      <PageHeader
+        eyebrow="Tham gia sinh hoạt"
+        title="Điểm danh"
+        subtitle={<>Theo dõi sự hiện diện của {activeMembers.length} ban viên đang sinh hoạt.</>}
+        actions={
+          <button type="button" className="btn btn-primary" onClick={() => setIsCreateOpen(true)}>
+            + Tạo buổi điểm danh
+          </button>
+        }
+      />
 
       {sessionListError && <div className="form-error" style={{ marginBottom: 14 }}>{sessionListError}</div>}
 

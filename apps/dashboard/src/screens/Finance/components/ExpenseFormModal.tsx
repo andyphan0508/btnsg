@@ -8,6 +8,8 @@ import {
 } from '@btnsg/shared';
 import Modal from '../../../components/Modal';
 import { todayIsoDate } from '../../../utils/format';
+import Field from '../../../components/Field';
+import FormError from '../../../components/FormError';
 
 export type ExpenseFormValues = {
   date: string;
@@ -107,10 +109,9 @@ const ExpenseFormModal = ({
         </>
       }
     >
-      {saveError && <div className="form-error">{saveError}</div>}
+      <FormError message={saveError} />
       <div className="form-grid">
-        <div className="field">
-          <label className="field-label">Loại giao dịch *</label>
+        <Field label="Loại giao dịch *">
           <select
             className="select"
             value={formValues.type}
@@ -119,14 +120,12 @@ const ExpenseFormModal = ({
             <option value="income">Thu (vào quỹ)</option>
             <option value="expense">Chi (ra quỹ)</option>
           </select>
-        </div>
-        <div className="field">
-          <label className="field-label">Ngày *</label>
+        </Field>
+        <Field label="Ngày *">
           <input type="date" className="input" value={formValues.date} onChange={(e) => setField('date', e.target.value)} />
-        </div>
+        </Field>
 
-        <div className="field">
-          <label className="field-label">Hạng mục *</label>
+        <Field label="Hạng mục *">
           <select
             className="select"
             value={formValues.category}
@@ -139,9 +138,8 @@ const ExpenseFormModal = ({
               <option key={category} value={category}>{category}</option>
             ))}
           </select>
-        </div>
-        <div className="field">
-          <label className="field-label">Hạng mục con</label>
+        </Field>
+        <Field label="Hạng mục con">
           <input
             className="input"
             list="expense-subcategory-options"
@@ -154,10 +152,9 @@ const ExpenseFormModal = ({
               <option key={option} value={option} />
             ))}
           </datalist>
-        </div>
+        </Field>
 
-        <div className="field">
-          <label className="field-label">Số tiền (VND) *</label>
+        <Field label="Số tiền (VND) *">
           <input
             type="number"
             min="0"
@@ -168,9 +165,8 @@ const ExpenseFormModal = ({
             onChange={(e) => setField('amount', e.target.value)}
           />
           {amountPreview && <div className="cell-muted" style={{ marginTop: 4 }}>{amountPreview}</div>}
-        </div>
-        <div className="field">
-          <label className="field-label">Hình thức</label>
+        </Field>
+        <Field label="Hình thức">
           <select
             className="select"
             value={formValues.paymentMethod}
@@ -181,37 +177,33 @@ const ExpenseFormModal = ({
               <option key={method} value={method}>{PAYMENT_METHOD_LABELS[method]}</option>
             ))}
           </select>
-        </div>
+        </Field>
 
-        <div className="field">
-          <label className="field-label">Số phiếu / chứng từ</label>
+        <Field label="Số phiếu / chứng từ">
           <input
             className="input"
             placeholder="VD: PC-2026-001"
             value={formValues.receiptNo}
             onChange={(e) => setField('receiptNo', e.target.value)}
           />
-        </div>
-        <div className="field">
-          <label className="field-label">{isIncome ? 'Người nộp' : 'Người nhận'}</label>
+        </Field>
+        <Field label={isIncome ? 'Người nộp' : 'Người nhận'}>
           <input
             className="input"
             placeholder={isIncome ? 'Ai nộp khoản này?' : 'Chi cho ai?'}
             value={formValues.counterparty}
             onChange={(e) => setField('counterparty', e.target.value)}
           />
-        </div>
+        </Field>
 
-        <div className="field">
-          <label className="field-label">Người ghi nhận / thủ quỹ</label>
+        <Field label="Người ghi nhận / thủ quỹ">
           <input
             className="input"
             value={formValues.handledBy}
             onChange={(e) => setField('handledBy', e.target.value)}
           />
-        </div>
-        <div className="field">
-          <label className="field-label">Thuộc hoạt động</label>
+        </Field>
+        <Field label="Thuộc hoạt động">
           <input
             className="input"
             list="expense-event-options"
@@ -224,21 +216,19 @@ const ExpenseFormModal = ({
               <option key={option} value={option} />
             ))}
           </datalist>
-        </div>
+        </Field>
 
-        <div className="field span-2">
-          <label className="field-label">Link chứng từ (ảnh hoá đơn trên Drive…)</label>
+        <Field label="Link chứng từ (ảnh hoá đơn trên Drive…)" wide>
           <input
             className="input"
             placeholder="https://drive.google.com/…"
             value={formValues.attachmentUrl}
             onChange={(e) => setField('attachmentUrl', e.target.value)}
           />
-        </div>
-        <div className="field span-2">
-          <label className="field-label">Ghi chú / lý do</label>
+        </Field>
+        <Field label="Ghi chú / lý do" wide>
           <textarea className="textarea" value={formValues.note} onChange={(e) => setField('note', e.target.value)} />
-        </div>
+        </Field>
       </div>
     </Modal>
   );

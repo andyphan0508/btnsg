@@ -9,6 +9,7 @@ import EmptyState from '../../components/EmptyState';
 import LoadingState from '../../components/LoadingState';
 import Modal from '../../components/Modal';
 import './quiz.css';
+import Card from '../../components/Card';
 
 const countQuestions = (rounds: QuizRound[]) => rounds.reduce((n, r) => n + r.questions.length, 0);
 const toDraft = (set: QuizSet): Draft => ({
@@ -206,7 +207,7 @@ const QuizScreen = ({ view }: { view: 'sets' | 'results' }) => {
           {view === 'results' && (games.length === 0 ? (
             <EmptyState icon={<FiAward />} title="Chưa có lần chơi nào" hint="Chơi xong một phòng, kết quả tự lưu ở đây." />
           ) : (
-            <div className="card quiz-games">
+            <Card className="quiz-games">
               {games.map((g) => (
                 <button key={g.id} type="button" className="quiz-game-row" onClick={() => setViewGame(g)}>
                   <span>
@@ -220,7 +221,7 @@ const QuizScreen = ({ view }: { view: 'sets' | 'results' }) => {
                   )}
                 </button>
               ))}
-            </div>
+            </Card>
           ))}
         </>
       )}

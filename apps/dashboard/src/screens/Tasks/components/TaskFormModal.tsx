@@ -3,6 +3,8 @@ import type { Member, TaskItem, TaskPriority, TaskStatus } from '@btnsg/shared';
 import { TASK_PRIORITY_LABELS, TASK_STATUS_LABELS } from '@btnsg/shared';
 import Modal from '../../../components/Modal';
 import { FiCheck } from 'react-icons/fi';
+import Field from '../../../components/Field';
+import FormError from '../../../components/FormError';
 
 export type TaskFormValues = {
   title: string;
@@ -80,38 +82,32 @@ const TaskFormModal = ({ isOpen, editingTask, members, isSaving, saveError, onCl
         </>
       }
     >
-      {saveError && <div className="form-error">{saveError}</div>}
+      <FormError message={saveError} />
       <div className="form-grid">
-        <div className="field span-2">
-          <label className="field-label">Tên công việc *</label>
+        <Field label="Tên công việc *" wide>
           <input className="input" value={formValues.title} onChange={(e) => setField('title', e.target.value)} />
-        </div>
-        <div className="field span-2">
-          <label className="field-label">Mô tả</label>
+        </Field>
+        <Field label="Mô tả" wide>
           <textarea className="textarea" value={formValues.description} onChange={(e) => setField('description', e.target.value)} />
-        </div>
-        <div className="field">
-          <label className="field-label">Trạng thái</label>
+        </Field>
+        <Field label="Trạng thái">
           <select className="select" value={formValues.status} onChange={(e) => setField('status', e.target.value as TaskStatus)}>
             {Object.entries(TASK_STATUS_LABELS).map(([value, label]) => (
               <option key={value} value={value}>{label}</option>
             ))}
           </select>
-        </div>
-        <div className="field">
-          <label className="field-label">Ưu tiên</label>
+        </Field>
+        <Field label="Ưu tiên">
           <select className="select" value={formValues.priority} onChange={(e) => setField('priority', e.target.value as TaskPriority)}>
             {Object.entries(TASK_PRIORITY_LABELS).map(([value, label]) => (
               <option key={value} value={value}>{label}</option>
             ))}
           </select>
-        </div>
-        <div className="field">
-          <label className="field-label">Hạn hoàn thành</label>
+        </Field>
+        <Field label="Hạn hoàn thành">
           <input type="date" className="input" value={formValues.dueDate} onChange={(e) => setField('dueDate', e.target.value)} />
-        </div>
-        <div className="field span-2">
-          <label className="field-label">Phân công cho</label>
+        </Field>
+        <Field label="Phân công cho" wide>
           <div style={styles.assigneeGrid}>
             {members.map((member) => {
               const isChecked = formValues.assigneeIds.includes(member.id);
@@ -128,7 +124,7 @@ const TaskFormModal = ({ isOpen, editingTask, members, isSaving, saveError, onCl
               );
             })}
           </div>
-        </div>
+        </Field>
       </div>
     </Modal>
   );

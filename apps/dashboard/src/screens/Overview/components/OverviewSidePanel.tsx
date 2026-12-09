@@ -2,6 +2,7 @@ import type { OverviewStats } from '@btnsg/shared';
 import { DAY_OF_WEEK_LABELS } from '@btnsg/shared';
 import EmptyState from '../../../components/EmptyState';
 import { FiBookmark, FiCalendar } from 'react-icons/fi';
+import Card from '../../../components/Card';
 
 type OverviewSidePanelProps = {
   events: OverviewStats['upcomingEvents'];
@@ -13,8 +14,7 @@ const OverviewSidePanel = ({ events, announcements }: OverviewSidePanelProps) =>
 
   return (
     <div style={styles.column}>
-      <div className="card">
-        <div className="card-title">Lịch trong tuần</div>
+      <Card title="Lịch trong tuần">
         {events.length === 0 && <EmptyState icon={<FiCalendar />} title="Chưa có lịch sinh hoạt" />}
         <div style={styles.list}>
           {events.map((event) => (
@@ -31,10 +31,9 @@ const OverviewSidePanel = ({ events, announcements }: OverviewSidePanelProps) =>
             </div>
           ))}
         </div>
-      </div>
+      </Card>
 
-      <div className="card">
-        <div className="card-title">Thông báo ghim</div>
+      <Card title="Thông báo ghim">
         {announcements.length === 0 && <EmptyState icon={<FiBookmark />} title="Chưa có thông báo ghim" />}
         <div style={styles.list}>
           {announcements.map((item) => (
@@ -44,7 +43,7 @@ const OverviewSidePanel = ({ events, announcements }: OverviewSidePanelProps) =>
             </div>
           ))}
         </div>
-      </div>
+      </Card>
     </div>
   );
 };

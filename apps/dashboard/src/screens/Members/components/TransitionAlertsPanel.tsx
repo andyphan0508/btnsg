@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { computeAge, computeTransitionAlerts, type Member, type TransitionAlert } from '@btnsg/shared';
+import Card from '../../../components/Card';
 
 type TransitionAlertsPanelProps = {
   members: Member[];
@@ -21,8 +22,7 @@ const AlertList = ({
   const currentYear = new Date().getFullYear();
 
   return (
-    <div className="card">
-      <div className="card-title">{title}</div>
+    <Card title={title}>
       <div style={styles.hint}>{hint}</div>
       {alerts.length === 0 ? (
         <div style={styles.empty}>{emptyText}</div>
@@ -44,7 +44,7 @@ const AlertList = ({
           ))}
         </div>
       )}
-    </div>
+    </Card>
   );
 };
 

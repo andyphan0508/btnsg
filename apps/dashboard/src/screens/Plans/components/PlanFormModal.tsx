@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import type { Plan, PlanStatus } from '@btnsg/shared';
 import { PLAN_STATUS_LABELS } from '@btnsg/shared';
 import Modal from '../../../components/Modal';
+import Field from '../../../components/Field';
+import FormError from '../../../components/FormError';
 
 export type PlanFormValues = {
   title: string;
@@ -67,40 +69,34 @@ const PlanFormModal = ({ isOpen, editingPlan, isSaving, saveError, onClose, onSu
         </>
       }
     >
-      {saveError && <div className="form-error">{saveError}</div>}
-      <div className="field">
-        <label className="field-label">Tên kế hoạch *</label>
+      <FormError message={saveError} />
+      <Field label="Tên kế hoạch *">
         <input
           className="input"
           placeholder="VD: Kỳ trại hè 2026"
           value={formValues.title}
           onChange={(e) => setField('title', e.target.value)}
         />
-      </div>
-      <div className="field">
-        <label className="field-label">Mục tiêu</label>
+      </Field>
+      <Field label="Mục tiêu">
         <textarea className="textarea" value={formValues.goal} onChange={(e) => setField('goal', e.target.value)} />
-      </div>
+      </Field>
       <div className="form-grid">
-        <div className="field">
-          <label className="field-label">Bắt đầu</label>
+        <Field label="Bắt đầu">
           <input type="date" className="input" value={formValues.startDate} onChange={(e) => setField('startDate', e.target.value)} />
-        </div>
-        <div className="field">
-          <label className="field-label">Kết thúc</label>
+        </Field>
+        <Field label="Kết thúc">
           <input type="date" className="input" value={formValues.endDate} onChange={(e) => setField('endDate', e.target.value)} />
-        </div>
-        <div className="field span-2">
-          <label className="field-label">Trạng thái</label>
+        </Field>
+        <Field label="Trạng thái" wide>
           <select className="select" value={formValues.status} onChange={(e) => setField('status', e.target.value as PlanStatus)}>
             {Object.entries(PLAN_STATUS_LABELS).map(([value, label]) => (
               <option key={value} value={value}>{label}</option>
             ))}
           </select>
-        </div>
+        </Field>
       </div>
-      <div className="field">
-        <label className="field-label">Các hạng mục (mỗi dòng một việc)</label>
+      <Field label="Các hạng mục (mỗi dòng một việc)">
         <textarea
           className="textarea"
           rows={5}
@@ -108,7 +104,7 @@ const PlanFormModal = ({ isOpen, editingPlan, isSaving, saveError, onClose, onSu
           value={formValues.itemsText}
           onChange={(e) => setField('itemsText', e.target.value)}
         />
-      </div>
+      </Field>
     </Modal>
   );
 };

@@ -16,6 +16,7 @@ import MemberFormModal, { type MemberFormValues } from './components/MemberFormM
 import MemberHistoryPanel from './components/MemberHistoryPanel';
 import MemberTable from './components/MemberTable';
 import TransitionAlertsPanel from './components/TransitionAlertsPanel';
+import PageHeader from '../../components/PageHeader';
 
 const parseDutyList = (raw: string): string[] => {
   return raw
@@ -252,15 +253,13 @@ const MembersScreen = () => {
   // 6. Render
   return (
     <div>
-      <div className="page-head">
-        <div>
-          <span className="page-eyebrow">Nhân sự</span>
-          <h2>Thành viên &amp; Ban Điều Hành</h2>
-          <p className="page-sub">
-            {memberList.length} thành viên trong danh sách · đang hiển thị {filteredMembers.length}.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        eyebrow="Nhân sự"
+        title={"Thành viên & Ban Điều Hành"}
+        subtitle={<>
+          {memberList.length} thành viên trong danh sách · đang hiển thị {filteredMembers.length}.
+        </>}
+      />
 
       <TransitionAlertsPanel members={memberList} />
 

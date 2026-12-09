@@ -10,6 +10,8 @@ import LoadingState from '../../components/LoadingState';
 import Pagination from '../../components/Pagination';
 import { usePagination } from '../../utils/usePagination';
 import { formatDate } from '../../utils/format';
+import Field from '../../components/Field';
+import PageHeader from '../../components/PageHeader';
 
 /** view: 'create' = Tạo tài khoản (/tai-khoan) · 'list' = Danh sách tài khoản (/tai-khoan/danh-sach). Chỉ Trưởng ban. */
 const AccountsScreen = ({ view }: { view: 'create' | 'list' }) => {
@@ -106,26 +108,24 @@ const AccountsScreen = ({ view }: { view: 'create' | 'list' }) => {
 
   return (
     <div>
-      <div className="page-head">
-        <div>
-          <span className="page-eyebrow">Quản trị</span>
-          <h2>{view === 'create' ? 'Tạo tài khoản' : 'Danh sách tài khoản'}</h2>
-          <p className="page-sub">
-            {view === 'create'
+      <PageHeader
+        eyebrow="Quản trị"
+        title={view === 'create' ? 'Tạo tài khoản' : 'Danh sách tài khoản'}
+        subtitle={view === 'create'
               ? 'Chỉ Trưởng ban tạo tài khoản — không có tự đăng ký. Mỗi ban chỉ thấy đúng phần việc của mình.'
               : `${profiles.length} tài khoản. Đổi ban, đặt lại mật khẩu hoặc thu hồi quyền ngay trong bảng.`}
-          </p>
-        </div>
-        {view === 'create' ? (
-          <Link className="btn btn-outline" to="/tai-khoan/danh-sach">
-            <FiUsers /> Danh sách ({profiles.length})
-          </Link>
+        actions={
+          view === 'create' ? (
+           <Link className="btn btn-outline" to="/tai-khoan/danh-sach">
+             <FiUsers /> Danh sách ({profiles.length})
+           </Link>
         ) : (
-          <Link className="btn btn-primary" to="/tai-khoan">
-            <FiUserPlus /> Tạo tài khoản
-          </Link>
-        )}
-      </div>
+           <Link className="btn btn-primary" to="/tai-khoan">
+             <FiUserPlus /> Tạo tài khoản
+           </Link>
+        )
+        }
+      />
 
       {isDemo && (
         <div style={styles.demoNote}>
@@ -140,24 +140,20 @@ const AccountsScreen = ({ view }: { view: 'create' | 'list' }) => {
           <FiUserPlus /> Tạo tài khoản
         </div>
         <div className="form-grid">
-          <div className="field">
-            <label className="field-label" htmlFor="acc-name">Họ tên</label>
+          <Field label="Họ tên" htmlFor="acc-name">
             <input id="acc-name" className="input" required value={form.fullName}
               onChange={(e) => setForm({ ...form, fullName: e.target.value })} />
-          </div>
-          <div className="field">
-            <label className="field-label" htmlFor="acc-email">Email đăng nhập</label>
+          </Field>
+          <Field label="Email đăng nhập" htmlFor="acc-email">
             <input id="acc-email" className="input" type="email" required autoComplete="off" value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })} />
-          </div>
-          <div className="field">
-            <label className="field-label" htmlFor="acc-pass">Mật khẩu tạm</label>
+          </Field>
+          <Field label="Mật khẩu tạm" htmlFor="acc-pass">
             <input id="acc-pass" className="input" type="text" required minLength={8} autoComplete="new-password"
               placeholder="Ít nhất 8 ký tự" value={form.password}
               onChange={(e) => setForm({ ...form, password: e.target.value })} />
-          </div>
-          <div className="field">
-            <label className="field-label" htmlFor="acc-role">Ban / vai trò</label>
+          </Field>
+          <Field label="Ban / vai trò" htmlFor="acc-role">
             <select id="acc-role" className="select" value={form.role}
               onChange={(e) => setForm({ ...form, role: e.target.value as ProfileRole })}>
               {PROFILE_ROLES.map((role) => (
@@ -165,7 +161,7 @@ const AccountsScreen = ({ view }: { view: 'create' | 'list' }) => {
               ))}
             </select>
             <p className="website-hint" style={{ marginTop: 6 }}>{PROFILE_ROLE_HINTS[form.role]}</p>
-          </div>
+          </Field>
         </div>
         {createError && <div className="form-error" style={{ marginTop: 10 }}>{createError}</div>}
         <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 12 }}>

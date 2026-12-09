@@ -10,6 +10,9 @@ import LoadingState from '../../components/LoadingState';
 import { useDialog } from '../../components/DialogProvider';
 import TemplateFormModal, { type TemplateFormValues } from './components/TemplateFormModal';
 import { FiAlertTriangle, FiSend } from 'react-icons/fi';
+import Card from '../../components/Card';
+import FormError from '../../components/FormError';
+import PageHeader from '../../components/PageHeader';
 
 /** Placeholder đặc biệt: tự thay bằng tên từng người nhận khi gửi. */
 const RECIPIENT_NAME_FIELD = 'ten_nguoi_nhan';
@@ -207,25 +210,23 @@ const EmailScreen = () => {
 
   return (
     <div>
-      <div className="page-head">
-        <div>
-          <span className="page-eyebrow">Liên lạc</span>
-          <h2>Gửi email Ban Điều Hành</h2>
-          <p className="page-sub">
-            Chọn template, điền các trường — nội dung tự động điền vào template và gửi hàng loạt cho BĐH.
-          </p>
-        </div>
-        <button
-          className="btn btn-outline"
-          onClick={() => {
-            setEditingTemplate(null);
-            setTemplateError(null);
-            setIsTemplateFormOpen(true);
-          }}
-        >
-          + Template mới
-        </button>
-      </div>
+      <PageHeader
+        eyebrow="Liên lạc"
+        title="Gửi email Ban Điều Hành"
+        subtitle="Chọn template, điền các trường — nội dung tự động điền vào template và gửi hàng loạt cho BĐH."
+        actions={
+          <button
+            className="btn btn-outline"
+            onClick={() => {
+              setEditingTemplate(null);
+              setTemplateError(null);
+              setIsTemplateFormOpen(true);
+            }}
+          >
+            + Template mới
+          </button>
+        }
+      />
 
       {loadError && <div className="form-error" style={{ marginBottom: 14 }}>{loadError}</div>}
       {!emailApi.isConfigured() && (
@@ -238,8 +239,7 @@ const EmailScreen = () => {
       <div className="grid-2" style={{ alignItems: 'start' }}>
         {/* Cột trái: template + các trường */}
         <div style={styles.column}>
-          <div className="card">
-            <div className="card-title">1. Chọn template</div>
+          <Card title="1. Chọn template">
             <div style={styles.templateList}>
               {templates.map((template) => (
                 <div
@@ -284,11 +284,10 @@ const EmailScreen = () => {
                 <div className="cell-muted">Chưa có template nào — bấm “+ Template mới”.</div>
               )}
             </div>
-          </div>
+          </Card>
 
           {selectedTemplate && (
-            <div className="card">
-              <div className="card-title">2. Điền các trường</div>
+            <Card title="2. Điền các trường">
               {templateFields.length === 0 && (
                 <div className="cell-muted">Template này không có trường cần điền.</div>
               )}
@@ -310,11 +309,10 @@ const EmailScreen = () => {
               <div className="cell-muted" style={{ marginTop: 8 }}>
                 Mẹo: dùng {'{{ten_nguoi_nhan}}'} trong template để tự điền tên từng người nhận khi gửi.
               </div>
-            </div>
+            </Card>
           )}
 
-          <div className="card">
-            <div className="card-title">3. Người nhận (Ban Điều Hành)</div>
+          <Card title="3. Người nhận (Ban Điều Hành)">
             <label style={styles.recipientRow}>
               <input
                 type="checkbox"
@@ -348,13 +346,12 @@ const EmailScreen = () => {
                 {recipientsWithoutEmail.map((m) => m.name).join(', ')}
               </div>
             )}
-          </div>
+          </Card>
         </div>
 
         {/* Cột phải: preview + gửi */}
         <div style={styles.column}>
-          <div className="card">
-            <div className="card-title">Xem trước email</div>
+          <Card title="Xem trước email">
             {selectedTemplate ? (
               <>
                 <div style={styles.previewSubject}>{previewSubject}</div>
@@ -363,9 +360,9 @@ const EmailScreen = () => {
             ) : (
               <div className="cell-muted">Chọn một template để xem trước.</div>
             )}
-          </div>
+          </Card>
 
-          {sendError && <div className="form-error">{sendError}</div>}
+          <FormError message={sendError} />
           {sendSuccess && <div style={styles.success}>{sendSuccess}</div>}
 
           <button

@@ -11,6 +11,7 @@ import ExpenseTable from './components/ExpenseTable';
 import FinanceAnalytics from './components/FinanceAnalytics';
 import FinanceSummary from './components/FinanceSummary';
 import { FiDownload, FiPrinter } from 'react-icons/fi';
+import PageHeader from '../../components/PageHeader';
 
 const FinanceScreen = () => {
   const { confirm } = useDialog();
@@ -230,27 +231,27 @@ const FinanceScreen = () => {
   // 6. Render
   return (
     <div>
-      <div className="page-head">
-        <div>
-          <span className="page-eyebrow">Tài chính</span>
-          <h2>Quản lý thu chi</h2>
-          <p className="page-sub">Minh bạch quỹ Ban — ghi nhận từng khoản thu và chi.</p>
-        </div>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <button
-            type="button"
-            className="btn btn-outline"
-            onClick={handleExportExcel}
-            disabled={isExporting || filteredExpenses.length === 0}
-            title="Xuất sổ quỹ (giao dịch + tổng hợp tháng + cơ cấu hạng mục)"
-          >
-            {isExporting ? 'Đang xuất…' : <><FiDownload /> Xuất sổ quỹ Excel</>}
-          </button>
-          <button type="button" className="btn btn-primary" onClick={handleOpenCreate}>
-            + Ghi giao dịch
-          </button>
-        </div>
-      </div>
+      <PageHeader
+        eyebrow="Tài chính"
+        title="Quản lý thu chi"
+        subtitle="Minh bạch quỹ Ban — ghi nhận từng khoản thu và chi."
+        actions={
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={handleExportExcel}
+              disabled={isExporting || filteredExpenses.length === 0}
+              title="Xuất sổ quỹ (giao dịch + tổng hợp tháng + cơ cấu hạng mục)"
+            >
+              {isExporting ? 'Đang xuất…' : <><FiDownload /> Xuất sổ quỹ Excel</>}
+            </button>
+            <button type="button" className="btn btn-primary" onClick={handleOpenCreate}>
+              + Ghi giao dịch
+            </button>
+          </div>
+        }
+      />
 
       <FinanceSummary expenses={filteredExpenses} />
 

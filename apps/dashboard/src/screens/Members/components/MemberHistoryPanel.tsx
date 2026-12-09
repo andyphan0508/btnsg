@@ -1,4 +1,5 @@
 import type { MemberChange, MemberChangeAction } from '@btnsg/shared';
+import Card from '../../../components/Card';
 
 type MemberHistoryPanelProps = {
   changes: MemberChange[];
@@ -59,8 +60,7 @@ const formatTime = (iso: string): string => {
 /** Hiển thị trực quan các thay đổi gần đây của danh sách thành viên. */
 const MemberHistoryPanel = ({ changes, isLoading }: MemberHistoryPanelProps) => {
   return (
-    <div className="card" style={styles.card}>
-      <div className="card-title">Lịch sử thay đổi danh sách</div>
+    <Card title="Lịch sử thay đổi danh sách" style={styles.card}>
       {isLoading && <div style={styles.muted}>Đang tải lịch sử…</div>}
       {!isLoading && changes.length === 0 && (
         <div style={styles.muted}>Chưa có thay đổi nào được ghi nhận.</div>
@@ -92,7 +92,7 @@ const MemberHistoryPanel = ({ changes, isLoading }: MemberHistoryPanelProps) => 
           );
         })}
       </div>
-    </div>
+    </Card>
   );
 };
 

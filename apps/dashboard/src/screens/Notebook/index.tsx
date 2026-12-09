@@ -18,6 +18,9 @@ import NoteMetaForm from './components/NoteMetaForm';
 import NotePagination from './components/NotePagination';
 import NotePreview from './components/NotePreview';
 import { FiArrowLeft, FiCheck, FiExternalLink } from 'react-icons/fi';
+import Card from '../../components/Card';
+import FormError from '../../components/FormError';
+import PageHeader from '../../components/PageHeader';
 
 type ViewMode = 'list' | 'preview' | 'editor';
 
@@ -350,17 +353,16 @@ const NotebookScreen = () => {
             onPublishedChange={setPublished}
           />
 
-          <div className="card" style={styles.contentCard}>
-            <div className="card-title">Nội dung *</div>
+          <Card title="Nội dung *" style={styles.contentCard}>
             <RichTextEditor
               value={content}
               onChange={setContent}
               minHeight={420}
               placeholder="Soạn nội dung bài giảng hoặc ghi chép tại đây…"
             />
-          </div>
+          </Card>
 
-          {saveError && <div className="form-error">{saveError}</div>}
+          <FormError message={saveError} />
 
           <div className="sticky-actions">
             <span className={dirty ? 'save-state dirty' : 'save-state'}>{dirty ? '● Chưa lưu' : '✓ Đã lưu'}</span>
@@ -414,20 +416,18 @@ const NotebookScreen = () => {
 
   return (
     <div>
-      <div className="page-head">
-        <div>
-          <h2>Bài giảng</h2>
-          <p className="page-sub">
-            Bài giảng và ghi chép. Bài giảng bật "Công khai" sẽ hiện ở trang Bài giảng trên web; ghi chép riêng thì chỉ Ban xem được.
-          </p>
-        </div>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <ViewOnWeb path="/bai-giang" />
-          <button type="button" className="btn btn-primary" onClick={openNewNote}>
-            + Bài mới
-          </button>
-        </div>
-      </div>
+      <PageHeader
+        title="Bài giảng"
+        subtitle={"Bài giảng và ghi chép. Bài giảng bật \"Công khai\" sẽ hiện ở trang Bài giảng trên web; ghi chép riêng thì chỉ Ban xem được."}
+        actions={
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <ViewOnWeb path="/bai-giang" />
+            <button type="button" className="btn btn-primary" onClick={openNewNote}>
+              + Bài mới
+            </button>
+          </div>
+        }
+      />
 
       <div style={styles.column}>
         <NoteFilters
@@ -440,7 +440,7 @@ const NotebookScreen = () => {
           onTagClick={toggleTag}
         />
 
-        {listError && <div className="form-error">{listError}</div>}
+        <FormError message={listError} />
         {isLoading ? (
           <LoadingState />
         ) : (

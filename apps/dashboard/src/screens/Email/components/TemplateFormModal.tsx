@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { extractTemplateFields, type EmailTemplate } from '@btnsg/shared';
 import Modal from '../../../components/Modal';
+import Field from '../../../components/Field';
+import FormError from '../../../components/FormError';
 
 export type TemplateFormValues = {
   name: string;
@@ -64,29 +66,25 @@ const TemplateFormModal = ({
         </>
       }
     >
-      {saveError && <div className="form-error">{saveError}</div>}
+      <FormError message={saveError} />
       <div className="form-grid">
-        <div className="field">
-          <label className="field-label">Tên template *</label>
+        <Field label="Tên template *">
           <input className="input" value={formValues.name} onChange={(e) => setField('name', e.target.value)} />
-        </div>
-        <div className="field">
-          <label className="field-label">Mô tả ngắn</label>
+        </Field>
+        <Field label="Mô tả ngắn">
           <input className="input" value={formValues.description} onChange={(e) => setField('description', e.target.value)} />
-        </div>
-        <div className="field span-2">
-          <label className="field-label">Tiêu đề email * (dùng {'{{ten_truong}}'} để tạo trường điền)</label>
+        </Field>
+        <Field label={<>Tiêu đề email * (dùng {'{{ten_truong}}'} để tạo trường điền)</>} wide>
           <input className="input" value={formValues.subject} onChange={(e) => setField('subject', e.target.value)} />
-        </div>
-        <div className="field span-2">
-          <label className="field-label">Nội dung *</label>
+        </Field>
+        <Field label="Nội dung *" wide>
           <textarea
             className="textarea"
             style={{ minHeight: 220 }}
             value={formValues.body}
             onChange={(e) => setField('body', e.target.value)}
           />
-        </div>
+        </Field>
       </div>
       {detectedFields.length > 0 && (
         <div style={{ marginTop: 10, display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>

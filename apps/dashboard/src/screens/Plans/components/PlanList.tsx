@@ -3,6 +3,7 @@ import { PLAN_STATUS_LABELS } from '@btnsg/shared';
 import EmptyState from '../../../components/EmptyState';
 import { formatDate } from '../../../utils/format';
 import { FiCalendar, FiCheck, FiTarget } from 'react-icons/fi';
+import Card from '../../../components/Card';
 
 type PlanListProps = {
   plans: Plan[];
@@ -22,9 +23,9 @@ const PlanList = ({ plans, onEdit, onDelete, onToggleItem }: PlanListProps) => {
 
   if (plans.length === 0) {
     return (
-      <div className="card">
+      <Card>
         <EmptyState icon={<FiTarget />} title="Chưa có kế hoạch" hint="Lên kế hoạch cho các chương trình của Ban." />
-      </div>
+      </Card>
     );
   }
 

@@ -20,6 +20,10 @@ import Pagination from '../../components/Pagination';
 import { usePagination } from '../../utils/usePagination';
 import { useComposeIntent } from '../../utils/useComposeIntent';
 import { compressForGallery, formatBytes, isImageFile } from '../../utils/imageCompress';
+import Card from '../../components/Card';
+import Field from '../../components/Field';
+import FormError from '../../components/FormError';
+import PageHeader from '../../components/PageHeader';
 
 /** Số ảnh nén + upload cùng lúc: nhanh hơn tuần tự mà không làm treo máy khi chọn hàng trăm ảnh. */
 const UPLOAD_CONCURRENCY = 3;
@@ -461,25 +465,22 @@ const MomentsScreen = () => {
 
   return (
     <div>
-      <div className="page-head">
-        <div>
-          <h2>Ảnh</h2>
-          <p className="page-sub">
-            Ảnh các buổi nhóm, hiện ở Thư viện ảnh trên web. Gắn tag (VD: thăm viếng) để ảnh hiện đúng chỗ. Bấm một ảnh để
-            sửa, hoặc chọn nhiều ảnh để gắn tag cùng lúc.
-          </p>
-        </div>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <ViewOnWeb path="/thu-vien" />
-          <button
-            type="button"
-            className={`btn ${showUploadPanel ? 'btn-outline' : 'btn-primary'}`}
-            onClick={() => setShowUploadPanel((v) => !v)}
-          >
-            {showUploadPanel ? <><FiX /> Thu gọn tải ảnh</> : <><FiPlus /> Tải ảnh mới lên</>}
-          </button>
-        </div>
-      </div>
+      <PageHeader
+        title="Ảnh"
+        subtitle="Ảnh các buổi nhóm, hiện ở Thư viện ảnh trên web. Gắn tag (VD: thăm viếng) để ảnh hiện đúng chỗ. Bấm một ảnh để sửa, hoặc chọn nhiều ảnh để gắn tag cùng lúc."
+        actions={
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <ViewOnWeb path="/thu-vien" />
+            <button
+              type="button"
+              className={`btn ${showUploadPanel ? 'btn-outline' : 'btn-primary'}`}
+              onClick={() => setShowUploadPanel((v) => !v)}
+            >
+              {showUploadPanel ? <><FiX /> Thu gọn tải ảnh</> : <><FiPlus /> Tải ảnh mới lên</>}
+            </button>
+          </div>
+        }
+      />
 
       <div style={styles.column}>
         {/* Tổng quan phân loại nhanh */}
@@ -503,8 +504,7 @@ const MomentsScreen = () => {
         </div>
 
         {showUploadPanel && (
-          <div className="card">
-            <div className="card-title">Đăng ảnh buổi nhóm</div>
+          <Card title="Đăng ảnh buổi nhóm">
             {usesR2 && <StorageBanner refreshKey={moments.length} />}
             {!usesR2 && moments.length > 0 && (
               <div style={styles.usage} title="Gói Supabase miễn phí có 1GB lưu ảnh.">
@@ -518,8 +518,7 @@ const MomentsScreen = () => {
 
             <div className="form-grid">
               {programs.length > 0 && (
-                <div className="field">
-                  <label className="field-label">Gắn với Chương trình buổi nhóm</label>
+                <Field label="Gắn với Chương trình buổi nhóm">
                   <select className="select" value={selectedProgramId} onChange={(e) => onSelectProgram(e.target.value)}>
                     <option value="">— Không gắn / nhập tay bên dưới —</option>
                     {programs.map((p) => (
@@ -528,10 +527,9 @@ const MomentsScreen = () => {
                       </option>
                     ))}
                   </select>
-                </div>
+                </Field>
               )}
-              <div className="field">
-                <label className="field-label">Chương trình / Album</label>
+              <Field label="Chương trình / Album">
                 <input
                   className="input"
                   list="moment-albums"
@@ -544,9 +542,8 @@ const MomentsScreen = () => {
                     <option key={name} value={name} />
                   ))}
                 </datalist>
-              </div>
-              <div className="field">
-                <label className="field-label">Ngày buổi nhóm (tự tính Tuần)</label>
+              </Field>
+              <Field label="Ngày buổi nhóm (tự tính Tuần)">
                 <input className="input" type="date" value={takenOn} onChange={(e) => setTakenOn(e.target.value)} />
                 {takenOn && getIsoWeekInfo(takenOn) && (
                   <span className="cell-muted" style={{ fontSize: '0.78rem' }}>
@@ -554,18 +551,16 @@ const MomentsScreen = () => {
                     {getIsoWeekInfo(takenOn)?.label}
                   </span>
                 )}
-              </div>
-              <div className="field">
-                <label className="field-label">Chú thích ảnh (tùy chọn)</label>
+              </Field>
+              <Field label="Chú thích ảnh (tùy chọn)">
                 <input
                   className="input"
                   value={caption}
                   placeholder="VD: Ban hát lễ tôn vinh Chúa"
                   onChange={(e) => setCaption(e.target.value)}
                 />
-              </div>
-              <div className="field span-2">
-                <label className="field-label">Tag hình ảnh (cách nhau bằng dấu phẩy)</label>
+              </Field>
+              <Field label="Tag hình ảnh (cách nhau bằng dấu phẩy)" wide>
                 <input
                   className="input"
                   value={tagsText}
@@ -589,7 +584,7 @@ const MomentsScreen = () => {
                     })}
                   </div>
                 )}
-              </div>
+              </Field>
             </div>
 
             <input
@@ -661,10 +656,10 @@ const MomentsScreen = () => {
                 {migration && <div className="cell-muted" style={{ width: '100%', fontSize: '0.8rem' }}>{migration}</div>}
               </div>
             )}
-          </div>
+          </Card>
         )}
 
-        <div className="card">
+        <Card>
           <div style={styles.libraryHead}>
             <div className="card-title" style={{ margin: 0 }}>
               Thư viện · {visibleMoments.length} / {moments.length} ảnh
@@ -802,7 +797,7 @@ const MomentsScreen = () => {
             )}
           </div>
 
-          {listError && <div className="form-error">{listError}</div>}
+          <FormError message={listError} />
           {isLoading ? (
             <LoadingState label="Đang tải ảnh…" />
           ) : visibleMoments.length === 0 ? (
@@ -838,7 +833,7 @@ const MomentsScreen = () => {
               onPageSizeChange={pager.setPageSize}
             />
           )}
-        </div>
+        </Card>
       </div>
 
       <MomentEditModal

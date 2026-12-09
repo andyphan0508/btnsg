@@ -5,6 +5,7 @@ import LoadingState from '../../components/LoadingState';
 import OverviewRecentSessions from './components/OverviewRecentSessions';
 import OverviewSidePanel from './components/OverviewSidePanel';
 import OverviewStatGrid from './components/OverviewStatGrid';
+import PageHeader from '../../components/PageHeader';
 
 const OverviewScreen = () => {
   // 1. State declarations
@@ -41,13 +42,11 @@ const OverviewScreen = () => {
 
   return (
     <div>
-      <div className="page-head">
-        <div>
-          <span className="page-eyebrow">Tổng quan</span>
-          <h2>Tình hình Ban Thanh Niên</h2>
-          <p className="page-sub">Bức tranh chung về thành viên, tham gia sinh hoạt, công việc và tài chính.</p>
-        </div>
-      </div>
+      <PageHeader
+        eyebrow="Tổng quan"
+        title="Tình hình Ban Thanh Niên"
+        subtitle="Bức tranh chung về thành viên, tham gia sinh hoạt, công việc và tài chính."
+      />
 
       <OverviewStatGrid stats={overviewStats} />
 

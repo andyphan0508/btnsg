@@ -3,6 +3,7 @@ import { computeAge, MEMBER_STAGE_LABELS, computeStage } from '@btnsg/shared';
 import Modal from '../../../components/Modal';
 import { parseMembersExcel, type ExcelParseResult, type ParsedMemberRow } from '../../../utils/excel';
 import { FiUpload } from 'react-icons/fi';
+import FormError from '../../../components/FormError';
 
 type ImportExcelModalProps = {
   isOpen: boolean;
@@ -90,8 +91,8 @@ const ImportExcelModal = ({ isOpen, isImporting, importError, onClose, onImport 
         tên cột không phân biệt hoa thường/dấu.
       </div>
 
-      {parseError && <div className="form-error">{parseError}</div>}
-      {importError && <div className="form-error">{importError}</div>}
+      <FormError message={parseError} />
+      <FormError message={importError} />
 
       {parseResult && rows.length > 0 && (
         <>

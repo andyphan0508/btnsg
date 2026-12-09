@@ -3,6 +3,8 @@ import type { ScheduleEvent, ScheduleRecurrence } from '@btnsg/shared';
 import { DAY_OF_WEEK_LABELS } from '@btnsg/shared';
 import Modal from '../../../components/Modal';
 import { todayIsoDate } from '../../../utils/format';
+import Field from '../../../components/Field';
+import FormError from '../../../components/FormError';
 
 export type ScheduleFormValues = {
   title: string;
@@ -74,14 +76,12 @@ const ScheduleFormModal = ({ isOpen, editingEvent, isSaving, saveError, onClose,
         </>
       }
     >
-      {saveError && <div className="form-error">{saveError}</div>}
+      <FormError message={saveError} />
       <div className="form-grid">
-        <div className="field span-2">
-          <label className="field-label">Tên buổi sinh hoạt *</label>
+        <Field label="Tên buổi sinh hoạt *" wide>
           <input className="input" value={formValues.title} onChange={(e) => setField('title', e.target.value)} />
-        </div>
-        <div className="field">
-          <label className="field-label">Loại lịch</label>
+        </Field>
+        <Field label="Loại lịch">
           <select
             className="select"
             value={formValues.recurrence}
@@ -90,10 +90,9 @@ const ScheduleFormModal = ({ isOpen, editingEvent, isSaving, saveError, onClose,
             <option value="weekly">Hằng tuần</option>
             <option value="once">Một lần (sự kiện)</option>
           </select>
-        </div>
+        </Field>
         {formValues.recurrence === 'weekly' ? (
-          <div className="field">
-            <label className="field-label">Thứ trong tuần</label>
+          <Field label="Thứ trong tuần">
             <select
               className="select"
               value={formValues.dayOfWeek}
@@ -103,25 +102,21 @@ const ScheduleFormModal = ({ isOpen, editingEvent, isSaving, saveError, onClose,
                 <option key={label} value={index}>{label}</option>
               ))}
             </select>
-          </div>
+          </Field>
         ) : (
-          <div className="field">
-            <label className="field-label">Ngày diễn ra</label>
+          <Field label="Ngày diễn ra">
             <input type="date" className="input" value={formValues.date} onChange={(e) => setField('date', e.target.value)} />
-          </div>
+          </Field>
         )}
-        <div className="field">
-          <label className="field-label">Giờ *</label>
+        <Field label="Giờ *">
           <input type="time" className="input" value={formValues.time} onChange={(e) => setField('time', e.target.value)} />
-        </div>
-        <div className="field">
-          <label className="field-label">Địa điểm</label>
+        </Field>
+        <Field label="Địa điểm">
           <input className="input" value={formValues.location} onChange={(e) => setField('location', e.target.value)} />
-        </div>
-        <div className="field span-2">
-          <label className="field-label">Mô tả</label>
+        </Field>
+        <Field label="Mô tả" wide>
           <textarea className="textarea" value={formValues.description} onChange={(e) => setField('description', e.target.value)} />
-        </div>
+        </Field>
         <div className="field span-2">
           <label className="check-item" style={{ padding: 0 }}>
             <input

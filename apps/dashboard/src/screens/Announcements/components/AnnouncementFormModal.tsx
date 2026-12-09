@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { Announcement } from '@btnsg/shared';
 import Modal from '../../../components/Modal';
+import Field from '../../../components/Field';
+import FormError from '../../../components/FormError';
 
 export type AnnouncementFormValues = {
   title: string;
@@ -67,13 +69,11 @@ const AnnouncementFormModal = ({
         </>
       }
     >
-      {saveError && <div className="form-error">{saveError}</div>}
-      <div className="field">
-        <label className="field-label">Tiêu đề *</label>
+      <FormError message={saveError} />
+      <Field label="Tiêu đề *">
         <input className="input" value={formValues.title} onChange={(e) => setField('title', e.target.value)} />
-      </div>
-      <div className="field">
-        <label className="field-label">Nội dung *</label>
+      </Field>
+      <Field label="Nội dung *">
         <textarea
           className="textarea"
           rows={5}
@@ -81,11 +81,10 @@ const AnnouncementFormModal = ({
           value={formValues.content}
           onChange={(e) => setField('content', e.target.value)}
         />
-      </div>
-      <div className="field">
-        <label className="field-label">Người đăng</label>
+      </Field>
+      <Field label="Người đăng">
         <input className="input" value={formValues.author} onChange={(e) => setField('author', e.target.value)} />
-      </div>
+      </Field>
       <label className="check-item" style={{ padding: 0 }}>
         <input type="checkbox" checked={formValues.pinned} onChange={(e) => setField('pinned', e.target.checked)} />
         Ghim thông báo này lên đầu

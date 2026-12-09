@@ -8,6 +8,7 @@ import { useAuth } from '../../auth/AuthContext';
 import { fetchStorageUsage, type StorageUsage } from '../../lib/images';
 import { supabase } from '../../lib/supabase';
 import { pct } from '../../utils/format';
+import PageHeader from '../../components/PageHeader';
 
 type Counts = { contact_unread: number; news_draft: number; devotion_draft: number };
 type Snapshot = {
@@ -103,12 +104,10 @@ const HomeScreen = () => {
 
   return (
     <div className="home">
-      <div className="page-head">
-        <div>
-          <h2>{name ? `Chào ${name}` : 'Bắt đầu'}</h2>
-          <p className="page-sub">Việc đang chờ và các nút đăng nhanh. Mọi mục khác nằm trong menu.</p>
-        </div>
-      </div>
+      <PageHeader
+        title={name ? `Chào ${name}` : 'Bắt đầu'}
+        subtitle="Việc đang chờ và các nút đăng nhanh. Mọi mục khác nằm trong menu."
+      />
 
       {welcome && (
         <div className="home-welcome" role="note">

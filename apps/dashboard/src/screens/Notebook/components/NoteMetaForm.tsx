@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { NOTE_CATEGORY_LABELS, type NoteCategory } from '@btnsg/shared';
 import { uploadAudio } from '../../../lib/images';
 import { isSupabaseConfigured } from '../../../lib/supabase';
+import Card from '../../../components/Card';
+import Field from '../../../components/Field';
 
 const YOUTUBE = /(?:youtube\.com\/(?:watch\?v=|live\/|shorts\/)|youtu\.be\/)([\w-]{11})/;
 
@@ -59,60 +61,52 @@ const NoteMetaForm = ({
   const isUploading = uploadState?.startsWith('Đang') ?? false;
 
   return (
-    <div className="card">
-      <div className="card-title">Thông tin</div>
+    <Card title="Thông tin">
       <div className="form-grid">
-        <div className="field span-2">
-          <label className="field-label">Tiêu đề *</label>
+        <Field label="Tiêu đề *" wide>
           <input
             className="input"
             value={title}
             placeholder="VD: Rô-ma 12:1-2 — Dâng đời sống làm của lễ sống"
             onChange={(e) => onTitleChange(e.target.value)}
           />
-        </div>
-        <div className="field">
-          <label className="field-label">Loại *</label>
+        </Field>
+        <Field label="Loại *">
           <select className="select" value={category} onChange={(e) => onCategoryChange(e.target.value as NoteCategory)}>
             {Object.entries(NOTE_CATEGORY_LABELS).map(([value, label]) => (
               <option key={value} value={value}>{label}</option>
             ))}
           </select>
-        </div>
-        <div className="field">
-          <label className="field-label">Ngày</label>
+        </Field>
+        <Field label="Ngày">
           <input className="input" type="date" value={date} onChange={(e) => onDateChange(e.target.value)} />
-        </div>
-        <div className="field">
-          <label className="field-label">Người chia sẻ / giảng</label>
+        </Field>
+        <Field label="Người chia sẻ / giảng">
           <input
             className="input"
             value={speaker}
             placeholder="VD: MS. Nguyễn Văn A"
             onChange={(e) => onSpeakerChange(e.target.value)}
           />
-        </div>
-        <div className="field">
-          <label className="field-label">Câu gốc / đoạn Kinh Thánh</label>
+        </Field>
+        <Field label="Câu gốc / đoạn Kinh Thánh">
           <input
             className="input"
             value={scripture}
             placeholder="VD: Rô-ma 12:1-2"
             onChange={(e) => onScriptureChange(e.target.value)}
           />
-        </div>
-        <div className="field span-2">
-          <label className="field-label">Thẻ (tags, cách nhau bằng dấu phẩy)</label>
+        </Field>
+        <Field label="Thẻ (tags, cách nhau bằng dấu phẩy)" wide>
           <input
             className="input"
             value={tagsText}
             placeholder="VD: Dâng hiến, Môn đồ hoá, Cầu nguyện"
             onChange={(e) => onTagsTextChange(e.target.value)}
           />
-        </div>
+        </Field>
         {category === 'bai_giang' && (
-          <div className="field span-2">
-            <label className="field-label">Audio bài giảng</label>
+          <Field label="Audio bài giảng" wide>
             <div style={{ display: 'flex', gap: 8 }}>
               <input
                 className="input"
@@ -149,7 +143,7 @@ const NoteMetaForm = ({
             <span className="cell-muted" style={{ fontSize: '0.8rem' }}>
               Link YouTube không tốn dung lượng. Tải file: tối đa 50MB — nên xuất MP3 mono ~48kbps (40 phút ≈ 14MB).
             </span>
-          </div>
+          </Field>
         )}
         {category === 'bai_giang' && (
           <label className="field span-2" style={{ flexDirection: 'row', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
@@ -158,7 +152,7 @@ const NoteMetaForm = ({
           </label>
         )}
       </div>
-    </div>
+    </Card>
   );
 };
 

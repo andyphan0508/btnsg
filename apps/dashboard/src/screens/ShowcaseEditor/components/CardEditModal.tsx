@@ -7,6 +7,8 @@ import { isSupabaseConfigured } from '../../../lib/supabase';
 import { useDialog } from '../../../components/DialogProvider';
 import ImageCropModal from '../../../components/ImageCropModal';
 import Modal from '../../../components/Modal';
+import Field from '../../../components/Field';
+import FormError from '../../../components/FormError';
 
 export type ShowcaseItemMode = 'ministry' | 'schedule';
 
@@ -205,15 +207,14 @@ const CardEditModal = ({
             )}
           </div>
 
-          <div className="field" style={{ margin: 0 }}>
-            <label className="field-label">Hoặc dán link ảnh (https://… / Google Drive)</label>
+          <Field label="Hoặc dán link ảnh (https://… / Google Drive)" style={{ margin: 0 }}>
             <input
               className="input"
               value={String(draft.image ?? '')}
               placeholder="https://..."
               onChange={(e) => setField('image', e.target.value)}
             />
-          </div>
+          </Field>
         </div>
 
         {/* Cột phải: Nội dung, biểu tượng, tag */}
@@ -221,17 +222,15 @@ const CardEditModal = ({
           {mode === 'ministry' ? (
             <>
               <div className="form-grid">
-                <div className="field" style={{ margin: 0 }}>
-                  <label className="field-label">Nhóm mục vụ</label>
+                <Field label="Nhóm mục vụ" style={{ margin: 0 }}>
                   <input
                     className="input"
                     value={String(draft.kind ?? '')}
                     placeholder="VD: Thuộc linh, Sứ mệnh"
                     onChange={(e) => setField('kind', e.target.value)}
                   />
-                </div>
-                <div className="field" style={{ margin: 0 }}>
-                  <label className="field-label">Biểu tượng (Icon)</label>
+                </Field>
+                <Field label="Biểu tượng (Icon)" style={{ margin: 0 }}>
                   <select className="select" value={String(draft.icon ?? 'flame')} onChange={(e) => setField('icon', e.target.value)}>
                     {SITE_ICON_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
@@ -239,21 +238,19 @@ const CardEditModal = ({
                       </option>
                     ))}
                   </select>
-                </div>
+                </Field>
               </div>
 
-              <div className="field" style={{ margin: 0 }}>
-                <label className="field-label">Tên mục vụ *</label>
+              <Field label="Tên mục vụ *" style={{ margin: 0 }}>
                 <input
                   className="input"
                   value={String(draft.title ?? '')}
                   placeholder="VD: Bồi linh"
                   onChange={(e) => setField('title', e.target.value)}
                 />
-              </div>
+              </Field>
 
-              <div className="field" style={{ margin: 0 }}>
-                <label className="field-label">Mô tả chi tiết</label>
+              <Field label="Mô tả chi tiết" style={{ margin: 0 }}>
                 <textarea
                   className="textarea"
                   rows={4}
@@ -261,43 +258,39 @@ const CardEditModal = ({
                   placeholder="Mô tả ý nghĩa và hoạt động của mảng mục vụ này…"
                   onChange={(e) => setField('desc', e.target.value)}
                 />
-              </div>
+              </Field>
             </>
           ) : (
             <>
               <div className="form-grid">
-                <div className="field" style={{ margin: 0 }}>
-                  <label className="field-label">Ngày trong tuần</label>
+                <Field label="Ngày trong tuần" style={{ margin: 0 }}>
                   <input
                     className="input"
                     value={String(draft.day ?? '')}
                     placeholder="VD: Chúa Nhật, Thứ Ba"
                     onChange={(e) => setField('day', e.target.value)}
                   />
-                </div>
-                <div className="field" style={{ margin: 0 }}>
-                  <label className="field-label">Giờ sinh hoạt</label>
+                </Field>
+                <Field label="Giờ sinh hoạt" style={{ margin: 0 }}>
                   <input
                     className="input"
                     value={String(draft.time ?? '')}
                     placeholder="VD: 14:30 hoặc Buổi tối"
                     onChange={(e) => setField('time', e.target.value)}
                   />
-                </div>
+                </Field>
               </div>
 
-              <div className="field" style={{ margin: 0 }}>
-                <label className="field-label">Tên hoạt động *</label>
+              <Field label="Tên hoạt động *" style={{ margin: 0 }}>
                 <input
                   className="input"
                   value={String(draft.what ?? '')}
                   placeholder="VD: Nhóm thờ phượng Chúa"
                   onChange={(e) => setField('what', e.target.value)}
                 />
-              </div>
+              </Field>
 
-              <div className="field" style={{ margin: 0 }}>
-                <label className="field-label">Mô tả / Ghi chú buổi nhóm</label>
+              <Field label="Mô tả / Ghi chú buổi nhóm" style={{ margin: 0 }}>
                 <textarea
                   className="textarea"
                   rows={3}
@@ -305,11 +298,10 @@ const CardEditModal = ({
                   placeholder="VD: Buổi nhóm chính trong tuần — dành cho mọi bạn trẻ."
                   onChange={(e) => setField('note', e.target.value)}
                 />
-              </div>
+              </Field>
 
               <div className="form-grid">
-                <div className="field" style={{ margin: 0 }}>
-                  <label className="field-label">Biểu tượng (Icon)</label>
+                <Field label="Biểu tượng (Icon)" style={{ margin: 0 }}>
                   <select className="select" value={String(draft.icon ?? 'church')} onChange={(e) => setField('icon', e.target.value)}>
                     {SITE_ICON_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
@@ -317,9 +309,8 @@ const CardEditModal = ({
                       </option>
                     ))}
                   </select>
-                </div>
-                <div className="field" style={{ margin: 0 }}>
-                  <label className="field-label">Màu nhấn thẻ</label>
+                </Field>
+                <Field label="Màu nhấn thẻ" style={{ margin: 0 }}>
                   <select className="select" value={String(draft.tone ?? 'sun')} onChange={(e) => setField('tone', e.target.value)}>
                     {SITE_TONE_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
@@ -327,11 +318,10 @@ const CardEditModal = ({
                       </option>
                     ))}
                   </select>
-                </div>
+                </Field>
               </div>
 
-              <div className="field" style={{ margin: 0 }}>
-                <label className="field-label">Trang riêng của hoạt động</label>
+              <Field label="Trang riêng của hoạt động" style={{ margin: 0 }}>
                 {isNew ? (
                   <span className="cell-muted" style={{ fontSize: 13 }}>Lưu thẻ trước, rồi soạn trang riêng.</span>
                 ) : (
@@ -340,7 +330,7 @@ const CardEditModal = ({
                     <Link to={`/trang-hoat-dong/${pageSlug}`} className="btn btn-outline btn-sm" onClick={onClose}>Soạn trang riêng →</Link>
                   </span>
                 )}
-              </div>
+              </Field>
 
               <label className="check-item" style={{ padding: 0 }}>
                 <input type="checkbox" checked={Boolean(draft.main)} onChange={(e) => setField('main', e.target.checked)} />
@@ -349,8 +339,7 @@ const CardEditModal = ({
             </>
           )}
 
-          <div className="field" style={{ margin: 0 }}>
-            <label className="field-label">Trang liên quan (nút trên trang chi tiết)</label>
+          <Field label="Trang liên quan (nút trên trang chi tiết)" style={{ margin: 0 }}>
             <div className="form-grid">
               <select
                 className="select"
@@ -381,10 +370,9 @@ const CardEditModal = ({
             {mode === 'schedule' && (
               <span className="cell-muted" style={{ fontSize: 12 }}>Không bắt buộc. Thẻ trên web luôn mở trang riêng của hoạt động.</span>
             )}
-          </div>
+          </Field>
 
-          <div className="field" style={{ margin: 0 }}>
-            <label className="field-label">Hoặc tự động lấy ảnh trong mục Ảnh theo tag</label>
+          <Field label="Hoặc tự động lấy ảnh trong mục Ảnh theo tag" style={{ margin: 0 }}>
             <input
               className="input"
               value={String(draft.tag ?? '')}
@@ -405,9 +393,9 @@ const CardEditModal = ({
                 ))}
               </div>
             )}
-          </div>
+          </Field>
 
-          {error && <div className="form-error">{error}</div>}
+          <FormError message={error} />
         </div>
       </div>
 

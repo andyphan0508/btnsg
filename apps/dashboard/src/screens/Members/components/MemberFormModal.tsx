@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { Member } from '@btnsg/shared';
 import Modal from '../../../components/Modal';
+import Field from '../../../components/Field';
+import FormError from '../../../components/FormError';
 
 export type MemberFormValues = {
   name: string;
@@ -99,14 +101,12 @@ const MemberFormModal = ({ isOpen, editingMember, isSaving, saveError, onClose, 
         </>
       }
     >
-      {saveError && <div className="form-error">{saveError}</div>}
+      <FormError message={saveError} />
       <div className="form-grid">
-        <div className="field span-2">
-          <label className="field-label">Họ và tên *</label>
+        <Field label="Họ và tên *" wide>
           <input className="input" value={formValues.name} onChange={(e) => setField('name', e.target.value)} />
-        </div>
-        <div className="field">
-          <label className="field-label">Vai trò</label>
+        </Field>
+        <Field label="Vai trò">
           <select
             className="select"
             value={formValues.role}
@@ -115,31 +115,27 @@ const MemberFormModal = ({ isOpen, editingMember, isSaving, saveError, onClose, 
             <option value="member">Ban viên</option>
             <option value="leader">Ban Điều Hành</option>
           </select>
-        </div>
-        <div className="field">
-          <label className="field-label">Chức vụ (nếu là BĐH)</label>
+        </Field>
+        <Field label="Chức vụ (nếu là BĐH)">
           <input
             className="input"
             placeholder="VD: Thư ký"
             value={formValues.boardRole}
             onChange={(e) => setField('boardRole', e.target.value)}
           />
-        </div>
-        <div className="field span-2">
-          <label className="field-label">Công tác đảm nhiệm (phân cách bằng dấu phẩy)</label>
+        </Field>
+        <Field label="Công tác đảm nhiệm (phân cách bằng dấu phẩy)" wide>
           <input
             className="input"
             placeholder="VD: Uỷ viên Truyền giảng, Hậu cần"
             value={formValues.duties}
             onChange={(e) => setField('duties', e.target.value)}
           />
-        </div>
-        <div className="field">
-          <label className="field-label">Nhóm nhỏ</label>
+        </Field>
+        <Field label="Nhóm nhỏ">
           <input className="input" value={formValues.group} onChange={(e) => setField('group', e.target.value)} />
-        </div>
-        <div className="field">
-          <label className="field-label">Giới tính</label>
+        </Field>
+        <Field label="Giới tính">
           <select
             className="select"
             value={formValues.gender}
@@ -149,13 +145,11 @@ const MemberFormModal = ({ isOpen, editingMember, isSaving, saveError, onClose, 
             <option value="nam">Nam</option>
             <option value="nu">Nữ</option>
           </select>
-        </div>
-        <div className="field">
-          <label className="field-label">Ngày sinh</label>
+        </Field>
+        <Field label="Ngày sinh">
           <input type="date" className="input" value={formValues.birthday} onChange={(e) => setField('birthday', e.target.value)} />
-        </div>
-        <div className="field">
-          <label className="field-label">Giai đoạn (tự tính nếu bỏ trống)</label>
+        </Field>
+        <Field label="Giai đoạn (tự tính nếu bỏ trống)">
           <select
             className="select"
             value={formValues.stage}
@@ -166,47 +160,39 @@ const MemberFormModal = ({ isOpen, editingMember, isSaving, saveError, onClose, 
             <option value="thanh_nien">Thanh niên</option>
             <option value="thanh_trang">Thanh tráng</option>
           </select>
-        </div>
-        <div className="field">
-          <label className="field-label">Số điện thoại</label>
+        </Field>
+        <Field label="Số điện thoại">
           <input className="input" value={formValues.phone} onChange={(e) => setField('phone', e.target.value)} />
-        </div>
-        <div className="field">
-          <label className="field-label">Email</label>
+        </Field>
+        <Field label="Email">
           <input type="email" className="input" value={formValues.email} onChange={(e) => setField('email', e.target.value)} />
-        </div>
-        <div className="field">
-          <label className="field-label">Số điện thoại phụ</label>
+        </Field>
+        <Field label="Số điện thoại phụ">
           <input className="input" value={formValues.phone2} onChange={(e) => setField('phone2', e.target.value)} />
-        </div>
-        <div className="field span-2">
-          <label className="field-label">Địa chỉ</label>
+        </Field>
+        <Field label="Địa chỉ" wide>
           <input
             className="input"
             placeholder="Số nhà, đường, phường, quận"
             value={formValues.address}
             onChange={(e) => setField('address', e.target.value)}
           />
-        </div>
-        <div className="field">
-          <label className="field-label">Ngành nghề / ngành học</label>
+        </Field>
+        <Field label="Ngành nghề / ngành học">
           <input
             className="input"
             placeholder="VD: Kỹ sư phần mềm, Sinh viên Y khoa"
             value={formValues.occupation}
             onChange={(e) => setField('occupation', e.target.value)}
           />
-        </div>
-        <div className="field">
-          <label className="field-label">Nơi làm việc / trường</label>
+        </Field>
+        <Field label="Nơi làm việc / trường">
           <input className="input" value={formValues.workplace} onChange={(e) => setField('workplace', e.target.value)} />
-        </div>
-        <div className="field">
-          <label className="field-label">Ngày tham gia</label>
+        </Field>
+        <Field label="Ngày tham gia">
           <input type="date" className="input" value={formValues.joinedAt} onChange={(e) => setField('joinedAt', e.target.value)} />
-        </div>
-        <div className="field">
-          <label className="field-label">Trạng thái</label>
+        </Field>
+        <Field label="Trạng thái">
           <select
             className="select"
             value={formValues.status}
@@ -215,11 +201,10 @@ const MemberFormModal = ({ isOpen, editingMember, isSaving, saveError, onClose, 
             <option value="active">Đang sinh hoạt</option>
             <option value="inactive">Tạm vắng</option>
           </select>
-        </div>
-        <div className="field span-2">
-          <label className="field-label">Ghi chú</label>
+        </Field>
+        <Field label="Ghi chú" wide>
           <textarea className="textarea" value={formValues.notes} onChange={(e) => setField('notes', e.target.value)} />
-        </div>
+        </Field>
       </div>
     </Modal>
   );

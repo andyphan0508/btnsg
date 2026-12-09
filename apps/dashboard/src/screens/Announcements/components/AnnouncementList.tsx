@@ -2,6 +2,7 @@ import type { Announcement } from '@btnsg/shared';
 import EmptyState from '../../../components/EmptyState';
 import { formatDate } from '../../../utils/format';
 import { FiBell, FiBookmark } from 'react-icons/fi';
+import Card from '../../../components/Card';
 
 type AnnouncementListProps = {
   announcements: Announcement[];
@@ -15,9 +16,9 @@ const AnnouncementList = ({ announcements, onEdit, onDelete, onTogglePin }: Anno
 
   if (announcements.length === 0) {
     return (
-      <div className="card">
+      <Card>
         <EmptyState icon={<FiBell />} title="Chưa có thông báo" hint="Tạo thông báo để nhắc lịch nhóm, sự kiện…" />
-      </div>
+      </Card>
     );
   }
 

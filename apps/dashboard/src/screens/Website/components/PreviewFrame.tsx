@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { SiteContent } from '@btnsg/shared';
 import { LANDING_URL } from '../../../api/siteContentApi';
+import Card from '../../../components/Card';
 
 type PreviewFrameProps = {
   /** Trang landing đang xem trước, vd "/gioi-thieu". */
@@ -54,16 +55,16 @@ const PreviewFrame = ({ path, lang, content }: PreviewFrameProps) => {
 
   if (!LANDING_URL) {
     return (
-      <div className="card website-preview">
+      <Card className="website-preview">
         <p className="website-hint">
           Chưa cấu hình <code>VITE_LANDING_URL</code> (địa chỉ trang landing) nên chưa xem trước được.
         </p>
-      </div>
+      </Card>
     );
   }
 
   return (
-    <div className="card website-preview">
+    <Card className="website-preview">
       <div className="website-preview-head">
         <span>
           Xem trước <code>{path}</code> {isReady && <span className="badge badge-green">Trực tiếp</span>}
@@ -84,7 +85,7 @@ const PreviewFrame = ({ path, lang, content }: PreviewFrameProps) => {
           <code>{window.location.origin}</code> và landing đã được deploy bản mới.
         </p>
       )}
-    </div>
+    </Card>
   );
 };
 

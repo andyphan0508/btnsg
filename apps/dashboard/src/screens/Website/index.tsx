@@ -15,6 +15,7 @@ import ViewOnWeb from '../../components/ViewOnWeb';
 import { ADVANCED_WEBSITE_PATH, findNavItem } from '../../layout/nav';
 import SectionEditor, { type EditLang } from './components/SectionEditor';
 import { sameValue } from '../../utils/format';
+import PageHeader from '../../components/PageHeader';
 
 /** Mục đã có màn hình riêng để sửa — ở tab tiếng Việt chỉ hiện thẻ dẫn sang đó. */
 const DEDICATED_SCREENS: Record<string, { name: string; to: string }> = {
@@ -183,24 +184,22 @@ const WebsiteScreen = () => {
   // 6. Render
   return (
     <div>
-      <div className="page-head">
-        <div>
-          <h2>{focusItem ? focusItem.label : 'Toàn bộ nội dung web'}</h2>
-          <p className="page-sub">
-            {focusItem
+      <PageHeader
+        title={focusItem ? focusItem.label : 'Toàn bộ nội dung web'}
+        subtitle={focusItem
               ? 'Sửa chữ và ảnh của trang. Khung bên phải là bản xem trước; bấm Lưu ở cuối màn hình để đăng.'
               : 'Mọi phần chữ và ảnh của website, kể cả menu và thứ tự các khối. Các trang hay sửa đã có sẵn trong menu "Sửa trang web".'}
-          </p>
-        </div>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          {focusItem && (
-            <Link to={ADVANCED_WEBSITE_PATH} className="btn btn-ghost" onClick={(event) => guardLeave(event, ADVANCED_WEBSITE_PATH)}>
-              Phần khác của web (nâng cao)
-            </Link>
-          )}
-          <ViewOnWeb path={activePage.path} />
-        </div>
-      </div>
+        actions={
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            {focusItem && (
+              <Link to={ADVANCED_WEBSITE_PATH} className="btn btn-ghost" onClick={(event) => guardLeave(event, ADVANCED_WEBSITE_PATH)}>
+                Phần khác của web (nâng cao)
+              </Link>
+            )}
+            <ViewOnWeb path={activePage.path} />
+          </div>
+        }
+      />
 
       <datalist id={TAG_DATALIST_ID}>
         {momentTags.map((tag) => (

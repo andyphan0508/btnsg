@@ -5,6 +5,7 @@ import LoadingState from '../../components/LoadingState';
 import { useDialog } from '../../components/DialogProvider';
 import PlanFormModal, { type PlanFormValues } from './components/PlanFormModal';
 import PlanList from './components/PlanList';
+import PageHeader from '../../components/PageHeader';
 
 const parsePlanItems = (itemsText: string, existingPlan: Plan | null) => {
   const existingByText = new Map((existingPlan?.items ?? []).map((item) => [item.text, item]));
@@ -143,16 +144,16 @@ const PlansScreen = () => {
   // 6. Render
   return (
     <div>
-      <div className="page-head">
-        <div>
-          <span className="page-eyebrow">Định hướng</span>
-          <h2>Lên kế hoạch</h2>
-          <p className="page-sub">Theo dõi tiến độ các chương trình và mục tiêu của Ban.</p>
-        </div>
-        <button type="button" className="btn btn-primary" onClick={handleOpenCreate}>
-          + Kế hoạch mới
-        </button>
-      </div>
+      <PageHeader
+        eyebrow="Định hướng"
+        title="Lên kế hoạch"
+        subtitle="Theo dõi tiến độ các chương trình và mục tiêu của Ban."
+        actions={
+          <button type="button" className="btn btn-primary" onClick={handleOpenCreate}>
+            + Kế hoạch mới
+          </button>
+        }
+      />
 
       {planListError && <div className="form-error" style={{ marginBottom: 14 }}>{planListError}</div>}
       {isLoadingPlans && planList.length === 0 ? (

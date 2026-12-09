@@ -5,6 +5,7 @@ import LoadingState from '../../components/LoadingState';
 import { useDialog } from '../../components/DialogProvider';
 import ScheduleFormModal, { type ScheduleFormValues } from './components/ScheduleFormModal';
 import ScheduleTable from './components/ScheduleTable';
+import PageHeader from '../../components/PageHeader';
 
 const buildSchedulePayload = (values: ScheduleFormValues): Partial<ScheduleEvent> => {
   return {
@@ -126,16 +127,16 @@ const ScheduleScreen = () => {
   // 6. Render
   return (
     <div>
-      <div className="page-head">
-        <div>
-          <span className="page-eyebrow">Sinh hoạt</span>
-          <h2>Lịch sinh hoạt &amp; lịch trình</h2>
-          <p className="page-sub">Quản lý các buổi định kỳ hằng tuần và sự kiện đặc biệt.</p>
-        </div>
-        <button type="button" className="btn btn-primary" onClick={handleOpenCreate}>
-          + Thêm lịch
-        </button>
-      </div>
+      <PageHeader
+        eyebrow="Sinh hoạt"
+        title={"Lịch sinh hoạt & lịch trình"}
+        subtitle="Quản lý các buổi định kỳ hằng tuần và sự kiện đặc biệt."
+        actions={
+          <button type="button" className="btn btn-primary" onClick={handleOpenCreate}>
+            + Thêm lịch
+          </button>
+        }
+      />
 
       {eventListError && <div className="form-error" style={{ marginBottom: 14 }}>{eventListError}</div>}
       {isLoadingEvents && eventList.length === 0 ? (

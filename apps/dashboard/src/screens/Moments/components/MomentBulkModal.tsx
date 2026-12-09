@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import type { Program } from '@btnsg/shared';
 import { parseTags } from '../../../api/momentsApi';
 import Modal from '../../../components/Modal';
+import Field from '../../../components/Field';
+import FormError from '../../../components/FormError';
 
 export type MomentBulkPatch = {
   album?: string;
@@ -132,8 +134,7 @@ const MomentBulkModal = ({ isOpen, count, programs, albums, allTags, onClose, on
           {applyProgram && (
             <div className="form-grid">
               {programs.length > 0 && (
-                <div className="field span-2" style={{ margin: 0 }}>
-                  <label className="field-label">Chọn chương trình buổi nhóm</label>
+                <Field label="Chọn chương trình buổi nhóm" wide style={{ margin: 0 }}>
                   <select className="select" value={programId} onChange={(e) => onSelectProgram(e.target.value)}>
                     <option value="">— Không gắn chương trình —</option>
                     {programs.map((p) => (
@@ -142,10 +143,9 @@ const MomentBulkModal = ({ isOpen, count, programs, albums, allTags, onClose, on
                       </option>
                     ))}
                   </select>
-                </div>
+                </Field>
               )}
-              <div className="field span-2" style={{ margin: 0 }}>
-                <label className="field-label">Tên Album / Chương trình</label>
+              <Field label="Tên Album / Chương trình" wide style={{ margin: 0 }}>
                 <input
                   className="input"
                   list="bulk-albums"
@@ -158,7 +158,7 @@ const MomentBulkModal = ({ isOpen, count, programs, albums, allTags, onClose, on
                     <option key={name} value={name} />
                   ))}
                 </datalist>
-              </div>
+              </Field>
             </div>
           )}
         </div>
@@ -220,7 +220,7 @@ const MomentBulkModal = ({ isOpen, count, programs, albums, allTags, onClose, on
           )}
         </div>
 
-        {error && <div className="form-error">{error}</div>}
+        <FormError message={error} />
       </div>
     </Modal>
   );

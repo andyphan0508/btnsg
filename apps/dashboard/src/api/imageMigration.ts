@@ -3,7 +3,7 @@
 // Chạy lại bao nhiêu lần cũng được: file đã có trên R2 thì Worker bỏ qua, link đã đổi thì giữ nguyên.
 // Bản trên Supabase KHÔNG bị xoá — kiểm tra web ổn rồi mới tự xoá bucket "moments" cũ.
 
-import { client, supabase } from '../lib/supabase';
+import { client } from '../lib/supabase';
 import { IMAGES_URL, supabaseImageUrl, uploadImage, usesR2 } from '../lib/images';
 
 type StoredImage = { name: string; url: string; path: string };

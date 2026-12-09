@@ -3,9 +3,8 @@
 // Landing đọc qua /api/library?t=posts.
 
 import { slugify } from '@btnsg/shared';
-import { client, isSupabaseConfigured, supabase } from '../lib/supabase';
+import { client, isSupabaseConfigured } from '../lib/supabase';
 import { deleteImages, imageUrl, uploadImage } from '../lib/images';
-import { LANDING_URL } from './siteContentApi';
 import { currentUserId, myOpenChanges, overlayRows, reviewMode, submitChange } from './changeRequests';
 import { compressImage, type CompressedImage } from '../utils/imageCompress';
 
@@ -138,12 +137,6 @@ const linkImages = (content: string, images: StoredImage[]): string => {
   }
   return out;
 };
-
-type LegacyPost = { id: string; title: string; date?: string; description?: string; cover?: string; content?: string; images?: { id: string; name: string }[] };
-
-// Google Doc xuất nhầm ra PDF → nội dung là byte PDF, bỏ đi.
-const cleanLegacyText = (text?: string): string => (!text || text.startsWith('%PDF') ? '' : text.replace(/\r\n?/g, '\n'));
-const legacyKey = (title: string, date: string | null | undefined): string => `${title.trim()}|${date ?? ''}`;
 
 export const newsApi = {
   isConfigured: (): boolean => isSupabaseConfigured,

@@ -1,5 +1,5 @@
 // Hộp thư liên hệ 2 chiều (migration 0013). Khách nhắn từ web, Ban trả lời ở dashboard.
-import { client, supabase } from '../lib/supabase';
+import { client } from '../lib/supabase';
 
 export type ThreadStatus = 'moi' | 'dang-xu-ly' | 'xong';
 

@@ -1,7 +1,7 @@
 // Đố Kinh Thánh: bộ đề + kết quả ở Supabase (migration 0015), phòng chơi trực tiếp ở Worker
 // (Durable Object QuizRoom — workers/images/src/quiz.js).
 
-import { client, supabase } from '../lib/supabase';
+import { client } from '../lib/supabase';
 import { IMAGES_URL } from '../lib/images';
 import type { QuestionType, QuizRound, QuizTheme } from '../lib/quizModel';
 

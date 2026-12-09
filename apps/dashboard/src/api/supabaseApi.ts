@@ -15,7 +15,7 @@ import type {
   TaskItem,
 } from '@btnsg/shared';
 import { FINANCE_ENABLED } from '../lib/features';
-import { client, supabase } from '../lib/supabase';
+import { client } from '../lib/supabase';
 import { myOpenChanges, overlayRows, reviewMode, submitChange, type ChangeTable } from './changeRequests';
 
 /* ============================================================

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type MouseEvent } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { mergeSiteContent, SITE_PAGES, SITE_SECTIONS, type SiteContent, type SiteRecord } from '@btnsg/shared';
 import { siteContentApi } from '../../api/siteContentApi';
@@ -9,7 +9,6 @@ import { useAuth } from '../../auth/AuthContext';
 import LoadingState from '../../components/LoadingState';
 import { useDialog } from '../../components/DialogProvider';
 import SaveBar from '../../components/SaveBar';
-import Modal from '../../components/Modal';
 import PreviewFrame from './components/PreviewFrame';
 import ViewOnWeb from '../../components/ViewOnWeb';
 import { ADVANCED_WEBSITE_PATH, findNavItem } from '../../layout/nav';
@@ -18,6 +17,7 @@ import { sameValue } from '../../utils/format';
 import PageHeader from '../../components/PageHeader';
 import MomentsPickerModal from '../../components/MomentsPickerModal';
 import FormError from '../../components/FormError';
+import { DedicatedLinkCard, WebsiteLangSwitch, WebsitePageTabs } from './components/WebsiteNav';
 
 /** Mục đã có màn hình riêng để sửa — ở tab tiếng Việt chỉ hiện thẻ dẫn sang đó. */
 const DEDICATED_SCREENS: Record<string, { name: string; to: string }> = {
@@ -146,7 +146,7 @@ const WebsiteScreen = () => {
   };
 
   /** Link sang màn hình riêng: có thay đổi chưa lưu thì hỏi trước, tránh mất bản nháp. */
-  const guardLeave = async (event: React.MouseEvent, to: string) => {
+  const guardLeave = async (event: MouseEvent, to: string) => {
     if (dirtyKeys.size === 0) return;
     event.preventDefault();
     const ok = await confirm({
@@ -201,78 +201,25 @@ const WebsiteScreen = () => {
         !loadError && <LoadingState />
       ) : (
         <>
-          {focusItem ? null : isNarrow ? (
-            <select
-              className="select website-page-select"
-              aria-label="Chọn trang website"
-              value={activePage.id}
-              onChange={(e) => openPage(e.target.value)}
-            >
-              {SITE_PAGES.map((page) => (
-                <option key={page.id} value={page.id}>
-                  {page.label}
-                  {page.sections.some((s) => dirtyKeys.has(s.key)) && ' •'}
-                </option>
-              ))}
-            </select>
-          ) : (
-            <div className="website-tabs segmented">
-              {SITE_PAGES.map((page) => (
-                <button
-                  type="button"
-                  key={page.id}
-                  className={page.id === activePage.id ? 'active' : undefined}
-                  onClick={() => openPage(page.id)}
-                >
-                  {page.label}
-                  {page.sections.some((s) => dirtyKeys.has(s.key)) && ' •'}
-                </button>
-              ))}
-            </div>
-          )}
-
-          <div className="website-lang" role="group" aria-label="Ngôn ngữ đang sửa">
-            <span className="cell-muted">Đang sửa bản:</span>
-            <div className="segmented">
-              <button type="button" className={editLang === 'vi' ? 'active' : undefined} onClick={() => setEditLang('vi')}>
-                Tiếng Việt
-              </button>
-              <button type="button" className={editLang === 'en' ? 'active' : undefined} onClick={() => setEditLang('en')}>
-                English
-              </button>
-            </div>
-            {editLang === 'en' && (
-              <span className="cell-muted">Chỉ hiện ô chữ — ảnh, link và tuỳ chọn dùng chung cho cả hai ngôn ngữ.</span>
-            )}
-          </div>
+          {!focusItem && <WebsitePageTabs activeId={activePage.id} dirtyKeys={dirtyKeys} narrow={isNarrow} onOpen={openPage} />}
+          <WebsiteLangSwitch lang={editLang} onChange={setEditLang} />
 
           <div className="website-workspace">
             <div className="website-editors">
               {activePage.sections.map((section) => {
                 const dedicated = editLang === 'vi' ? DEDICATED_SCREENS[section.key] : undefined;
-                if (dedicated) {
-                  return (
-                    <div key={section.key} className="card website-linkcard">
-                      <div>
-                        <strong>{section.label}</strong>
-                        <p className="website-hint">Mục này sửa ở màn hình «{dedicated.name}»</p>
-                      </div>
-                      <Link to={dedicated.to} className="btn btn-outline" onClick={(event) => guardLeave(event, dedicated.to)}>
-                        Mở màn hình sửa →
-                      </Link>
-                    </div>
-                  );
-                }
-                return (
-                <SectionEditor
-                  key={section.key}
-                  section={section}
-                  lang={editLang}
-                  value={draftContent[section.key]}
-                  isDirty={dirtyKeys.has(section.key)}
-                  onChange={(value) => handleSectionChange(section.key, value)}
-                  onOpenMomentsPicker={openMomentsPicker}
-                />
+                return dedicated ? (
+                  <DedicatedLinkCard key={section.key} label={section.label} screen={dedicated.name} to={dedicated.to} onClick={guardLeave} />
+                ) : (
+                  <SectionEditor
+                    key={section.key}
+                    section={section}
+                    lang={editLang}
+                    value={draftContent[section.key]}
+                    isDirty={dirtyKeys.has(section.key)}
+                    onChange={(value) => handleSectionChange(section.key, value)}
+                    onOpenMomentsPicker={openMomentsPicker}
+                  />
                 );
               })}
             </div>

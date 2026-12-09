@@ -7,7 +7,7 @@ import { DEFAULT_ACCENT, MUSIC_SLOTS, quizApi, resultsOf, type QuizSet, type Qui
 import { imageUrl, storedPath, uploadAudio, uploadSiteImage } from '../../lib/images';
 import { useDialog } from '../../components/DialogProvider';
 import LoadingState from '../../components/LoadingState';
-import Stage, { type StageView } from './Stage';
+import Stage, { type StageView } from './components/Stage';
 import './quiz.css';
 import Card from '../../components/Card';
 import Field from '../../components/Field';

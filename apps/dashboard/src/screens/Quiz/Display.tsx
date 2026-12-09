@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { FiMaximize, FiVolume2 } from 'react-icons/fi';
-import Stage, { stageView } from './Stage';
+import Stage, { stageView } from './components/Stage';
 import { readHost, useRoom } from './useRoom';
 import { trackFor, useMusicPrefs, useStageMusic } from './music';
 import './quiz.css';

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { FiAward, FiPlus, FiSliders, FiTrash2 } from 'react-icons/fi';
 import { compactQuestion, emptyQuestion, expandQuestion, isValidQuestion, quizApi, type QuizGame, type QuizSet } from '../../api/quizApi';
-import SetEditor, { type Draft } from './Editor';
+import SetEditor, { type Draft } from './components/SetEditor';
 import { useDialog } from '../../components/DialogProvider';
 import EmptyState from '../../components/EmptyState';
 import LoadingState from '../../components/LoadingState';

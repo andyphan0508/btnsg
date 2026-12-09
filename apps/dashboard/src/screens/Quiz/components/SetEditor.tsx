@@ -3,13 +3,13 @@
 import { useMemo, useRef, useState } from 'react';
 import { FiArrowDown, FiArrowUp, FiCheck, FiClipboard, FiImage, FiPlay, FiPlus, FiTrash2, FiX } from 'react-icons/fi';
 import { formatBibleRef, parseBibleRef, parseBlanks } from '@btnsg/shared';
-import { emptyQuestion, isValidQuestion, type QuestionType, type QuizQuestion, type QuizRound } from '../../api/quizApi';
-import { imageUrl, uploadImage } from '../../lib/images';
-import { compressImage } from '../../utils/imageCompress';
-import { useDialog } from '../../components/DialogProvider';
-import Modal from '../../components/Modal';
-import { IMPORT_GUIDE, parseImport } from './importText';
-import Card from '../../components/Card';
+import { emptyQuestion, isValidQuestion, type QuestionType, type QuizQuestion, type QuizRound } from '../../../api/quizApi';
+import { imageUrl, uploadImage } from '../../../lib/images';
+import { compressImage } from '../../../utils/imageCompress';
+import { useDialog } from '../../../components/DialogProvider';
+import Modal from '../../../components/Modal';
+import { IMPORT_GUIDE, parseImport } from '../importText';
+import Card from '../../../components/Card';
 
 export type Draft = { id?: string; title: string; description: string; rounds: QuizRound[] };
 

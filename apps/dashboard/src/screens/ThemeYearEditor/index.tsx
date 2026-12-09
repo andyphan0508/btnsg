@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
-import { FiBookOpen, FiExternalLink, FiFileText, FiMusic, FiUploadCloud, FiX } from 'react-icons/fi';
-import { mergeSiteContent, toSiteImageUrl, type SiteRecord } from '@btnsg/shared';
+import { useEffect, useMemo, useState, type ChangeEvent } from 'react';
+import { mergeSiteContent, type SiteRecord } from '@btnsg/shared';
 import { LANDING_URL, siteContentApi } from '../../api/siteContentApi';
 import { useAuth } from '../../auth/AuthContext';
 import { uploadSiteImage } from '../../lib/images';
@@ -8,17 +7,16 @@ import { isSupabaseConfigured } from '../../lib/supabase';
 import { useDialog } from '../../components/DialogProvider';
 import LoadingState from '../../components/LoadingState';
 import SaveBar from '../../components/SaveBar';
-import { sameValue } from '../../utils/format';
-import Card from '../../components/Card';
-import Field from '../../components/Field';
 import PageHeader from '../../components/PageHeader';
 import FormError from '../../components/FormError';
-
+import ViewOnWeb from '../../components/ViewOnWeb';
+import { sameValue } from '../../utils/format';
+import { ThemeSongCard, ThemeVerseCard } from './components/ThemeCards';
+import ThemePreview from './components/ThemePreview';
 
 const ThemeYearEditorScreen = () => {
   const { profile } = useAuth();
   const { confirm, notify } = useDialog();
-  const sheetFileInputRef = useRef<HTMLInputElement>(null);
 
   const [savedTheme, setSavedTheme] = useState<SiteRecord | null>(null);
   const [draft, setDraft] = useState<SiteRecord | null>(null);
@@ -104,36 +102,12 @@ const ThemeYearEditorScreen = () => {
     if (ok && savedTheme) setDraft({ ...savedTheme });
   };
 
-  const sheetPreviewUrl = draft ? toSiteImageUrl(draft.songSheetUrl, 1200) : '';
-  const sheetRaw = String(draft?.songSheetUrl ?? '').trim();
-
   return (
     <div>
       <PageHeader
         title="Chủ đề năm"
         subtitle="Tên chủ đề, câu Kinh Thánh, lời và bản nhạc bài hát khẩu hiệu — hiện ở trang Chủ đề năm trên web."
-        actions={
-          <div className="cell-actions">
-            {LANDING_URL && (
-              <a
-                href={`${LANDING_URL}/chu-de`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-outline"
-              >
-                <FiExternalLink /> Xem trên web
-              </a>
-            )}
-          </div>
-        }
-      />
-
-      <input
-        ref={sheetFileInputRef}
-        type="file"
-        accept="image/*,.heic,.heif"
-        hidden
-        onChange={handleUploadSheet}
+        actions={<div className="cell-actions">{LANDING_URL && <ViewOnWeb path="/chu-de" />}</div>}
       />
 
       <FormError message={loadError} style={{ marginBottom: 14 }} />
@@ -143,170 +117,16 @@ const ThemeYearEditorScreen = () => {
       ) : (
         <div className="theme-editor-grid">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <Card title={<>
-                <FiBookOpen style={{ verticalAlign: '-2px', marginRight: 6 }} />
-                Chủ đề &amp; Câu Kinh Thánh năm
-              </>}>
-
-              <div className="form-grid">
-                <Field label="Nhãn năm (VD: Chủ đề năm 2026)" style={{ margin: 0 }}>
-                  <input
-                    className="input"
-                    value={String(draft.eyebrow ?? '')}
-                    onChange={(e) => setField('eyebrow', e.target.value)}
-                  />
-                </Field>
-                <Field label="Tên Chủ đề" style={{ margin: 0 }}>
-                  <input
-                    className="input"
-                    value={String(draft.title ?? '')}
-                    onChange={(e) => setField('title', e.target.value)}
-                  />
-                </Field>
-              </div>
-
-              <Field label="Câu Kinh Thánh gốc (đầy đủ)" style={{ marginTop: 12 }}>
-                <textarea
-                  className="textarea"
-                  rows={3}
-                  value={String(draft.verse ?? '')}
-                  onChange={(e) => setField('verse', e.target.value)}
-                />
-              </Field>
-
-              <div className="form-grid">
-                <Field label="Địa chỉ Kinh Thánh (VD: II Ti-mô-thê 3:14-15)" style={{ margin: 0 }}>
-                  <input
-                    className="input"
-                    value={String(draft.ref ?? '')}
-                    onChange={(e) => setField('ref', e.target.value)}
-                  />
-                </Field>
-                <Field label="Câu gốc rút gọn (khối Trang chủ)" style={{ margin: 0 }}>
-                  <input
-                    className="input"
-                    value={String(draft.excerpt ?? '')}
-                    onChange={(e) => setField('excerpt', e.target.value)}
-                  />
-                </Field>
-              </div>
-
-              <Field label="Đoạn giới thiệu / ghi chú cuối trang" style={{ marginTop: 12, marginBottom: 0 }}>
-                <textarea
-                  className="textarea"
-                  rows={2}
-                  value={String(draft.note ?? '')}
-                  onChange={(e) => setField('note', e.target.value)}
-                />
-              </Field>
-            </Card>
-
-            <Card title={<>
-                <FiMusic style={{ verticalAlign: '-2px', marginRight: 6 }} />
-                Bài hát khẩu hiệu &amp; Sheet nhạc (Popup trên web)
-              </>}>
-
-              <div className="form-grid">
-                <Field label="Tên bài hát khẩu hiệu" style={{ margin: 0 }}>
-                  <input
-                    className="input"
-                    value={String(draft.song ?? '')}
-                    placeholder="VD: TC 271 — Ngài Dìu Dắt Tôi"
-                    onChange={(e) => setField('song', e.target.value)}
-                  />
-                </Field>
-                <Field label="Nguồn / Tác giả" style={{ margin: 0 }}>
-                  <input
-                    className="input"
-                    value={String(draft.songAuthor ?? '')}
-                    placeholder="VD: Thánh Ca 271"
-                    onChange={(e) => setField('songAuthor', e.target.value)}
-                  />
-                </Field>
-              </div>
-
-              <Field label="Lời bài hát (hiện khi nhấn vào bài hát)" style={{ marginTop: 12 }}>
-                <textarea
-                  className="textarea"
-                  rows={7}
-                  value={String(draft.songLyrics ?? '')}
-                  placeholder={'1. Lời phiên khúc 1...\n\nĐK: Lời điệp khúc...'}
-                  onChange={(e) => setField('songLyrics', e.target.value)}
-                />
-              </Field>
-
-              <Field label="Bản Sheet nhạc (Tải ảnh lên hoặc dán link ảnh / PDF / Google Drive)" style={{ marginTop: 12 }}>
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
-                  {isSupabaseConfigured && (
-                    <button
-                      type="button"
-                      className="btn btn-outline btn-sm"
-                      disabled={isUploadingSheet}
-                      onClick={() => sheetFileInputRef.current?.click()}
-                    >
-                      <FiUploadCloud /> {isUploadingSheet ? 'Đang tải sheet…' : 'Tải ảnh Sheet nhạc lên'}
-                    </button>
-                  )}
-                  {sheetRaw && (
-                    <button type="button" className="btn btn-ghost btn-sm" onClick={() => setField('songSheetUrl', '')}>
-                      <FiX /> Gỡ sheet
-                    </button>
-                  )}
-                </div>
-                <input
-                  className="input"
-                  value={sheetRaw}
-                  placeholder="https://... (link ảnh PNG/JPG, PDF hoặc Google Drive file)"
-                  onChange={(e) => setField('songSheetUrl', e.target.value)}
-                />
-              </Field>
-
-              <Field label="Link nghe thử / YouTube (tùy chọn)" style={{ marginTop: 12, marginBottom: 0 }}>
-                <input
-                  className="input"
-                  value={String(draft.songAudioUrl ?? '')}
-                  placeholder="https://www.youtube.com/watch?v=... hoặc link MP3"
-                  onChange={(e) => setField('songAudioUrl', e.target.value)}
-                />
-              </Field>
-            </Card>
+            <ThemeVerseCard draft={draft} onField={setField} />
+            <ThemeSongCard
+              draft={draft}
+              onField={setField}
+              canUpload={isSupabaseConfigured}
+              uploading={isUploadingSheet}
+              onUploadSheet={handleUploadSheet}
+            />
           </div>
-
-          <aside className="card theme-preview-card">
-            <div className="card-title">Xem trước trên Trang Chủ đề năm</div>
-            <div className="theme-preview-box">
-              <span className="badge badge-brand">{String(draft.eyebrow || 'Chủ đề năm')}</span>
-              <h3 className="theme-preview-title">{String(draft.title || '(Chưa nhập chủ đề)')}</h3>
-              <blockquote className="theme-preview-verse">
-                “{String(draft.verse || '')}”
-                <footer>— {String(draft.ref || '')}</footer>
-              </blockquote>
-              <div className="theme-preview-song-pill">
-                <FiMusic size={14} />
-                <span>
-                  Bài hát: <strong>{String(draft.song || 'Chưa đặt')}</strong>
-                </span>
-              </div>
-            </div>
-
-            <div className="card-title" style={{ marginTop: 18 }}>
-              <FiFileText style={{ verticalAlign: '-2px', marginRight: 6 }} />
-              Xem trước Sheet bài hát
-            </div>
-            {sheetPreviewUrl && !/\.pdf(\?|$|#)/i.test(sheetRaw) ? (
-              <img src={sheetPreviewUrl} alt="Sheet nhạc" className="sheet-preview-box" />
-            ) : sheetRaw ? (
-              <div className="empty" style={{ padding: 18 }}>
-                <strong>Đã gắn link Sheet</strong>
-                <span style={{ wordBreak: 'break-all' }}>{sheetRaw}</span>
-              </div>
-            ) : (
-              <div className="empty" style={{ padding: 18 }}>
-                <strong>Chưa có sheet nhạc</strong>
-                <span>Tải ảnh bản nhạc hoặc dán link PDF / Google Drive ở bên trái.</span>
-              </div>
-            )}
-          </aside>
+          <ThemePreview draft={draft} />
         </div>
       )}
       {draft && <SaveBar dirtyCount={isDirty ? 1 : 0} isSaving={isSaving} onSave={handleSave} onDiscard={handleDiscard} saveLabel="Lưu thay đổi" />}

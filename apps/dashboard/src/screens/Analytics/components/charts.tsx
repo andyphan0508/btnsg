@@ -1,15 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import type { DailyRow } from '../../lib/analytics';
-import { num } from '../../utils/format';
+import { useEffect, useRef, useState } from 'react';
+import type { DailyRow } from '../../../lib/analytics';
+import { num } from '../../../utils/format';
 
 export const pct = (r: number) => `${(r * 100).toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%`;
-
-export const Card = ({ title, className = '', children }: { title: ReactNode; className?: string; children: ReactNode }) => (
-  <section className={`card stx-card ${className}`}>
-    <h3 className="stx-card-title">{title}</h3>
-    {children}
-  </section>
-);
 
 const niceTicks = (max: number): number[] => {
   const raw = max / 3;

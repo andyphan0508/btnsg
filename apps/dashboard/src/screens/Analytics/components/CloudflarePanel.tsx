@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { FiCloud } from 'react-icons/fi';
-import { supabase } from '../../lib/supabase';
-import { IMAGES_URL } from '../../lib/images';
-import { fillDays } from '../../lib/analytics';
-import { Bars, Card, DailyChart } from './charts';
-import { num } from '../../utils/format';
+import { supabase } from '../../../lib/supabase';
+import { IMAGES_URL } from '../../../lib/images';
+import { fillDays } from '../../../lib/analytics';
+import { Bars, DailyChart } from './charts';
+import Card from '../../../components/StatCard';
+import { num } from '../../../utils/format';
 
 type Group = { name: string; views: number; visits: number };
 type Vital = { p75: number | null; samples: number } | null;

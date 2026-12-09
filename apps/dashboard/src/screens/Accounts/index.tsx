@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { FiKey, FiUserPlus, FiUsers } from 'react-icons/fi';
-import { PROFILE_ROLE_HINTS, PROFILE_ROLE_LABELS, PROFILE_ROLES, type Profile, type ProfileRole } from '@btnsg/shared';
+import { FiUserPlus, FiUsers } from 'react-icons/fi';
+import { PROFILE_ROLE_LABELS, type Profile } from '@btnsg/shared';
 import { callLandingApi } from '../../api/pushApi';
 import { profileApi } from '../../api/resourceApi';
 import { useDialog } from '../../components/DialogProvider';
@@ -9,10 +9,11 @@ import { useAuth } from '../../auth/AuthContext';
 import LoadingState from '../../components/LoadingState';
 import Pagination from '../../components/Pagination';
 import { usePagination } from '../../utils/usePagination';
-import { formatDate } from '../../utils/format';
-import Field from '../../components/Field';
 import PageHeader from '../../components/PageHeader';
 import FormError from '../../components/FormError';
+import AccountCreateForm, { type AccountDraft } from './components/AccountCreateForm';
+import AccountTable from './components/AccountTable';
+import AccountRoleNotes, { AccountDemoNote } from './components/AccountNotes';
 
 /** view: 'create' = Tạo tài khoản (/tai-khoan) · 'list' = Danh sách tài khoản (/tai-khoan/danh-sach). Chỉ Trưởng ban. */
 const AccountsScreen = ({ view }: { view: 'create' | 'list' }) => {
@@ -23,7 +24,7 @@ const AccountsScreen = ({ view }: { view: 'create' | 'list' }) => {
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const { prompt, notify } = useDialog();
-  const [form, setForm] = useState({ fullName: '', email: '', password: '', role: 'linhvu' as ProfileRole });
+  const [form, setForm] = useState<AccountDraft>({ fullName: '', email: '', password: '', role: 'linhvu' });
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
   const pager = usePagination(profiles, 10);
@@ -128,177 +129,45 @@ const AccountsScreen = ({ view }: { view: 'create' | 'list' }) => {
         }
       />
 
-      {isDemo && (
-        <div style={styles.demoNote}>
-          Đang chạy chế độ demo (chưa cấu hình Supabase) — tài khoản bên dưới chỉ là dữ liệu mẫu.
-          Khi deploy với Supabase, tài khoản đăng ký mới sẽ hiện ở đây để duyệt.
-        </div>
-      )}
+      {isDemo && <AccountDemoNote />}
 
       {view === 'create' && (
-      <form className="card" style={{ marginBottom: 18 }} onSubmit={createAccount}>
-        <div className="card-title">
-          <FiUserPlus /> Tạo tài khoản
-        </div>
-        <div className="form-grid">
-          <Field label="Họ tên" htmlFor="acc-name">
-            <input id="acc-name" className="input" required value={form.fullName}
-              onChange={(e) => setForm({ ...form, fullName: e.target.value })} />
-          </Field>
-          <Field label="Email đăng nhập" htmlFor="acc-email">
-            <input id="acc-email" className="input" type="email" required autoComplete="off" value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })} />
-          </Field>
-          <Field label="Mật khẩu tạm" htmlFor="acc-pass">
-            <input id="acc-pass" className="input" type="text" required minLength={8} autoComplete="new-password"
-              placeholder="Ít nhất 8 ký tự" value={form.password}
-              onChange={(e) => setForm({ ...form, password: e.target.value })} />
-          </Field>
-          <Field label="Ban / vai trò" htmlFor="acc-role">
-            <select id="acc-role" className="select" value={form.role}
-              onChange={(e) => setForm({ ...form, role: e.target.value as ProfileRole })}>
-              {PROFILE_ROLES.map((role) => (
-                <option key={role} value={role}>{PROFILE_ROLE_LABELS[role]}</option>
-              ))}
-            </select>
-            <p className="website-hint" style={{ marginTop: 6 }}>{PROFILE_ROLE_HINTS[form.role]}</p>
-          </Field>
-        </div>
-        <FormError message={createError} style={{ marginTop: 10 }} />
-        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 12 }}>
-          <button type="submit" className="btn btn-primary" disabled={creating || isDemo}>
-            <FiUserPlus /> {creating ? 'Đang tạo…' : 'Tạo tài khoản'}
-          </button>
-        </div>
-      </form>
+        <AccountCreateForm
+          form={form}
+          creating={creating}
+          disabled={isDemo}
+          error={createError}
+          onChange={(patch) => setForm((prev) => ({ ...prev, ...patch }))}
+          onSubmit={createAccount}
+        />
       )}
 
       {view === 'list' && (
-      <>
-      <FormError message={error} style={{ marginBottom: 14 }} />
-
-      <div className="table-wrap">
-        <table className="data-table">
-          <thead>
-            <tr>
-              <th>Họ tên</th>
-              <th>Email</th>
-              <th>Vai trò</th>
-              <th>Trạng thái</th>
-              <th>Tạo lúc</th>
-              <th style={{ textAlign: 'right' }}>Thao tác</th>
-            </tr>
-          </thead>
-          <tbody>
-            {pager.pageItems.map((profile) => {
-              const isSelf = profile.id === currentProfile?.id;
-              const isBusy = busyId === profile.id;
-              return (
-                <tr key={profile.id}>
-                  <td data-label="Họ tên">
-                    <span className="cell-strong">{profile.fullName}</span>
-                    {isSelf && <span className="badge badge-grey" style={{ marginLeft: 6 }}>Bạn</span>}
-                  </td>
-                  <td data-label="Email" className="cell-muted">{profile.email}</td>
-                  <td data-label="Vai trò">
-                    <select
-                      className="select"
-                      value={profile.role}
-                      disabled={isSelf || isBusy || isDemo}
-                      onChange={(e) => updateProfile(profile, { role: e.target.value as ProfileRole })}
-                    >
-                      {PROFILE_ROLES.map((role) => (
-                        <option key={role} value={role}>{PROFILE_ROLE_LABELS[role]}</option>
-                      ))}
-                    </select>
-                  </td>
-                  <td data-label="Trạng thái">
-                    {profile.approved ? (
-                      <span className="badge badge-green">Đã duyệt</span>
-                    ) : (
-                      <span className="badge badge-amber">Chờ duyệt</span>
-                    )}
-                  </td>
-                  <td data-label="Tạo lúc" className="cell-muted">{formatDate(profile.createdAt)}</td>
-                  <td>
-                    <div className="cell-actions">
-                      {!isSelf && (
-                        <button
-                          type="button"
-                          className="btn btn-ghost btn-sm"
-                          title="Đặt lại mật khẩu"
-                          aria-label={`Đặt lại mật khẩu cho ${profile.fullName}`}
-                          disabled={isBusy || isDemo}
-                          onClick={() => resetPassword(profile)}
-                        >
-                          <FiKey />
-                        </button>
-                      )}
-                      {!profile.approved ? (
-                        <button
-                          type="button"
-                          className="btn btn-primary btn-sm"
-                          disabled={isBusy || isDemo}
-                          onClick={() => updateProfile(profile, { approved: true })}
-                        >
-                          {isBusy ? 'Đang lưu…' : 'Duyệt'}
-                        </button>
-                      ) : (
-                        !isSelf && (
-                          <button
-                            type="button"
-                            className="btn btn-outline btn-sm"
-                            disabled={isBusy || isDemo}
-                            onClick={() => updateProfile(profile, { approved: false })}
-                          >
-                            Thu hồi quyền
-                          </button>
-                        )
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-      <Pagination
-        page={pager.page}
-        totalPages={pager.totalPages}
-        pageSize={pager.pageSize}
-        total={pager.total}
-        unit="tài khoản"
-        onPageChange={pager.setPage}
-        onPageSizeChange={pager.setPageSize}
-      />
-      </>
+        <>
+          <FormError message={error} style={{ marginBottom: 14 }} />
+          <AccountTable
+            profiles={pager.pageItems}
+            currentId={currentProfile?.id}
+            busyId={busyId}
+            disabled={isDemo}
+            onUpdate={updateProfile}
+            onResetPassword={resetPassword}
+          />
+          <Pagination
+            page={pager.page}
+            totalPages={pager.totalPages}
+            pageSize={pager.pageSize}
+            total={pager.total}
+            unit="tài khoản"
+            onPageChange={pager.setPage}
+            onPageSizeChange={pager.setPageSize}
+          />
+        </>
       )}
 
-      <div style={styles.note}>
-        Tài khoản bị thu hồi quyền không xem được dữ liệu cho đến khi Trưởng ban duyệt lại. Trưởng ban không tự đổi
-        vai trò của chính mình được.
-        <br />
-        {PROFILE_ROLES.map((role) => (
-          <span key={role} style={{ display: 'block' }}>
-            <strong>{PROFILE_ROLE_LABELS[role]}:</strong> {PROFILE_ROLE_HINTS[role]}
-          </span>
-        ))}
-      </div>
+      <AccountRoleNotes />
     </div>
   );
 };
 
 export default AccountsScreen;
-
-const styles = {
-  demoNote: {
-    background: 'rgba(240, 193, 75, 0.16)',
-    color: '#9a7415',
-    borderRadius: 10,
-    padding: '10px 14px',
-    fontSize: '0.84rem',
-    marginBottom: 16,
-  },
-  note: { marginTop: 14, fontSize: '0.8rem', color: 'var(--ink-3)', lineHeight: 1.6 },
-};

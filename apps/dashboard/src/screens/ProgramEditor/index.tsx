@@ -1,26 +1,20 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import type { Program, ProgramItem, ProgramItemKind } from '@btnsg/shared';
 import {
-  PROGRAM_ITEM_KIND_LABELS,
   cleanProgramItems,
   copyProgramItems,
   newProgramItem,
   nextFreeSunday,
   programTemplateItems,
 } from '@btnsg/shared';
-import { FiArrowLeft } from 'react-icons/fi';
 import { programApi } from '../../api/resourceApi';
 import LoadingState from '../../components/LoadingState';
 import { useDialog } from '../../components/DialogProvider';
-import { formatDate } from '../../utils/format';
-import ProgramItemCard from './components/ProgramItemCard';
-import Field from '../../components/Field';
+import FormError from '../../components/FormError';
+import { ProgramAside, ProgramHeader, ProgramItemList, ProgramSaveBar, type ProgramDraft, type ProgramMessage } from './components/ProgramParts';
 
-type Draft = { date: string; title: string; items: ProgramItem[]; published: boolean };
-
-/** Địa chỉ OpenPresenter gọi để tải chương trình đã công bố. */
-const SYNC_URL = `${window.location.origin}/api/program`;
+type Draft = ProgramDraft;
 
 const friendlyError = (error: unknown) => {
   const message = error instanceof Error ? error.message : String(error);
@@ -41,7 +35,7 @@ const ProgramEditorScreen = () => {
   const [isDirty, setIsDirty] = useState<boolean>(false);
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const [message, setMessage] = useState<ProgramMessage | null>(null);
 
   // 2. Logic functions
   const update = (patch: Partial<Draft>) => {
@@ -140,76 +134,23 @@ const ProgramEditorScreen = () => {
   }, [isDirty]);
 
   // 6. Render
-  if (loadError) return <div className="form-error">{loadError}</div>;
+  if (loadError) return <FormError message={loadError} />;
   if (!draft) return <LoadingState />;
 
   return (
     <div>
-      <div className="page-head">
-        <div>
-          <Link to="/chuong-trinh" className="program-back"><FiArrowLeft /> Tất cả chương trình</Link>
-          <h2>
-            {isNew ? 'Chương trình mới' : `Chương trình ${formatDate(draft.date)}`}{' '}
-            <span className={`badge ${savedProgram?.published ? 'badge-green' : 'badge-grey'}`}>
-              {savedProgram?.published ? 'Đã công bố' : isNew ? 'Chưa lưu' : 'Nháp'}
-            </span>
-          </h2>
-          <p className="page-sub">Điền từng mục theo thứ tự buổi nhóm. Thánh Ca chỉ cần chọn số bài.</p>
-        </div>
-      </div>
-
+      <ProgramHeader isNew={isNew} date={draft.date} published={!!savedProgram?.published} />
       <div className="program-workspace">
-        <div>
-          <ol className="program-items">
-            {draft.items.map((item, index) => (
-              <ProgramItemCard
-                key={item.id}
-                item={item}
-                index={index}
-                isFirst={index === 0}
-                isLast={index === draft.items.length - 1}
-                onChange={(next) => setItem(index, next)}
-                onMove={(dir) => moveItem(index, dir)}
-                onRemove={() => setItems(draft.items.filter((_, i) => i !== index))}
-              />
-            ))}
-          </ol>
-          <div className="program-add">
-            {(Object.keys(PROGRAM_ITEM_KIND_LABELS) as ProgramItemKind[]).map((kind) => (
-              <button key={kind} type="button" className="btn btn-outline" onClick={() => addItem(kind)}>
-                + {PROGRAM_ITEM_KIND_LABELS[kind]}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <aside className="card program-aside">
-          <Field label="Ngày *">
-            <input type="date" className="input" value={draft.date} onChange={(e) => update({ date: e.target.value })} />
-          </Field>
-          <Field label="Tiêu đề">
-            <input className="input" placeholder="Trống: “Chúa Nhật dd/mm/yyyy”" value={draft.title} onChange={(e) => update({ title: e.target.value })} />
-          </Field>
-          {isDirty && (
-            <div className="program-status">
-              <span className="badge badge-amber">Có thay đổi chưa lưu</span>
-            </div>
-          )}
-          {message && <div className={message.ok ? 'program-ok' : 'form-error'}>{message.text}</div>}
-          {!isNew && <button type="button" className="btn btn-danger" onClick={remove}>Xoá chương trình</button>}
-          <p className="cell-muted program-hint">
-            OpenPresenter tải bản đã công bố qua <code>{SYNC_URL}</code>
-          </p>
-        </aside>
+        <ProgramItemList
+          items={draft.items}
+          onChange={setItem}
+          onMove={moveItem}
+          onRemove={(index) => setItems(draft.items.filter((_, i) => i !== index))}
+          onAdd={addItem}
+        />
+        <ProgramAside draft={draft} isNew={isNew} isDirty={isDirty} message={message} onUpdate={update} onRemove={remove} />
       </div>
-
-      <div className="sticky-actions">
-        <button type="button" className="btn btn-ghost" disabled={isSaving} onClick={() => save(false)}>Lưu nháp</button>
-        <button type="button" className="btn btn-primary" disabled={isSaving} onClick={() => save(true)}>
-          {isSaving ? 'Đang lưu…' : 'Lưu & công bố'}
-        </button>
-        <span className="save-hint">Đã công bố: hiện trên OpenPresenter. Nháp: chỉ lưu, chưa trình chiếu.</span>
-      </div>
+      <ProgramSaveBar saving={isSaving} onSave={save} />
     </div>
   );
 };

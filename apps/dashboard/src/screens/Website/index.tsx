@@ -4,7 +4,7 @@ import { mergeSiteContent, SITE_PAGES, SITE_SECTIONS, type SiteContent, type Sit
 import { siteContentApi } from '../../api/siteContentApi';
 import { momentsApi, type Moment } from '../../api/momentsApi';
 import { isSupabaseConfigured } from '../../lib/supabase';
-import { TAG_DATALIST_ID } from './components/FieldInput';
+import { TagDatalist } from '../../components/FieldInput';
 import { useAuth } from '../../auth/AuthContext';
 import LoadingState from '../../components/LoadingState';
 import { useDialog } from '../../components/DialogProvider';
@@ -191,11 +191,7 @@ const WebsiteScreen = () => {
         }
       />
 
-      <datalist id={TAG_DATALIST_ID}>
-        {momentTags.map((tag) => (
-          <option key={tag} value={tag} />
-        ))}
-      </datalist>
+      <TagDatalist tags={momentTags} />
 
       <FormError message={loadError} style={{ marginBottom: 14 }} />
       <FormError message={saveError} style={{ marginBottom: 14 }} />

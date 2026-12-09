@@ -1,12 +1,21 @@
 import { useRef, useState } from 'react';
 import { FiCrop, FiImage, FiUploadCloud, FiX } from 'react-icons/fi';
 import { SITE_HERO_THEME_OPTIONS, toSiteImageUrl, type SiteField } from '@btnsg/shared';
-import { uploadSiteImage } from '../../../lib/images';
-import { isSupabaseConfigured } from '../../../lib/supabase';
-import ImageCropModal from '../../../components/ImageCropModal';
+import { uploadSiteImage } from '../lib/images';
+import { isSupabaseConfigured } from '../lib/supabase';
+import ImageCropModal from './ImageCropModal';
 
 /** <datalist> gợi ý tag (tag ảnh Khoảnh khắc) — màn hình Website render một lần. */
 export const TAG_DATALIST_ID = 'website-moment-tags';
+
+/** Gợi ý tag ảnh cho các ô "tag" của FieldInput (đặt một lần trong trang). */
+export const TagDatalist = ({ tags }: { tags: string[] }) => (
+  <datalist id={TAG_DATALIST_ID}>
+    {tags.map((tag) => (
+      <option key={tag} value={tag} />
+    ))}
+  </datalist>
+);
 
 type FieldInputProps = {
   field: SiteField;

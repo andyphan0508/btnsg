@@ -1,39 +1,28 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
-import { FiExternalLink } from 'react-icons/fi';
-import { activitySlugs, mergeSiteContent, SITE_SECTIONS, type SiteRecord } from '@btnsg/shared';
-import { LANDING_URL, siteContentApi } from '../../api/siteContentApi';
+import { useNavigate, useParams } from 'react-router-dom';
+import { activitySlugs, mergeSiteContent, type SiteRecord } from '@btnsg/shared';
+import { siteContentApi } from '../../api/siteContentApi';
 import { momentsApi } from '../../api/momentsApi';
 import { useAuth } from '../../auth/AuthContext';
-import { uploadSiteImage } from '../../lib/images';
 import { isSupabaseConfigured } from '../../lib/supabase';
 import { useDialog } from '../../components/DialogProvider';
 import LoadingState from '../../components/LoadingState';
-import RichTextEditor from '../../components/RichTextEditor';
 import SaveBar from '../../components/SaveBar';
 import SubNav, { ACTIVITY_SUBNAV } from '../../components/SubNav';
-import FieldInput, { TAG_DATALIST_ID } from '../Website/components/FieldInput';
-import { sameValue } from '../../utils/format';
-import Card from '../../components/Card';
-import Field from '../../components/Field';
+import { TagDatalist } from '../../components/FieldInput';
 import PageHeader from '../../components/PageHeader';
 import FormError from '../../components/FormError';
-
-const SPECS = SITE_SECTIONS.find((sec) => sec.key === 'schedule')?.fields ?? [];
-const spec = (name: string) => SPECS.find((f) => f.name === name);
-const LINES = ['prayerTeam', 'prayerMembers', 'galleryTags'];
-
-const has = (v: unknown) => (Array.isArray(v) ? v.some((x) => String(x).trim()) : String(v ?? '').trim() !== '');
-const str = (v: unknown) => String(v ?? '');
-
-/** Gọn ô "mỗi dòng một mục" (bỏ dòng trống) — chỉ đụng các trường trang riêng. */
-const normalize = (rec: SiteRecord): SiteRecord => {
-  const next = { ...rec };
-  for (const k of LINES) {
-    if (Array.isArray(next[k])) next[k] = (next[k] as unknown[]).map((x) => String(x).trim()).filter(Boolean);
-  }
-  return next;
-};
+import { sameValue } from '../../utils/format';
+import { normalize } from './activityModel';
+import ActivityList, { ActivityEmpty } from './components/ActivityList';
+import {
+  ActivityDetailSection,
+  ActivityHead,
+  ActivityInfoSection,
+  ActivityPostsSection,
+  ActivityPrayerSection,
+  ActivitySavedNotice,
+} from './components/ActivityEditor';
 
 const ActivityPagesScreen = () => {
   const { profile } = useAuth();
@@ -144,11 +133,6 @@ const ActivityPagesScreen = () => {
     if (ok && saved) setDraft({ ...saved });
   };
 
-  const renderField = (name: string) => {
-    const s = spec(name);
-    return s && draft ? <FieldInput key={name} field={s} value={draft[name]} onChange={(v) => setField(name, v)} /> : null;
-  };
-
   const publicPath = `/sinh-hoat/${draftSlug}`;
   const savedPath = `/sinh-hoat/${savedSlugs[idx] ?? ''}`;
 
@@ -161,151 +145,26 @@ const ActivityPagesScreen = () => {
 
       <SubNav items={ACTIVITY_SUBNAV} />
 
-      <datalist id={TAG_DATALIST_ID}>
-        {tags.map((t) => (
-          <option key={t} value={t} />
-        ))}
-      </datalist>
+      <TagDatalist tags={tags} />
 
       <FormError message={loadError} style={{ marginBottom: 14 }} />
 
       {isLoading ? (
         !loadError && <LoadingState label="Đang tải các hoạt động…" />
       ) : items.length === 0 ? (
-        <Card>
-          <p className="cell-muted">
-            Chưa có hoạt động nào. Thêm thẻ ở tab <Link to="/trinh-dieu-chinh/sinh-hoat">Thẻ sinh hoạt</Link> trước.
-          </p>
-        </Card>
+        <ActivityEmpty />
       ) : (
         <div className="apg-layout">
-          <aside className="apg-list card">
-            <div className="apg-list-items">
-              {items.map((it, i) => {
-                const chips = [
-                  has(it.detail) && 'Có giới thiệu',
-                  (has(it.prayerTeam) || has(it.prayerMembers) || has(it.prayerQuote)) && 'Có nan đề',
-                  has(it.postTag) && 'Có bài đăng',
-                  has(it.galleryTags) && 'Có album',
-                ].filter(Boolean) as string[];
-                return (
-                  <button
-                    key={savedSlugs[i]}
-                    type="button"
-                    className={`apg-item${i === idx ? ' active' : ''}`}
-                    onClick={() => select(savedSlugs[i])}
-                  >
-                    <strong>{str(it.what) || '(Chưa đặt tên)'}</strong>
-                    <span className="cell-muted">{[str(it.day), str(it.time)].filter(Boolean).join(' · ')}</span>
-                    {chips.length > 0 && (
-                      <span className="apg-chips">
-                        {chips.map((c) => (
-                          <span key={c} className="badge badge-brand">{c}</span>
-                        ))}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-            <p className="cell-muted apg-note">
-              Thêm / xoá / đổi tên hoạt động ở tab <Link to="/trinh-dieu-chinh/sinh-hoat">Thẻ sinh hoạt</Link>.
-            </p>
-          </aside>
+          <ActivityList items={items} slugs={savedSlugs} activeIdx={idx} onSelect={select} />
 
           {draft && saved && (
             <div className="apg-editor">
-              <Card className="apg-head">
-                <div>
-                  <h3>{str(saved.what) || '(Chưa đặt tên)'}</h3>
-                  <div className="cell-muted">
-                    {[str(saved.day), str(saved.time)].filter(Boolean).join(' · ')} ·{' '}
-                    <Link to="/trinh-dieu-chinh/sinh-hoat">Sửa thẻ</Link>
-                  </div>
-                  <div className="apg-url">
-                    <code>{savedPath}</code>
-                  </div>
-                </div>
-                {LANDING_URL && (
-                  <a href={`${LANDING_URL}${savedPath}`} target="_blank" rel="noopener noreferrer" className="btn btn-outline">
-                    <FiExternalLink /> Xem trên web ↗
-                  </a>
-                )}
-              </Card>
-
-              {justSaved && !isDirty && (
-                <div className="apg-notice">
-                  Đã lưu.{' '}
-                  {LANDING_URL && (
-                    <a href={`${LANDING_URL}/sinh-hoat/${justSaved}`} target="_blank" rel="noopener noreferrer">
-                      Xem trên web ↗
-                    </a>
-                  )}
-                </div>
-              )}
-
-              <section className="card">
-                <h3 className="apg-title">Thông tin</h3>
-                <div className="apg-grid">
-                  <Field label="Đường dẫn trang" wide style={{ margin: 0 }}>
-                    <input
-                      className="input"
-                      value={str(draft.slug)}
-                      placeholder="Để trống = tự tạo từ tên hoạt động"
-                      onChange={(e) => setField('slug', e.target.value)}
-                    />
-                    <span className="cell-muted" style={{ fontSize: 12 }}>
-                      Trang riêng: <code>{publicPath}</code>
-                    </span>
-                  </Field>
-                  {renderField('place')}
-                  {renderField('leader')}
-                </div>
-              </section>
-
-              <section className="card">
-                <h3 className="apg-title">Giới thiệu chi tiết</h3>
-                <RichTextEditor
-                  value={str(draft.detail)}
-                  onChange={(html) => setField('detail', html)}
-                  minHeight={360}
-                  placeholder="Nội dung dài hiển thị trên trang riêng của hoạt động…"
-                  onUploadImages={
-                    isSupabaseConfigured
-                      ? async (files) =>
-                          Promise.all(Array.from(files).map(async (file) => ({ name: file.name, url: await uploadSiteImage(file) })))
-                      : undefined
-                  }
-                />
-              </section>
-
-              <section className="card">
-                <h3 className="apg-title">Nan đề cầu nguyện</h3>
-                <div className="apg-stack">
-                  {renderField('prayerQuote')}
-                  {renderField('prayerQuoteRef')}
-                  <div className="apg-two">
-                    {renderField('prayerTeam')}
-                    {renderField('prayerMembers')}
-                  </div>
-                </div>
-              </section>
-
-              <section className="card">
-                <h3 className="apg-title">Bài đăng &amp; album ảnh</h3>
-                <p className="cell-muted" style={{ fontSize: 13, margin: '0 0 10px' }}>
-                  Gắn tag này cho bài viết (mục Tin tức) hoặc ảnh (mục Ảnh) để chúng tự hiện trên trang hoạt động.
-                </p>
-                <div className="apg-two">
-                  {renderField('postTag')}
-                  {renderField('galleryTags')}
-                </div>
-                <div className="apg-links">
-                  <Link to="/dang-bai" className="btn btn-outline btn-sm">Đăng bài mới</Link>
-                  <Link to="/khoanh-khac" className="btn btn-outline btn-sm">Mở mục Ảnh</Link>
-                </div>
-              </section>
-
+              <ActivityHead saved={saved} savedPath={savedPath} />
+              {justSaved && !isDirty && <ActivitySavedNotice slug={justSaved} />}
+              <ActivityInfoSection draft={draft} onField={setField} publicPath={publicPath} />
+              <ActivityDetailSection draft={draft} onField={setField} />
+              <ActivityPrayerSection draft={draft} onField={setField} />
+              <ActivityPostsSection draft={draft} onField={setField} />
               <SaveBar dirtyCount={isDirty ? 1 : 0} isSaving={isSaving} onSave={handleSave} onDiscard={handleDiscard} saveLabel="Lưu trang hoạt động" />
             </div>
           )}

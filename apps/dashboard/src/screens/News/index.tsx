@@ -1,34 +1,45 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { FiArrowLeft, FiExternalLink, FiEye, FiImage, FiPlus, FiSave, FiSend, FiShare2 } from 'react-icons/fi';
 import { useLocation } from 'react-router-dom';
+import { isHtmlContent, markdownToBasicHtml, normalizeTag, sameTag, stripHtmlToText } from '@btnsg/shared';
 import { useComposeIntent } from '../../utils/useComposeIntent';
 import { useAuth } from '../../auth/AuthContext';
 import { reviewMode } from '../../api/changeRequests';
-import ViewOnWeb from '../../components/ViewOnWeb';
-import { isHtmlContent, markdownToBasicHtml, normalizeTag, sameTag, stripHtmlToText } from '@btnsg/shared';
 import { momentsApi, parseTags, type Moment } from '../../api/momentsApi';
 import { noteApi } from '../../api/resourceApi';
-import { LANDING_URL } from '../../api/siteContentApi';
 import { newsApi, postPath, type NewsImage, type NewsPostMeta, type PostCategory } from '../../api/newsApi';
 import { useDialog } from '../../components/DialogProvider';
 import FacebookShareModal, { PUBLIC_LANDING_URL } from '../../components/FacebookShareModal';
 import Modal from '../../components/Modal';
 import RichTextEditor, { type RichEditorApi } from '../../components/RichTextEditor';
-import StorageBanner, { STORAGE_BLOCKED_TIP, useStorageBlocked } from '../../components/StorageBanner';
+import StorageBanner, { useStorageBlocked } from '../../components/StorageBanner';
+import Card from '../../components/Card';
+import PageHeader from '../../components/PageHeader';
 import { useDirtyGuard } from '../../utils/useDirtyGuard';
 import { compressImage, type CompressedImage } from '../../utils/imageCompress';
+import { todayIsoDate } from '../../utils/format';
 import NewsImagePicker from './components/NewsImagePicker';
 import NewsMarkdownPreview from './components/NewsMarkdownPreview';
 import NewsPostList from './components/NewsPostList';
-import { todayIsoDate } from '../../utils/format';
-import Card from '../../components/Card';
-import Field from '../../components/Field';
-import FormError from '../../components/FormError';
-import PageHeader from '../../components/PageHeader';
+import NewsHeaderActions from './components/NewsHeaderActions';
+import NewsSavedBanner from './components/NewsSavedBanner';
+import NewsPublishCard, { type PostFields } from './components/NewsPublishCard';
+import NewsCoverCard from './components/NewsCoverCard';
+import NewsEditorBar from './components/NewsEditorBar';
+import MomentsPickerModal, { type PickerMode } from './components/MomentsPickerModal';
 
-// Ngày theo giờ máy (VN), không phải UTC — trước 7 giờ sáng toISOString() ra ngày hôm qua.
 const normalizeName = (name: string): string => name.normalize('NFC').toLowerCase();
 const stripExtension = (name: string): string => name.replace(/\.[a-z0-9]+$/i, '');
+const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+
+const emptyFields = (category: PostCategory): PostFields => ({
+  title: '',
+  date: todayIsoDate(),
+  published: true,
+  description: '',
+  category,
+  scripture: '',
+  tagsText: '',
+});
 
 type ViewMode = 'list' | 'editor';
 
@@ -40,7 +51,6 @@ const NewsScreen = () => {
   // /tinh-nguyen-bai: cùng màn hình, danh sách lọc sẵn Tĩnh nguyện và bài mới mặc định Tĩnh nguyện.
   const defaultCategory: PostCategory = useLocation().pathname.startsWith('/tinh-nguyen') ? 'tinh-nguyen' : 'tin-tuc';
   const editorApiRef = useRef<RichEditorApi | null>(null);
-  const coverFileInputRef = useRef<HTMLInputElement>(null);
 
   // 1. State — danh sách bài & chế độ màn hình
   const [viewMode, setViewMode] = useState<ViewMode>('list');
@@ -48,18 +58,12 @@ const NewsScreen = () => {
   const [isLoadingPosts, setIsLoadingPosts] = useState<boolean>(true);
   const [postsError, setPostsError] = useState<string | null>(null);
 
-  // State — form soạn bài kiểu WordPress
+  // State — form soạn bài
   const [draftPostId, setDraftPostId] = useState<string>(() => crypto.randomUUID());
   const [editingPostId, setEditingPostId] = useState<string | null>(null);
-  const [title, setTitle] = useState<string>('');
-  const [date, setDate] = useState<string>(todayIsoDate());
-  const [published, setPublished] = useState<boolean>(true);
+  const [fields, setFields] = useState<PostFields>(() => emptyFields(defaultCategory));
   const [pending, setPending] = useState<boolean>(false);
   const [reviewNote, setReviewNote] = useState<string>('');
-  const [description, setDescription] = useState<string>('');
-  const [category, setCategory] = useState<PostCategory>(defaultCategory);
-  const [scripture, setScripture] = useState<string>('');
-  const [tagsText, setTagsText] = useState<string>('');
   const [tagPool, setTagPool] = useState<string[]>([]);
   const [contentHtml, setContentHtml] = useState<string>('');
   const [images, setImages] = useState<CompressedImage[]>([]);
@@ -67,49 +71,32 @@ const NewsScreen = () => {
   const [coverName, setCoverName] = useState<string>('');
   const [isCompressing, setIsCompressing] = useState<boolean>(false);
   const storageBlocked = useStorageBlocked(posts.length);
+  const patchFields = (patch: Partial<PostFields>) => setFields((f) => ({ ...f, ...patch }));
 
-  // State — lưu / preview / chia sẻ Facebook / chọn ảnh từ Khoảnh khắc
+  // State — lưu / preview / chia sẻ / chọn ảnh từ mục Ảnh
   const [isLoadingEditingPost, setIsLoadingEditingPost] = useState<boolean>(false);
   const [isPublishing, setIsPublishing] = useState<boolean>(false);
   const [publishProgress, setPublishProgress] = useState<string>('');
   const [publishError, setPublishError] = useState<string | null>(null);
   const [lastSavedPost, setLastSavedPost] = useState<NewsPostMeta | null>(null);
   const [deletingPostId, setDeletingPostId] = useState<string | null>(null);
-
   const [isPreviewModalOpen, setIsPreviewModalOpen] = useState<boolean>(false);
   const [shareTarget, setShareTarget] = useState<NewsPostMeta | null>(null);
+  const [momentsPickerMode, setMomentsPickerMode] = useState<PickerMode | null>(null);
 
-  // Khoảnh khắc gallery picker modal
   const { dirty, markClean, confirmLeave } = useDirtyGuard(
-    JSON.stringify([title, date, published, description, category, scripture, tagsText, contentHtml, coverName, images.length, existingImages.length]),
+    JSON.stringify([fields, contentHtml, coverName, images.length, existingImages.length]),
   );
-
-  const leaveToList = () => {
-    if (!confirmLeave()) return;
-    markClean();
-    setViewMode('list');
-  };
-
-  const [momentsPickerMode, setMomentsPickerMode] = useState<'content' | 'cover' | null>(null);
-  const [momentsList, setMomentsList] = useState<Moment[]>([]);
-  const [momentsLoading, setMomentsLoading] = useState<boolean>(false);
-  const [momentsSearch, setMomentsSearch] = useState<string>('');
 
   // 2. Logic thuần
   const resolveImageUrl = (src: string): string => {
     if (/^(https?:\/\/|blob:|data:)/i.test(src)) return src;
     const key = normalizeName(src.trim());
     const keyNoExt = stripExtension(key);
-    const picked = images.find((img) => {
-      const name = normalizeName(img.name);
-      return name === key || stripExtension(name) === keyNoExt;
-    });
+    const matches = (name: string) => normalizeName(name) === key || stripExtension(normalizeName(name)) === keyNoExt;
+    const picked = images.find((img) => matches(img.name));
     if (picked) return picked.previewUrl;
-    const existing = existingImages.find((img) => {
-      const name = normalizeName(img.name);
-      return name === key || stripExtension(name) === keyNoExt;
-    });
-    return existing ? existing.id : '';
+    return existingImages.find((img) => matches(img.name))?.id ?? '';
   };
 
   const coverUrl = coverName ? resolveImageUrl(coverName) : '';
@@ -122,18 +109,39 @@ const NewsScreen = () => {
     [existingImages, images],
   );
 
+  const tagSuggestions = useMemo(() => {
+    const out: string[] = [];
+    for (const tag of [...posts.flatMap((p) => p.tags), ...tagPool].map(normalizeTag)) {
+      if (tag && !out.some((t) => sameTag(t, tag))) out.push(tag);
+    }
+    return out.sort((a, b) => a.localeCompare(b, 'vi'));
+  }, [posts, tagPool]);
+
+  /** Bìa đã lưu (id ảnh) → tên ảnh trong bài; không thấy thì giữ nguyên URL. */
+  const coverNameOf = (list: NewsImage[], cover: string | undefined) => list.find((img) => img.id === cover)?.name ?? cover ?? '';
+
+  const metaOf = (id: string, cover: string): NewsPostMeta => ({
+    id,
+    title: fields.title.trim() || 'Bài viết mới',
+    date: fields.date,
+    description: fields.description.trim(),
+    cover,
+    published: fields.published,
+    category: fields.category,
+    tags: parseTags(fields.tagsText),
+    scripture: fields.scripture,
+    pending,
+    reviewNote,
+    authorName: '',
+    authorId: '',
+  });
+
   const resetForm = (): void => {
     setDraftPostId(crypto.randomUUID());
     setEditingPostId(null);
-    setTitle('');
-    setDate(todayIsoDate());
-    setPublished(true);
+    setFields(emptyFields(defaultCategory));
     setPending(false);
     setReviewNote('');
-    setDescription('');
-    setCategory(defaultCategory);
-    setScripture('');
-    setTagsText('');
     setContentHtml('');
     setImages([]);
     setExistingImages([]);
@@ -149,11 +157,15 @@ const NewsScreen = () => {
   };
   useComposeIntent(openNewEditor);
 
+  const leaveToList = () => {
+    if (!confirmLeave()) return;
+    markClean();
+    setViewMode('list');
+  };
+
   const validatePost = (): string | null => {
-    if (!title.trim()) return 'Vui lòng nhập tiêu đề bài viết.';
-    if (!stripHtmlToText(contentHtml) && !/<img\b/i.test(contentHtml)) {
-      return 'Vui lòng nhập nội dung bài viết.';
-    }
+    if (!fields.title.trim()) return 'Vui lòng nhập tiêu đề bài viết.';
+    if (!stripHtmlToText(contentHtml) && !/<img\b/i.test(contentHtml)) return 'Vui lòng nhập nội dung bài viết.';
     return null;
   };
 
@@ -162,10 +174,9 @@ const NewsScreen = () => {
     try {
       setIsLoadingPosts(true);
       setPostsError(null);
-      const list = await newsApi.fetchPosts();
-      setPosts(list);
+      setPosts(await newsApi.fetchPosts());
     } catch (error) {
-      setPostsError(error instanceof Error ? error.message : String(error));
+      setPostsError(errorText(error));
     } finally {
       setIsLoadingPosts(false);
     }
@@ -180,25 +191,26 @@ const NewsScreen = () => {
       const full = await newsApi.fetchPost(post.id);
       setEditingPostId(post.id);
       setDraftPostId(post.id);
-      setTitle(full.title);
-      setDate(full.date || todayIsoDate());
-      setPublished(full.published);
+      setFields({
+        title: full.title,
+        date: full.date || todayIsoDate(),
+        published: full.published,
+        description: full.description || '',
+        category: full.category,
+        scripture: full.scripture,
+        tagsText: full.tags.join(', '),
+      });
       setPending(full.pending);
       setReviewNote(full.reviewNote);
-      setDescription(full.description || '');
-      setCategory(full.category);
-      setScripture(full.scripture);
-      setTagsText(full.tags.join(', '));
       const rawContent = full.content || '';
       setContentHtml(isHtmlContent(rawContent) ? rawContent : markdownToBasicHtml(rawContent));
       setImages([]);
       setExistingImages(full.images || []);
-      const coverImage = (full.images || []).find((img) => img.id === full.cover);
-      setCoverName(coverImage?.name ?? full.cover ?? '');
+      setCoverName(coverNameOf(full.images || [], full.cover));
       markClean();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (error) {
-      setPublishError(error instanceof Error ? error.message : String(error));
+      setPublishError(errorText(error));
     } finally {
       setIsLoadingEditingPost(false);
     }
@@ -210,48 +222,22 @@ const NewsScreen = () => {
       setPublishError(validationError);
       return;
     }
-
     try {
       setIsPublishing(true);
       setPublishError(null);
-
       const input = {
-        title: title.trim(),
-        date,
-        description: description.trim(),
+        title: fields.title.trim(),
+        date: fields.date,
+        description: fields.description.trim(),
         markdown: contentHtml.trim(),
         cover: coverName,
-        published,
-        category,
-        tags: parseTags(tagsText),
-        scripture: category === 'tinh-nguyen' ? scripture : '',
+        published: fields.published,
+        category: fields.category,
+        tags: parseTags(fields.tagsText),
+        scripture: fields.category === 'tinh-nguyen' ? fields.scripture : '',
         authorName: profile?.fullName,
       };
-
-      const savedId = await newsApi.savePost(
-        editingPostId,
-        input,
-        images,
-        existingImages,
-        setPublishProgress,
-        draftPostId,
-      );
-
-      const savedMeta: NewsPostMeta = {
-        id: savedId,
-        title: input.title,
-        date: input.date,
-        description: input.description,
-        cover: coverUrl,
-        published,
-        category: input.category,
-        tags: input.tags,
-        scripture: input.scripture,
-        pending: staged,
-        reviewNote: '',
-        authorName: '',
-        authorId: '',
-      };
+      const savedId = await newsApi.savePost(editingPostId, input, images, existingImages, setPublishProgress, draftPostId);
 
       // Tải lại bài đã lưu để đồng bộ URL ảnh thật vào editor (có thể bấm Chia sẻ Facebook ngay)
       const full = await newsApi.fetchPost(savedId);
@@ -260,18 +246,16 @@ const NewsScreen = () => {
       setContentHtml(full.content);
       setImages([]);
       setExistingImages(full.images || []);
-      const coverImg = (full.images || []).find((img) => img.id === full.cover);
-      setCoverName(coverImg?.name ?? full.cover ?? '');
-      savedMeta.cover = full.cover;
-      setLastSavedPost(savedMeta);
-      setPending(savedMeta.pending);
+      setCoverName(coverNameOf(full.images || [], full.cover));
+      setLastSavedPost({ ...metaOf(savedId, full.cover), title: input.title, scripture: input.scripture, pending: staged, reviewNote: '' });
+      setPending(staged);
       setReviewNote('');
       markClean();
 
       notify(
         staged
           ? 'Đã gửi — bài lên web sau khi Trưởng ban duyệt.'
-          : published
+          : fields.published
           ? editingPostId
             ? 'Đã cập nhật bài viết lên website.'
             : 'Đã đăng bài viết mới lên website!'
@@ -279,7 +263,7 @@ const NewsScreen = () => {
       );
       await loadPosts();
     } catch (error) {
-      setPublishError(error instanceof Error ? error.message : String(error));
+      setPublishError(errorText(error));
     } finally {
       setIsPublishing(false);
       setPublishProgress('');
@@ -294,7 +278,6 @@ const NewsScreen = () => {
       danger: true,
     });
     if (!confirmed) return;
-
     try {
       setDeletingPostId(post.id);
       await newsApi.deletePost(post.id);
@@ -305,23 +288,9 @@ const NewsScreen = () => {
       await loadPosts();
       notify('Đã xóa bài viết.');
     } catch (error) {
-      setPostsError(error instanceof Error ? error.message : String(error));
+      setPostsError(errorText(error));
     } finally {
       setDeletingPostId(null);
-    }
-  };
-
-  const openMomentsPicker = async (mode: 'content' | 'cover') => {
-    setMomentsPickerMode(mode);
-    setMomentsSearch('');
-    if (momentsList.length > 0 || !newsApi.isConfigured()) return;
-    try {
-      setMomentsLoading(true);
-      setMomentsList(await momentsApi.list());
-    } catch {
-      notify('Không tải được danh sách ảnh.', 'error');
-    } finally {
-      setMomentsLoading(false);
     }
   };
 
@@ -338,38 +307,21 @@ const NewsScreen = () => {
     });
   }, [viewMode]);
 
-  const tagSuggestions = useMemo(() => {
-    const out: string[] = [];
-    for (const tag of [...posts.flatMap((p) => p.tags), ...tagPool].map(normalizeTag)) {
-      if (tag && !out.some((t) => sameTag(t, tag))) out.push(tag);
-    }
-    return out.sort((a, b) => a.localeCompare(b, 'vi'));
-  }, [posts, tagPool]);
-
-  const activeTags = parseTags(tagsText);
-  const toggleTag = (tag: string) => {
-    const has = activeTags.some((t) => sameTag(t, tag));
-    setTagsText((has ? activeTags.filter((t) => !sameTag(t, tag)) : [...activeTags, tag]).join(', '));
-  };
-
   // 5. Handlers
   const addImages = async (files: FileList): Promise<void> => {
     try {
       setIsCompressing(true);
       setPublishError(null);
       const compressed: CompressedImage[] = [];
-      for (const file of Array.from(files)) {
-        compressed.push(await compressImage(file));
-      }
+      for (const file of Array.from(files)) compressed.push(await compressImage(file));
       setImages((prev) => {
         const existingNames = new Set([...prev.map((i) => i.name), ...existingImages.map((i) => i.name)]);
-        const fresh = compressed.filter((img) => !existingNames.has(img.name));
-        const next = [...prev, ...fresh];
+        const next = [...prev, ...compressed.filter((img) => !existingNames.has(img.name))];
         if (!coverName && next.length > 0) setCoverName(next[0].name);
         return next;
       });
     } catch (error) {
-      setPublishError(error instanceof Error ? error.message : String(error));
+      setPublishError(errorText(error));
     } finally {
       setIsCompressing(false);
     }
@@ -392,7 +344,7 @@ const NewsScreen = () => {
       const uploaded = await uploadInlineFiles(files);
       if (uploaded[0]) setCoverName(uploaded[0].name);
     } catch (error) {
-      setPublishError(error instanceof Error ? error.message : String(error));
+      setPublishError(errorText(error));
     }
   };
 
@@ -403,8 +355,7 @@ const NewsScreen = () => {
 
   const insertImageIntoEditor = (name: string): void => {
     const url = resolveImageUrl(name);
-    if (!url) return;
-    editorApiRef.current?.insertImage(url, name.replace(/\.[^/.]+$/, ''), '', 'center', name);
+    if (url) editorApiRef.current?.insertImage(url, name.replace(/\.[^/.]+$/, ''), '', 'center', name);
   };
 
   const pickMomentForPost = (moment: Moment) => {
@@ -417,61 +368,35 @@ const NewsScreen = () => {
     setMomentsPickerMode(null);
   };
 
-  const filteredMoments = useMemo(() => {
-    const q = momentsSearch.trim().toLowerCase();
-    if (!q) return momentsList.slice(0, 48);
-    return momentsList
-      .filter((m) => [m.caption, m.album, m.programTitle, ...m.tags].join(' ').toLowerCase().includes(q))
-      .slice(0, 48);
-  }, [momentsList, momentsSearch]);
-
   const openShareCurrentPost = () => {
     if (!editingPostId) {
       notify('Hãy lưu hoặc đăng bài viết trước khi chia sẻ lên Facebook.', 'info');
       return;
     }
-    setShareTarget({
-      id: editingPostId,
-      title: title.trim() || 'Bài viết mới',
-      date,
-      description: description.trim(),
-      cover: coverUrl,
-      published,
-      category,
-      tags: parseTags(tagsText),
-      scripture,
-      pending,
-      reviewNote,
-      authorName: '',
-      authorId: '',
-    });
+    setShareTarget(metaOf(editingPostId, coverUrl));
   };
 
   // 6. Render
+  const isDevotion = defaultCategory === 'tinh-nguyen';
   return (
     <div>
       <PageHeader
-        title={viewMode === 'list' ? (defaultCategory === 'tinh-nguyen' ? 'Tĩnh nguyện' : 'Tin tức') : editingPostId ? 'Sửa bài viết' : 'Viết bài mới'}
-        subtitle={staged
-              ? 'Viết xong bấm "Gửi duyệt" — Trưởng ban xem rồi duyệt, bài mới lên web. Bị trả lại thì sửa theo nhận xét và gửi lại.'
-              : defaultCategory === 'tinh-nguyen'
-              ? 'Bài tĩnh nguyện hằng ngày. Lưu nháp để viết dần, bấm Đăng khi xong.'
-              : 'Tin và bài chia sẻ sau mỗi buổi nhóm. Lưu nháp để viết dần, bấm Đăng khi xong, rồi chia sẻ lên Facebook nếu muốn.'}
+        title={viewMode === 'list' ? (isDevotion ? 'Tĩnh nguyện' : 'Tin tức') : editingPostId ? 'Sửa bài viết' : 'Viết bài mới'}
+        subtitle={
+          staged
+            ? 'Viết xong bấm "Gửi duyệt" — Trưởng ban xem rồi duyệt, bài mới lên web. Bị trả lại thì sửa theo nhận xét và gửi lại.'
+            : isDevotion
+            ? 'Bài tĩnh nguyện hằng ngày. Lưu nháp để viết dần, bấm Đăng khi xong.'
+            : 'Tin và bài chia sẻ sau mỗi buổi nhóm. Lưu nháp để viết dần, bấm Đăng khi xong, rồi chia sẻ lên Facebook nếu muốn.'
+        }
         actions={
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            {viewMode === 'editor' ? (
-              <button type="button" className="btn btn-outline" onClick={() => leaveToList()}>
-                <FiArrowLeft /> Tất cả bài viết ({posts.length})
-              </button>
-            ) : (
-              <>
-                <ViewOnWeb path={defaultCategory === 'tinh-nguyen' ? '/tinh-nguyen' : '/tin-tuc'} />
-                <button type="button" className="btn btn-primary" onClick={openNewEditor}>
-                  <FiPlus /> Viết bài mới
-                </button>
-              </>
-            )}
-          </div>
+          <NewsHeaderActions
+            editing={viewMode === 'editor'}
+            postCount={posts.length}
+            webPath={isDevotion ? '/tinh-nguyen' : '/tin-tuc'}
+            onBack={leaveToList}
+            onNew={openNewEditor}
+          />
         }
       />
 
@@ -486,7 +411,7 @@ const NewsScreen = () => {
       {viewMode === 'list' ? (
         <NewsPostList
           posts={posts}
-          initialCategory={defaultCategory === 'tinh-nguyen' ? 'tinh-nguyen' : 'all'}
+          initialCategory={isDevotion ? 'tinh-nguyen' : 'all'}
           isLoading={isLoadingPosts}
           error={postsError}
           editingPostId={editingPostId}
@@ -500,241 +425,57 @@ const NewsScreen = () => {
       ) : (
         <>
           {isLoadingEditingPost && <div className="cell-muted" style={{ marginBottom: 12 }}>Đang tải nội dung bài viết…</div>}
-
-          {lastSavedPost && (
-            <div className="wp-saved-banner">
-              <span>
-                {lastSavedPost.pending ? 'Đã gửi' : 'Đã lưu'} <strong>{lastSavedPost.title}</strong> (
-                {lastSavedPost.pending ? 'chờ Trưởng ban duyệt' : lastSavedPost.published ? 'Công khai' : 'Bản nháp'}).
-              </span>
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                {!lastSavedPost.pending && (
-                  <button type="button" className="btn btn-primary btn-sm" onClick={() => setShareTarget(lastSavedPost)}>
-                    <FiShare2 /> Chia sẻ lên Facebook ngay
-                  </button>
-                )}
-                {lastSavedPost.published && !lastSavedPost.pending && LANDING_URL && (
-                  <a
-                    href={`${LANDING_URL}${postPath(lastSavedPost)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn btn-outline btn-sm"
-                  >
-                    <FiExternalLink /> Xem trên web
-                  </a>
-                )}
-                <button type="button" className="btn btn-outline btn-sm" onClick={openNewEditor}>
-                  + Viết bài khác
-                </button>
-              </div>
-            </div>
-          )}
+          <NewsSavedBanner post={lastSavedPost} onShare={setShareTarget} onNew={openNewEditor} />
 
           <div className="wp-layout">
             {/* Cột chính (trái): Tiêu đề lớn + Trình soạn thảo Rich Text */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14, minWidth: 0 }}>
               <input
                 className="wp-title-input"
-                value={title}
+                value={fields.title}
                 placeholder="Thêm tiêu đề bài viết…"
-                onChange={(e) => setTitle(e.target.value)}
+                onChange={(e) => patchFields({ title: e.target.value })}
               />
-
               <RichTextEditor
                 value={contentHtml}
                 onChange={setContentHtml}
                 minHeight={460}
                 postImages={editorImages}
                 onUploadImages={uploadInlineFiles}
-                onOpenMomentsPicker={() => openMomentsPicker('content')}
+                onOpenMomentsPicker={() => setMomentsPickerMode('content')}
                 editorApiRef={editorApiRef}
               />
             </div>
 
-            {/* Cột thanh công cụ (phải): Xuất bản, Ảnh đại diện, Mô tả, Thư viện ảnh bài */}
+            {/* Cột phải: Xuất bản, Ảnh đại diện, Mô tả, Thư viện ảnh bài */}
             <aside className="wp-sidebar">
-              <Card title="Xuất bản">
-
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                  {reviewNote && !pending && (
-                    <div className="form-error" role="status">
-                      <strong>Bị trả lại:</strong> {reviewNote}
-                    </div>
-                  )}
-                  {pending && (
-                    <p className="website-hint" style={{ margin: 0 }}>
-                      Bản sửa này đang chờ Trưởng ban duyệt — vẫn sửa và gửi lại được.
-                    </p>
-                  )}
-                    <>
-                    <Field label="Trạng thái" style={{ margin: 0 }}>
-                      <div className="segmented" style={{ width: '100%' }}>
-                        <button
-                          type="button"
-                          style={{ flex: 1 }}
-                          className={published ? 'active' : undefined}
-                          onClick={() => setPublished(true)}
-                        >
-                          Công khai
-                        </button>
-                        <button
-                          type="button"
-                          style={{ flex: 1 }}
-                          className={!published ? 'active' : undefined}
-                          onClick={() => setPublished(false)}
-                        >
-                          Bản nháp
-                        </button>
-                      </div>
-                      <p className="website-hint" style={{ marginTop: 6 }}>
-                        {published
-                          ? 'Công khai: bài hiện trên website ngay sau khi lưu.'
-                          : 'Bản nháp: chỉ lưu lại, chưa hiện trên website.'}
-                      </p>
-                    </Field>
-
-                    <Field label="Chuyên mục" style={{ margin: 0 }}>
-                      <select className="input" value={category} onChange={(e) => setCategory(e.target.value as PostCategory)}>
-                        <option value="tin-tuc">Tin tức</option>
-                        <option value="tinh-nguyen">Tĩnh nguyện</option>
-                      </select>
-                    </Field>
-                    </>
-
-                  {category === 'tinh-nguyen' && (
-                    <Field label="Câu Kinh Thánh" style={{ margin: 0 }}>
-                      <input
-                        className="input"
-                        value={scripture}
-                        placeholder="VD: Thi Thiên 23:1-3"
-                        onChange={(e) => setScripture(e.target.value)}
-                      />
-                    </Field>
-                  )}
-
-                  <Field label="Thẻ (tag), cách nhau bằng dấu phẩy" style={{ margin: 0 }}>
-                    <input
-                      className="input"
-                      list="news-tag-suggestions"
-                      value={tagsText}
-                      placeholder="VD: Trại hè, Thờ phượng"
-                      onChange={(e) => setTagsText(e.target.value)}
-                    />
-                    <datalist id="news-tag-suggestions">
-                      {tagSuggestions.map((tag) => (
-                        <option key={tag} value={[...activeTags, tag].join(', ')} label={tag} />
-                      ))}
-                    </datalist>
-                    {tagSuggestions.length > 0 && (
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
-                        {tagSuggestions.slice(0, 12).map((tag) => (
-                          <button
-                            key={tag}
-                            type="button"
-                            className={`btn btn-sm ${activeTags.some((t) => sameTag(t, tag)) ? 'btn-primary' : 'btn-outline'}`}
-                            onClick={() => toggleTag(tag)}
-                          >
-                            #{tag}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </Field>
-
-                  <Field label="Ngày đăng" style={{ margin: 0 }}>
-                    <input className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-                  </Field>
-
-                  <FormError message={publishError} />
-                  {isPublishing && publishProgress && <div className="cell-muted">{publishProgress}</div>}
-
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                    <button
-                      type="button"
-                      className="btn btn-outline btn-sm"
-                      onClick={() => setIsPreviewModalOpen(true)}
-                    >
-                      <FiEye /> Xem trước
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-outline btn-sm"
-                      onClick={openShareCurrentPost}
-                    >
-                      <FiShare2 /> Facebook
-                    </button>
-                  </div>
-                </div>
-              </Card>
-
-              <Card title="Ảnh đại diện (Bìa)">
-                <input
-                  ref={coverFileInputRef}
-                  type="file"
-                  accept="image/*"
-                  hidden
-                  onChange={(e) => {
-                    handleUploadCover(e.target.files);
-                    e.target.value = '';
-                  }}
-                />
-                {coverUrl ? (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                    <img src={coverUrl} alt="Ảnh bìa" className="wp-cover-thumb" />
-                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                      <button
-                        type="button"
-                        className="btn btn-outline btn-sm"
-                        disabled={storageBlocked}
-                        title={storageBlocked ? STORAGE_BLOCKED_TIP : undefined}
-                        onClick={() => coverFileInputRef.current?.click()}
-                      >
-                        Đổi ảnh
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-outline btn-sm"
-                        onClick={() => openMomentsPicker('cover')}
-                      >
-                        Từ mục Ảnh
-                      </button>
-                      <button type="button" className="btn btn-ghost btn-sm" onClick={() => setCoverName('')}>
-                        Gỡ bìa
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                    <button
-                      type="button"
-                      className="btn btn-outline btn-sm"
-                      disabled={storageBlocked}
-                      title={storageBlocked ? STORAGE_BLOCKED_TIP : undefined}
-                      onClick={() => coverFileInputRef.current?.click()}
-                    >
-                      + Tải ảnh bìa
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-outline btn-sm"
-                      onClick={() => openMomentsPicker('cover')}
-                    >
-                      <FiImage /> Chọn từ mục Ảnh
-                    </button>
-                  </div>
-                )}
-              </Card>
-
+              <NewsPublishCard
+                fields={fields}
+                onChange={patchFields}
+                tagSuggestions={tagSuggestions}
+                reviewNote={reviewNote}
+                pending={pending}
+                error={publishError}
+                progress={isPublishing ? publishProgress : ''}
+                onPreview={() => setIsPreviewModalOpen(true)}
+                onShare={openShareCurrentPost}
+              />
+              <NewsCoverCard
+                coverUrl={coverUrl}
+                uploadBlocked={storageBlocked}
+                onUpload={handleUploadCover}
+                onPickFromMoments={() => setMomentsPickerMode('cover')}
+                onRemove={() => setCoverName('')}
+              />
               <Card title="Mô tả ngắn (Excerpt)">
                 <textarea
                   className="textarea"
                   rows={3}
-                  value={description}
+                  value={fields.description}
                   placeholder="Tóm tắt ngắn hiện ở danh sách Tin tức & thẻ chia sẻ Facebook…"
-                  onChange={(e) => setDescription(e.target.value)}
+                  onChange={(e) => patchFields({ description: e.target.value })}
                 />
               </Card>
-
               <NewsImagePicker
                 uploadBlocked={storageBlocked}
                 images={images}
@@ -749,73 +490,30 @@ const NewsScreen = () => {
             </aside>
           </div>
 
-          <div className="sticky-actions">
-            <span className={dirty ? 'save-state dirty' : 'save-state'}>{dirty ? '● Chưa lưu' : '✓ Đã lưu'}</span>
-            <button type="button" className="btn btn-ghost" onClick={() => leaveToList()}>
-              Hủy
-            </button>
-            <button type="button" className="btn btn-primary" disabled={isPublishing || isCompressing} onClick={() => submitPost()}>
-              {staged ? <FiSend /> : <FiSave />} {isPublishing ? 'Đang xử lý…' : staged ? 'Gửi duyệt' : 'Lưu bài'}
-            </button>
-          </div>
+          <NewsEditorBar
+            dirty={dirty}
+            staged={staged}
+            saving={isPublishing}
+            disabled={isPublishing || isCompressing}
+            onCancel={leaveToList}
+            onSave={submitPost}
+          />
         </>
       )}
 
-      {/* Modal xem trước toàn bài */}
-      <Modal
-        size="xl"
-        isOpen={isPreviewModalOpen}
-        title="Xem trước bài viết (giao diện trang web)"
-        onClose={() => setIsPreviewModalOpen(false)}
-      >
+      <Modal size="xl" isOpen={isPreviewModalOpen} title="Xem trước bài viết (giao diện trang web)" onClose={() => setIsPreviewModalOpen(false)}>
         <NewsMarkdownPreview
-          title={title}
-          date={date}
-          description={description}
+          title={fields.title}
+          date={fields.date}
+          description={fields.description}
           markdown={contentHtml}
           resolveImageUrl={resolveImageUrl}
           coverUrl={coverUrl}
         />
       </Modal>
 
-      {/* Modal chọn ảnh từ Khoảnh khắc */}
-      <Modal
-        size="lg"
-        isOpen={momentsPickerMode !== null}
-        title={momentsPickerMode === 'cover' ? 'Chọn ảnh đại diện từ mục Ảnh' : 'Chèn ảnh từ mục Ảnh'}
-        onClose={() => setMomentsPickerMode(null)}
-      >
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <input
-            className="input"
-            value={momentsSearch}
-            placeholder="Tìm ảnh theo chương trình, chú thích, tag…"
-            onChange={(e) => setMomentsSearch(e.target.value)}
-          />
-          {momentsLoading ? (
-            <div className="cell-muted">Đang tải ảnh…</div>
-          ) : filteredMoments.length === 0 ? (
-            <div className="cell-muted">Không có ảnh phù hợp trong mục Ảnh.</div>
-          ) : (
-            <div className="moments-picker-grid">
-              {filteredMoments.map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  className="moments-picker-item"
-                  onClick={() => pickMomentForPost(m)}
-                  title={m.caption || m.programTitle || m.album}
-                >
-                  <img src={m.thumbUrl} alt={m.caption || m.album} loading="lazy" />
-                  <span>{m.caption || m.programTitle || m.album || 'Ảnh'}</span>
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      </Modal>
+      <MomentsPickerModal mode={momentsPickerMode} onPick={pickMomentForPost} onClose={() => setMomentsPickerMode(null)} />
 
-      {/* Modal chia sẻ Facebook */}
       <FacebookShareModal
         isOpen={shareTarget !== null}
         onClose={() => setShareTarget(null)}
